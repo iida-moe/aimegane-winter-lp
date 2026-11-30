@@ -3531,6 +3531,13 @@
     .ov .ov-shop { margin: 12px 0 0 !important; line-height: 1.2 !important; }
     .ov .ov-shop-n { margin: 4px 0 0 !important; }
   }
+
+  /* 11/30 「いつ」と「どこで」を同じ強さに：店名を日付の数字に近い大きさへ・スマホの「月・日(金)」を読みやすく */
+  .ov .ov-shop { font-size: 40px !important; }
+  @media (max-width: 800px) {
+    .ov .ov-shop { font-size: 23px !important; }
+    .ov .ov-date small { font-size: 12.5px !important; }
+  }
 </style>
 <style>
   .preview-gate { position: fixed; inset: 0; z-index: 9999; background: #B81B22; display: flex; align-items: center; justify-content: center; padding: 20px; }
