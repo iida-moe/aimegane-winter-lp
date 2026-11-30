@@ -3558,6 +3558,12 @@
   /* 11/30 1行目はサブタイトル扱い（大きくしない・細め・グレー） */
   .x8-panel .x8-h2 .x8-h-sub { font-size: 14px !important; font-weight: 500 !important; color: #555 !important; letter-spacing: .04em !important; margin-bottom: 2px !important; }
   @media (min-width: 801px) { .x8-panel .x8-h2 .x8-h-sub { font-size: 16px !important; } }
+
+  /* 11/30 緩急：PRICE EXAMPLE→見出しは広め（14/18px）・サブ→メインはくっつける（0px） */
+  .x8-panel .x8-panel-en { margin-bottom: 14px !important; }
+  .x8-panel .x8-h2 { margin-top: 0 !important; }
+  .x8-panel .x8-h2 .x8-h-sub { margin-bottom: 0 !important; line-height: 1.4 !important; }
+  @media (min-width: 801px) { .x8-panel .x8-panel-en { margin-bottom: 18px !important; } }
 </style>
 <style>
   .preview-gate { position: fixed; inset: 0; z-index: 9999; background: #B81B22; display: flex; align-items: center; justify-content: center; padding: 20px; }
@@ -3830,7 +3836,7 @@
     <!-- 11/23 Iさんの見本：白いパネル＋「お得な商品ラインナップ」 -->
     <div class="x8-panel">
       <p class="x8-panel-en">PRICE EXAMPLE</p>
-      <h2 class="x8-panel-h x8-h2"><span class="x8-h-sub">フレーム＋レンズ＋保証のセットを</span><span class="x8-h-main">こんなにおトクに！</span></h2><!-- 11/30 Iさん案（前：たとえば こんなにおトク！）。保証が価格に入っているかは要確認 --><!-- 11/30 中央の見出しなので読点なし --><!-- 11/23 「例」とわかる見出しに（旧：お得な商品ラインナップ） -->
+      <h2 class="x8-panel-h x8-h2"><span class="x8-h-sub">フレーム＋レンズ＋保証のセットが</span><span class="x8-h-main">こんなにおトクに！</span></h2><!-- 11/30 Iさん案（前：たとえば こんなにおトク！）。保証が価格に入っているかは要確認 --><!-- 11/30 中央の見出しなので読点なし --><!-- 11/23 「例」とわかる見出しに（旧：お得な商品ラインナップ） -->
       <!-- 11/30 見出しで「フレーム＋レンズ＋保証のセット」と言うので削除：<p class="x8-lead">※フレームとレンズの一式価格です</p> --><!-- 11/30 1行に（前：※メガネの価格は、フレームとレンズを合わせた一式価格です） --><!-- 11/26 いちばん大事な※は見出しのすぐ下へ -->
       <!-- (下の※リストの1行目は非表示) -->
     <!-- 11/23 掲載商品8本（チラシと同じ・価格は 202611メガネ.xlsx）。画像はメーカー画像を縮小しただけ（加工なし） -->
