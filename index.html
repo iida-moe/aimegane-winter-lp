@@ -3592,6 +3592,10 @@
   /* 11/30 スマホFVは11/25の「画面いっぱい」のまま（詰めるのはやめた） */
   @media (min-width: 801px) { .hear-mini-sec { padding-top: 96px !important; } }
   .closing .fv-cta::after { content: '▶' !important; font-size: .6em; margin-left: 10px; vertical-align: .15em; }
+
+  /* 11/30 遠近の上の一言「セール価格のまま」：少し大きく濃く */
+  .enkin-sec > .bridge { font-size: 16px !important; color: #333 !important; font-weight: 700 !important; margin-bottom: 6px !important; }
+  @media (min-width: 801px) { .enkin-sec > .bridge { font-size: 18px !important; } }
 </style>
 <style>
   .preview-gate { position: fixed; inset: 0; z-index: 9999; background: #B81B22; display: flex; align-items: center; justify-content: center; padding: 20px; }
@@ -4105,7 +4109,7 @@
   <!-- ②-2 11/20 遠近両用を推す（標準レンズなら遠近・中近・近々も追加料金0円＝いつものサービス）。調光・偏光・HEVの旧版は下の lens-list-old（非表示） -->
   <section class="section section-white enkin-sec">
     <div class="ek-deco" aria-hidden="true"><img class="d1" src="イメージ画像/snow-gold.svg" alt="" loading="lazy"><img class="d2" src="イメージ画像/snow-blue.svg" alt="" loading="lazy"><img class="d3" src="イメージ画像/snow-blue.svg" alt="" loading="lazy"><img class="s1" src="イメージ画像/sparkle-gold.svg" alt="" loading="lazy"><img class="s2" src="イメージ画像/sparkle-blue.svg" alt="" loading="lazy"><img class="s3" src="イメージ画像/sparkle-gold.svg" alt="" loading="lazy"></div><!-- 11/27 金と水色の結晶＋キラキラを画面のはしに（緑の帯と同じ考え方） -->
-    <!-- 11/30 価格の見出しとくり返しになるので削除：<p class="bridge bridge-left">掲載価格は、レンズ込みの一式価格。</p> --><!-- 11/26 価格の話の続きに（前：最近、手元の文字が見えにくくなっていませんか？） -->
+    <p class="bridge bridge-left">セール価格のまま</p><!-- 11/30 上の価格の話とつなぐ（前：掲載価格は、レンズ込みの一式価格。） --><!-- 11/26 価格の話の続きに（前：最近、手元の文字が見えにくくなっていませんか？） -->
     <div class="enkin-head"><!-- 11/26 カンプに合わせ中央・金の結晶2つ -->
       <!-- 11/27 見出しの近くの結晶はじゃま→画面のはしへ（ek-deco）：<img class="enkin-flake k1" src="イメージ画像/snow-gold.svg"><img class="enkin-flake k2" src="イメージ画像/snow-gold.svg"> -->
     <h2 class="section-title lens-section-title enkin-slash"><span><span class="ek-1">遠近両用も</span><span class="pc-sp"> </span><br class="only-mobile"><span class="mf-zero">追加料金0円</span></span></h2><!-- 11/26 ＼ ／ で挟む（感謝の見出しと同じ斜め線） --><!-- 11/26 中央ぞろえで句読点が違和感→見出しは句読点なし -->
