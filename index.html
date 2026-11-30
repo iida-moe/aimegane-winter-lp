@@ -3584,6 +3584,9 @@
   @media (max-width: 640px) {
     .thanks-h { font-size: min(18px, 4.6vw) !important; gap: 10px !important; }
   }
+
+  /* 11/30 スマホ：%OFFの帯とメガネが近い→枠を少し高く（5:4）・上の余白を広げてメガネを帯から離す */
+  @media (max-width: 800px) { .x8-panel .x8-photo { aspect-ratio: 5 / 4 !important; padding: 46px 6px 8px !important; } }
 </style>
 <style>
   .preview-gate { position: fixed; inset: 0; z-index: 9999; background: #B81B22; display: flex; align-items: center; justify-content: center; padding: 20px; }
