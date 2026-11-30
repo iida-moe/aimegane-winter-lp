@@ -1081,7 +1081,7 @@
   .faq-chevron { color: #C8102E; font-size: 22px; transition: transform .2s; flex-shrink: 0; }
   .faq-item[open] .faq-chevron { transform: rotate(180deg); }
   .faq-a { display: flex; gap: 16px; padding: 16px 24px; font-size: 15px; color: #555; line-height: 1.7; background: #FDF8EE; }
-  .faq-a span {
+  .faq-a > span { /* 11/30 「A」のマークだけ（答えの中の区切りには効かせない） */
     display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     width: 32px; height: 32px; border-radius: 50%; line-height: 1; padding-bottom: 2px; box-sizing: border-box;
     background: #F6E3B4; color: #C8102E; font-size: 15px; font-weight: 700;
@@ -3596,6 +3596,10 @@
   /* 11/30 遠近の上の一言「セール価格のまま」：少し大きく濃く */
   .enkin-sec > .bridge { font-size: 16px !important; color: #333 !important; font-weight: 700 !important; margin-bottom: 6px !important; }
   @media (min-width: 801px) { .enkin-sec > .bridge { font-size: 18px !important; } }
+
+  /* 11/30 スマホの変な折り返し対策（対応ブラウザでは自動でも整える） */
+  .vzg-txt, .faq-a, .vzg-h { text-wrap: pretty; }
+  .faq-a .nw, .shop-card-addr .nw, .shop-hero-addr .nw { display: inline-block; }
 </style>
 <style>
   .preview-gate { position: fixed; inset: 0; z-index: 9999; background: #B81B22; display: flex; align-items: center; justify-content: center; padding: 20px; }
@@ -4241,13 +4245,13 @@
   <text x="196" y="83" font-family="'Noto Sans JP',sans-serif" font-weight="900" font-size="20" fill="#D9A400">中</text>
   <text x="196" y="126" font-family="'Noto Sans JP',sans-serif" font-weight="900" font-size="20" fill="#2DB35A">低</text>
 </svg></div><!-- NHKバッジは本文へ移動 --></div><!-- 11/26 ChatGPTの測定イラスト＋グラフ（SVG）を右上に重ねる -->
-          <p class="vzg-ask">最近、目が疲れやすい…</p><h3 class="vzg-h">目の疲れを<em>グラフ</em>で「視える化」</h3>
-          <p class="vzg-txt">疲れ目や肩こりは、合わないメガネが原因かも。NHKの番組でも紹介された測定機で、目の疲れ具合をチェックできます。</p>
+          <p class="vzg-ask">最近、目が疲れやすい…</p><h3 class="vzg-h">目の疲れを<em>グラフ</em>で<span class="nw">「視える化」</span></h3>
+          <p class="vzg-txt">疲れ目や肩こりは、合わないメガネが<span class="nw">原因かも。</span>NHKの番組でも紹介された測定機で、<span class="nw">目の疲れ具合を</span><span class="nw">チェックできます。</span></p>
         </div>
         <div class="vzg-card"><p class="vzg-tab">似合い度</p>
           <div class="vzg-img vzg-img-ill vzg-scene"><img src="イメージ画像/winter_mirror2_1152_928.webp" alt="鏡の前でメガネを試着する男性。鏡の中に似合い度92点が表示されている" width="1152" height="928" loading="lazy"><!-- 11/30 迷っていた男性に（前：winter_mirror_1090_886.webp） --><!-- 11/26 似合い度の拡大丸は外す（鏡の中の点数で十分） --></div><!-- 11/26 ChatGPTのイラストの鏡の中を左右反転して手の向きを直し、92点を入れた -->
-          <p class="vzg-ask">どれが似合うか分からない…</p><h3 class="vzg-h">似合い度を<em>点数</em>で「視える化」</h3>
-          <p class="vzg-txt">鏡の前でかけるだけで、AIが似合い度を点数に。ゲーム感覚で、自分に似合う一本が見つかります。</p>
+          <p class="vzg-ask">どれが似合うか分からない…</p><h3 class="vzg-h">似合い度を<em>点数</em>で<span class="nw">「視える化」</span></h3>
+          <p class="vzg-txt">鏡の前でかけるだけで、<span class="nw">AIが似合い度を点数に。</span><span class="nw">ゲーム感覚で、</span><span class="nw">自分に似合う一本が</span><span class="nw">見つかります。</span></p>
         </div>
       </div>
       <div class="vzg-down" aria-hidden="true"></div><!-- 11/27 視える化（上2枚）と技能士のサポートは別物：▼で区切る -->
@@ -4256,7 +4260,7 @@
           <div class="vzg-img vzg-img-ill"><img src="イメージ画像/winter_sekkyaku3_1216_880.webp" alt="メガネをかけたスタッフが、男性のお客様の話を聞きながら書きこんでいる様子" width="1216" height="880" loading="lazy"><!-- 11/30 上の迷う男性がお客様として相談（前：winter_sekkyaku2_1039_749.webp） --></div>
           <div>
             <p class="vzg-ask">自分に合う度数がわからない…</p><h3 class="vzg-h">「視える化」した結果を基に、<br>メガネ選びを<em>サポート</em></h3>
-            <p class="vzg-txt">眼鏡作製技能士が、15項目の細かな測定で目の状態を確かめ、普段の過ごし方に合うメガネをご提案いたします。</p>
+            <p class="vzg-txt">眼鏡作製技能士が、15項目の細かな測定で<span class="nw">目の状態を</span><span class="nw">確かめ、</span>普段の過ごし方に合うメガネを<span class="nw">ご提案いたします。</span></p>
             <p class="vzg-more"><a href="https://www.aimegane.com/aboutus/gijutsu/#measurement-15" target="_blank" rel="noopener">15項目の測定とは</a></p>
           </div>
         </div>
@@ -4412,22 +4416,22 @@
     <div class="faq-list">
       <details class="faq-item">
         <summary class="faq-q"><span class="faq-q-label">Q</span><span class="faq-q-text">全店舗が対象ですか？</span><span class="faq-chevron">▾</span></summary>
-        <div class="faq-a"><span>A</span>本庄南大通り店を除くアイメガネ全店が対象です。<br class="only-mobile">詳しくはお近くの店舗にてお確かめください。</div>
+        <div class="faq-a"><span>A</span><div>本庄南大通り店を除く<span class="nw">アイメガネ全店が</span><span class="nw">対象です。</span><br class="only-mobile">詳しくはお近くの店舗にて<span class="nw">お確かめください。</span></div></div>
       </details>
       <details class="faq-item">
         <summary class="faq-q"><span class="faq-q-label">Q</span><span class="faq-q-text">特典は併用できますか？</span><span class="faq-chevron">▾</span></summary>
-        <div class="faq-a"><span>A</span>2本目割引・クーポン・LINE登録・処方箋持参の特典は、それぞれ併用が可能です(詳細は店頭にてご確認ください)。</div>      </details>
+        <div class="faq-a"><span>A</span><div>2本目割引・クーポン・LINE登録・処方箋持参の特典は、それぞれ<span class="nw">併用が可能です</span><span class="nw">(詳細は店頭にて</span><span class="nw">ご確認ください)。</span></div></div>      </details>
       <details class="faq-item">
         <summary class="faq-q"><span class="faq-q-label">Q</span><span class="faq-q-text">予約は不要ですか？</span><span class="faq-chevron">▾</span></summary>
-        <div class="faq-a"><span>A</span><div>ご予約なしでもご来店いただけますが、スムーズにご案内するため事前のご予約をおすすめしています。<a href="#shop-search" class="faq-a-link" data-cta-location="faq">来店予約はこちら &#9654;</a></div></div>
+        <div class="faq-a"><span>A</span><div>ご予約なしでも<span class="nw">ご来店いただけますが、</span><span class="nw">スムーズにご案内するため</span>事前のご予約を<span class="nw">おすすめしています。</span><a href="#shop-search" class="faq-a-link" data-cta-location="faq">来店予約はこちら &#9654;</a></div></div>
       </details>
       <details class="faq-item">
         <summary class="faq-q"><span class="faq-q-label">Q</span><span class="faq-q-text">セール中もレンズ相談できますか？</span><span class="faq-chevron">▾</span></summary>
-        <div class="faq-a"><span>A</span>はい。ご相談は無料です。お客様の見え方のお悩みや生活スタイルに合わせて最適なレンズ・フレームのご提案をいたします。</div>
+        <div class="faq-a"><span>A</span><div>はい。ご相談は無料です。<span class="nw">お客様の</span>見え方のお悩みや<span class="nw">生活スタイルに</span>合わせて最適な<span class="nw">レンズ・フレームの</span><span class="nw">ご提案をいたします。</span></div></div>
       </details>
       <details class="faq-item">
         <summary class="faq-q"><span class="faq-q-label">Q</span><span class="faq-q-text">視力測定だけで<br class="only-mobile">利用できますか？</span><span class="faq-chevron">▾</span></summary>
-        <div class="faq-a"><span>A</span>はい。視力測定は無料です。現在の見え方のチェックやメガネに関するご相談だけでもお気軽にご来店ください。</div>
+        <div class="faq-a"><span>A</span><div>はい。視力測定は無料です。<span class="nw">現在の見え方の</span><span class="nw">チェックや</span><span class="nw">メガネに関する</span><span class="nw">ご相談だけでも</span><span class="nw">お気軽に</span><span class="nw">ご来店ください。</span></div></div>
       </details>
     </div>
   </section>
@@ -4728,12 +4732,13 @@ function haversineKm(lat1,lng1,lat2,lng2){
   const a=Math.sin(dLat/2)**2+Math.cos(toRad(lat1))*Math.cos(toRad(lat2))*Math.sin(dLng/2)**2;
   return 2*R*Math.asin(Math.sqrt(a));
 }
+function addrHtml(a){ /* 11/30 〒は1行目・番地の数字は途中で切らない */ return a.replace(/^(〒\d{3}-\d{4})\s*/,'$1<br>').replace(/([0-9\-]+)$/,'<span class="nw">$1</span>'); }
 function mapLink(s){ const q=encodeURIComponent(s.name+' '+s.addr.replace(/〒\d{3}-\d{4}\s*/,'')); return `<a href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener" class="shop-map" data-cta-location="store_map">地図・営業時間を見る</a>`; } /* 11/27 BF LPと同じ */
 function renderShops(list){
   return list.map(s=>`
     <div class="shop-card">
       <p class="shop-card-name">${s.name}</p>
-      <p class="shop-card-addr">${s.addr}</p>
+      <p class="shop-card-addr">${addrHtml(s.addr)}</p>
       ${mapLink(s)}
       ${s.distanceKm!=null?`<p class="shop-card-distance">お住まいから約 <strong>${s.distanceKm.toFixed(1)} km</strong></p>`:''}
       <div class="shop-card-btns">
@@ -4750,7 +4755,7 @@ function renderHeroShop(s){
       <div class="shop-hero-body">
         <p class="shop-hero-badge">お客様に最も近い店舗</p>
         <h3 class="shop-hero-name">${s.name}</h3>
-        <p class="shop-hero-addr">${s.addr}</p>
+        <p class="shop-hero-addr">${addrHtml(s.addr)}</p>
         ${mapLink(s)}
         ${s.distanceKm!=null?`<p class="shop-hero-distance">お住まいから約 <strong>${s.distanceKm.toFixed(1)} km</strong></p>`:''}
         <div class="shop-hero-btns">
