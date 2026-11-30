@@ -3578,6 +3578,12 @@
   .x8-panel .x8-body .xp-tags { display: flex !important; flex-wrap: wrap; gap: 4px; margin: 0 0 5px !important; }
   .x8-panel .x8-body .xp-tag { display: inline-block !important; font-size: 11px !important; font-weight: 700 !important; line-height: 1 !important; color: #555 !important; background: #fff !important; border: 1px solid #CFCFCF !important; border-radius: 2px !important; padding: 4px 7px !important; }
   @media (min-width: 801px) { .x8-panel .x8-body .xp-tag { font-size: 12px !important; } }
+
+  /* 11/30 感謝の見出し：スマホは少し小さく・斜め線の外に余白／「最後のセール」の前後のすき間をなくす */
+  .thanks-em { margin: 0 !important; letter-spacing: .02em !important; }
+  @media (max-width: 640px) {
+    .thanks-h { font-size: min(18px, 4.6vw) !important; gap: 10px !important; }
+  }
 </style>
 <style>
   .preview-gate { position: fixed; inset: 0; z-index: 9999; background: #B81B22; display: flex; align-items: center; justify-content: center; padding: 20px; }
@@ -3739,7 +3745,7 @@
    <img class="th-deco th-gold g1" src="イメージ画像/snow-gold.svg" alt="" loading="lazy"><img class="th-deco th-gold g2" src="イメージ画像/snow-gold.svg" alt="" loading="lazy">
    <div class="sale-frame-inner">
     <!-- 11/20 Iさんのイラレ案に合わせる（B案の文） -->
-    <p class="thanks-h"><span>今年も1年、ありがとうございました</span></p>
+    <p class="thanks-h"><span>今年も1年 ありがとうございました</span></p><!-- 11/30 中央の見出しなので読点なし -->
     <p class="thanks-p">来年も、すっきり見える毎日を。<br>感謝の気持ちを込めて、<br class="only-mobile">今年<span class="thanks-em">最後のセール</span>を開催します。</p>
     <!-- 11/26 眼鏡市場BF LPを参考に：期間・対象店舗の概要を最初に -->
     <div class="ov">
