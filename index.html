@@ -3538,6 +3538,12 @@
     .ov .ov-shop { font-size: 23px !important; }
     .ov .ov-date small { font-size: 12.5px !important; }
   }
+
+  /* 11/30 価格カードを見やすく：①名前は2行ぶんの高さで固定→左右の価格の高さをそろえる ②元の価格の(税込)は消す ③すき間を詰める */
+  @media (max-width: 800px) { .x8-card .x8-brand { min-height: 2.6em !important; line-height: 1.3 !important; display: flex !important; align-items: flex-end !important; margin-bottom: 6px !important; } }
+  html body .x8-card .x8-price .x8-before .x8-tax, html body .x8-card .x8-before-v small.x8-tax { display: none !important; }
+  .x8-grid { margin-top: 20px !important; padding-top: 0 !important; row-gap: 22px !important; }
+  @media (min-width: 801px) { .x8-grid { margin-top: 28px !important; row-gap: 34px !important; } }
 </style>
 <style>
   .preview-gate { position: fixed; inset: 0; z-index: 9999; background: #B81B22; display: flex; align-items: center; justify-content: center; padding: 20px; }
@@ -3811,7 +3817,7 @@
     <div class="x8-panel">
       <p class="x8-panel-en">PRICE EXAMPLE</p>
       <h2 class="x8-panel-h">たとえば こんなにおトク！</h2><!-- 11/30 中央の見出しなので読点なし --><!-- 11/23 「例」とわかる見出しに（旧：お得な商品ラインナップ） -->
-      <p class="x8-lead"><span class="nw">※メガネの価格は、</span><span class="nw">フレームとレンズを合わせた一式価格です</span></p><!-- 11/26 いちばん大事な※は見出しのすぐ下へ -->
+      <p class="x8-lead">※フレームとレンズの一式価格です</p><!-- 11/30 1行に（前：※メガネの価格は、フレームとレンズを合わせた一式価格です） --><!-- 11/26 いちばん大事な※は見出しのすぐ下へ -->
       <!-- (下の※リストの1行目は非表示) -->
     <!-- 11/23 掲載商品8本（チラシと同じ・価格は 202611メガネ.xlsx）。画像はメーカー画像を縮小しただけ（加工なし） -->
     <div class="x8-grid">
