@@ -3520,6 +3520,17 @@
 
   /* 11/30 概要の枠を下の商品の枠とぴったり同じ幅に（幅はJSで商品枠を測って合わせる） */
   @media (min-width: 801px) { .ov { max-width: none !important; } }
+
+  /* 11/30 スマホの概要：下の商品の枠と同じ幅・同じ角丸／ラベル→中身12px・期間→店舗22px・店舗名→※4px */
+  @media (max-width: 800px) {
+    .ov { box-sizing: border-box !important; width: auto !important; max-width: none !important; margin-left: -12px !important; margin-right: -12px !important; transform: none !important; border-radius: 8px !important; padding: 24px 16px 22px !important; }
+    .ov .ov-h { margin: 0 !important; }
+    .ov .ov-date { margin: 12px 0 0 !important; line-height: 1.2 !important; }
+    .ov .ov-col + .ov-col { margin-top: 22px !important; }
+    .ov .ov-shopw { margin: 0 !important; }
+    .ov .ov-shop { margin: 12px 0 0 !important; line-height: 1.2 !important; }
+    .ov .ov-shop-n { margin: 4px 0 0 !important; }
+  }
 </style>
 <style>
   .preview-gate { position: fixed; inset: 0; z-index: 9999; background: #B81B22; display: flex; align-items: center; justify-content: center; padding: 20px; }
@@ -4910,10 +4921,18 @@ setupShopFilterBarVisibility();
 </script>
 
 <script>
-/* 11/30 PC：概要の枠の幅＝下の商品の枠（.x8-panel）の幅にそろえる */
+/* 11/30 概要の枠の幅と位置＝下の商品の枠（.x8-panel）にそろえる（スマホ・タブレット・PC共通） */
 (function(){
   var o=document.querySelector('.ov'), p=document.querySelector('.x8-panel'); if(!o||!p) return;
-  function sync(){ if(window.innerWidth>800){ o.style.setProperty('width', p.getBoundingClientRect().width+'px','important'); } else { o.style.removeProperty('width'); } }
+  function sync(){
+    /* どの画面幅でも、商品の枠と同じ左はし・同じ幅にする */
+    var pr=p.getBoundingClientRect(), par=o.parentElement, qr=par.getBoundingClientRect(), cs=getComputedStyle(par);
+    var left=pr.left-(qr.left+parseFloat(cs.paddingLeft));
+    o.style.setProperty('width', pr.width+'px','important');
+    o.style.setProperty('margin-left', left+'px','important');
+    o.style.setProperty('margin-right', '0','important');
+    o.style.setProperty('transform', 'none','important');
+  }
   sync(); window.addEventListener('resize', sync); window.addEventListener('load', sync);
 })();
 </script>
