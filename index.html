@@ -3517,6 +3517,9 @@
     .ov .ov-shop { margin: 0 !important; line-height: 1.2 !important; }
     .ov .ov-shop-n { margin: 8px 0 0 !important; }
   }
+
+  /* 11/30 概要の枠を下の商品の枠とぴったり同じ幅に（幅はJSで商品枠を測って合わせる） */
+  @media (min-width: 801px) { .ov { max-width: none !important; } }
 </style>
 <style>
   .preview-gate { position: fixed; inset: 0; z-index: 9999; background: #B81B22; display: flex; align-items: center; justify-content: center; padding: 20px; }
@@ -3789,7 +3792,7 @@
     <!-- 11/23 Iさんの見本：白いパネル＋「お得な商品ラインナップ」 -->
     <div class="x8-panel">
       <p class="x8-panel-en">PRICE EXAMPLE</p>
-      <h2 class="x8-panel-h">たとえば、こんなにおトク！</h2><!-- 11/23 「例」とわかる見出しに（旧：お得な商品ラインナップ） -->
+      <h2 class="x8-panel-h">たとえば こんなにおトク！</h2><!-- 11/30 中央の見出しなので読点なし --><!-- 11/23 「例」とわかる見出しに（旧：お得な商品ラインナップ） -->
       <p class="x8-lead"><span class="nw">※メガネの価格は、</span><span class="nw">フレームとレンズを合わせた一式価格です</span></p><!-- 11/26 いちばん大事な※は見出しのすぐ下へ -->
       <!-- (下の※リストの1行目は非表示) -->
     <!-- 11/23 掲載商品8本（チラシと同じ・価格は 202611メガネ.xlsx）。画像はメーカー画像を縮小しただけ（加工なし） -->
@@ -4903,6 +4906,15 @@ setupShopFilterBarVisibility();
   if(!('IntersectionObserver' in window)){ el.classList.add('done'); return; }
   var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ el.classList.add('go'); io.disconnect(); } }); },{threshold:.6});
   io.observe(el);
+})();
+</script>
+
+<script>
+/* 11/30 PC：概要の枠の幅＝下の商品の枠（.x8-panel）の幅にそろえる */
+(function(){
+  var o=document.querySelector('.ov'), p=document.querySelector('.x8-panel'); if(!o||!p) return;
+  function sync(){ if(window.innerWidth>800){ o.style.setProperty('width', p.getBoundingClientRect().width+'px','important'); } else { o.style.removeProperty('width'); } }
+  sync(); window.addEventListener('resize', sync); window.addEventListener('load', sync);
 })();
 </script>
 </body>
