@@ -3587,6 +3587,11 @@
 
   /* 11/30 スマホ：%OFFの帯とメガネが近い→枠を少し高く（5:4）・上の余白を広げてメガネを帯から離す */
   @media (max-width: 800px) { .x8-panel .x8-photo { aspect-ratio: 5 / 4 !important; padding: 46px 6px 8px !important; } }
+
+  /* 11/30 見直し：PCの補聴器見出しの上を広げる・締めのボタンの矢印を▶に */
+  /* 11/30 スマホFVは11/25の「画面いっぱい」のまま（詰めるのはやめた） */
+  @media (min-width: 801px) { .hear-mini-sec { padding-top: 96px !important; } }
+  .closing .fv-cta::after { content: '▶' !important; font-size: .6em; margin-left: 10px; vertical-align: .15em; }
 </style>
 <style>
   .preview-gate { position: fixed; inset: 0; z-index: 9999; background: #B81B22; display: flex; align-items: center; justify-content: center; padding: 20px; }
@@ -4100,7 +4105,7 @@
   <!-- ②-2 11/20 遠近両用を推す（標準レンズなら遠近・中近・近々も追加料金0円＝いつものサービス）。調光・偏光・HEVの旧版は下の lens-list-old（非表示） -->
   <section class="section section-white enkin-sec">
     <div class="ek-deco" aria-hidden="true"><img class="d1" src="イメージ画像/snow-gold.svg" alt="" loading="lazy"><img class="d2" src="イメージ画像/snow-blue.svg" alt="" loading="lazy"><img class="d3" src="イメージ画像/snow-blue.svg" alt="" loading="lazy"><img class="s1" src="イメージ画像/sparkle-gold.svg" alt="" loading="lazy"><img class="s2" src="イメージ画像/sparkle-blue.svg" alt="" loading="lazy"><img class="s3" src="イメージ画像/sparkle-gold.svg" alt="" loading="lazy"></div><!-- 11/27 金と水色の結晶＋キラキラを画面のはしに（緑の帯と同じ考え方） -->
-    <p class="bridge bridge-left">掲載価格は、<span class="nw">レンズ込みの一式価格。</span></p><!-- 11/26 価格の話の続きに（前：最近、手元の文字が見えにくくなっていませんか？） -->
+    <!-- 11/30 価格の見出しとくり返しになるので削除：<p class="bridge bridge-left">掲載価格は、レンズ込みの一式価格。</p> --><!-- 11/26 価格の話の続きに（前：最近、手元の文字が見えにくくなっていませんか？） -->
     <div class="enkin-head"><!-- 11/26 カンプに合わせ中央・金の結晶2つ -->
       <!-- 11/27 見出しの近くの結晶はじゃま→画面のはしへ（ek-deco）：<img class="enkin-flake k1" src="イメージ画像/snow-gold.svg"><img class="enkin-flake k2" src="イメージ画像/snow-gold.svg"> -->
     <h2 class="section-title lens-section-title enkin-slash"><span><span class="ek-1">遠近両用も</span><span class="pc-sp"> </span><br class="only-mobile"><span class="mf-zero">追加料金0円</span></span></h2><!-- 11/26 ＼ ／ で挟む（感謝の見出しと同じ斜め線） --><!-- 11/26 中央ぞろえで句読点が違和感→見出しは句読点なし -->
@@ -4383,7 +4388,7 @@
       <!-- 補聴器（11/25 載せる・技能者/2週間無料貸出も今回OK）11/25 BF LPと同じ形に：左＝ロゴ・写真・名前・価格｜右＝アイメガネの補聴器サポート。変更前 _保存\index.before-1125-hear.html -->
       <div class="wh">
         <!-- 11/26 補聴器は「少し触れる」程度に（主役はメガネのセール）：横長の小さいカード1枚。前の大きいカード(.hc)は _保存\index.before-1126-hearmini.html -->
-        <h3 class="hc2-head">聴こえの<em>相談</em>も、お気軽に</h3><!-- 11/26 値引きは上司確認中→相談の内容をメインに（前：補聴器もおトク） -->
+        <h3 class="hc2-head">聴こえの<em>相談</em>も お気軽に</h3><!-- 11/30 読点なし --><!-- 11/26 値引きは上司確認中→相談の内容をメインに（前：補聴器もおトク） -->
         <div class="hc2">
           <img class="hc2-logo" src="イメージ画像/winter_starkey-logo_830_476.webp" alt="Starkey（スターキー）" width="830" height="476" loading="lazy"><!-- 11/26 右上にロゴ（メーカー画像なので加工しない） -->
           <img class="hc2-photo" src="イメージ画像/winter_hochouki_900_705.webp" width="900" height="705" alt="スターキー Gシリーズ 補聴器" loading="lazy">
@@ -4398,7 +4403,7 @@
 
   <!-- ④ よくある質問 -->
   <section class="section section-white" id="faq-section">
-    <p class="bridge">はじめての方も、ご安心ください。</p>
+    <p class="bridge">はじめての方もご安心ください</p><!-- 11/30 句読点なし -->
     <h2 class="section-title">よくある<span>質問</span></h2>
     <div class="faq-list">
       <details class="faq-item">
@@ -4523,7 +4528,7 @@
         <a href="https://www.aimegane.com/inquiry/">お問い合わせ</a>
       </nav>
     </div>
-    <p class="footer-company">アイジャパン株式会社<br class="only-mobile">　〒331-0812 埼玉県さいたま市北区<br class="only-mobile">　宮原町1丁目505番地1<br class="only-mobile">　お客様相談室:<a href="tel:0120210110">0120-21-0110</a><br class="only-mobile">　(受付10時〜18時、土日祝休)<br class="only-mobile">　<span class="footer-copyright">&copy; 2026 アイジャパン株式会社</span></p>
+    <p class="footer-company">アイジャパン株式会社<br class="only-mobile"><span class="pc-sp">　</span>〒331-0812 埼玉県さいたま市北区<br class="only-mobile"><span class="pc-sp">　</span>宮原町1丁目505番地1<br class="only-mobile"><span class="pc-sp">　</span>お客様相談室:<a href="tel:0120210110">0120-21-0110</a><br class="only-mobile"><span class="pc-sp">　</span>(受付10時〜18時、土日祝休)<br class="only-mobile"><span class="pc-sp">　</span><span class="footer-copyright">&copy; 2026 アイジャパン株式会社</span></p>
   </footer>
 
 
