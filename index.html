@@ -3107,10 +3107,15 @@
   .sfv.is-img .sfv-stage { background: #B81B22; }
   .sfv.is-img .sfv-stage { aspect-ratio: 750 / 930 !important; }
   /* 11/25 FVを最初の画面いっぱいに：画面の高さ−予約バー(72px)−見える帯(6.83vw)まで伸ばす。画像は上ぞろえ・下にはみ出た分は切る（縦長の画像が来たら下の背景が見える） */
-  .sfv.is-img .sfv-stage { aspect-ratio: auto !important; height: max(124vw, calc(100vh - 72px - 6.83vw)); height: max(124vw, calc(100svh - 72px - 6.83vw)); }
+  .sfv.is-img .sfv-stage { aspect-ratio: auto !important; height: max(140vw, calc(100vh - 72px - 6.83vw)); height: max(140vw, calc(100svh - 72px - 6.83vw)); } /* 12/2 124→140vw：横に広めの画面（タブレット・PCの縦長ウィンドウ）で50%OFFが緑の帯にかくれないように */
   .sfv.is-img .sfv-img { height: auto !important; bottom: auto !important; }
   .sfv.is-img .sfv-stage::before, .sfv.is-img .sfv-stage::after { display: none !important; }
-  .sfv.is-img .sfv-stage > *:not(.sfv-img):not(.sfv-logo-link) { display: none !important; }
+  .sfv.is-img .sfv-stage > *:not(.sfv-img):not(.sfv-logo-link):not(.fv-jump) { display: none !important; }
+  /* 12/2 FVを押したら価格例へ（BFでFVが押されても何も起きなかったため）。ロゴのリンクは上に残す */
+  .fv-jump { position: absolute; inset: 0; z-index: 1; display: block; }
+  .ifv-logo-link, .sfv.is-img .sfv-logo-link { z-index: 2; }
+  #price { scroll-margin-top: 16px; }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
   .sfv.is-img .sfv-img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
   .sfv.is-img .sfv-logo-link { position: absolute; left: 4.5cqw; top: 9cqw; width: 44cqw; height: 11cqw; z-index: 2; } /* 11/25 ロゴ拡大版（画像の x42〜350・y78〜138）に合わせる。幅基準 */
   /* 帯を画像に重ねる：帯の上の三角は透明（FV画像の赤がそのまま見える）・下だけ緑。境目の細い線を出さない */
@@ -3704,6 +3709,7 @@
     <h1 class="wfv-h1">アイメガネ WINTER SALE 2026年12月27日(日)まで メガネMAX50%OFF サングラスMAX30%OFF 新しい年に、新しい視界という贈り物。</h1>
     <div class="ifv-box">
       <img class="ifv-img" src="イメージ画像/winter_fv_2000_900.jpg" width="2000" height="900" alt="アイメガネ WINTER SALE 2026年12月27日(日)まで メガネMAX50%OFF サングラスMAX30%OFF">
+      <a class="fv-jump" href="#price" aria-label="価格例を見る"></a><!-- 12/2 FVを押したら価格例へ -->
       <a class="ifv-logo-link" href="https://www.aimegane.com/" aria-label="アイメガネ公式サイトへ"></a><!-- 11/23 画像の中のロゴの上に透明リンク -->
     </div>
   </section>
@@ -3735,6 +3741,7 @@
     <h1 class="sfv-h1">アイメガネ WINTER SALE 2026年12月27日(日)まで メガネMAX50%OFF サングラスMAX30%OFF 新しい年に、新しい視界という贈り物。</h1>
     <div class="sfv-stage">
       <img class="sfv-img" src="イメージ画像/winter_fv-sp_750_1400.jpg?v=2" alt="" width="750" height="1400">
+      <a class="fv-jump" href="#price" aria-label="価格例を見る"></a><!-- 12/2 FVを押したら価格例へ -->
       <a class="sfv-logo-link" href="https://www.aimegane.com/" aria-label="アイメガネ公式サイトへ"></a>
       <span class="sfv-red"></span>
       <span class="sfv-bokeh b1"></span><span class="sfv-bokeh b2"></span><span class="sfv-bokeh b3"></span><span class="sfv-bokeh b4"></span>
@@ -3926,7 +3933,7 @@
     <h2 class="xp-title">お得な価格例</h2>
 
     <!-- 11/23 Iさんの見本：白いパネル＋「お得な商品ラインナップ」 -->
-    <div class="x8-panel">
+    <div class="x8-panel" id="price">
       <p class="x8-panel-en">PRICE EXAMPLE</p>
       <h2 class="x8-panel-h x8-h2"><span class="x8-h-sub">フレーム＋レンズ＋保証のセットが</span><span class="x8-h-main">こんなにおトクに！</span></h2><!-- 11/30 Iさん案（前：たとえば こんなにおトク！）。保証が価格に入っているかは要確認 --><!-- 11/30 中央の見出しなので読点なし --><!-- 11/23 「例」とわかる見出しに（旧：お得な商品ラインナップ） -->
       <!-- 11/30 見出しで「フレーム＋レンズ＋保証のセット」と言うので削除：<p class="x8-lead">※フレームとレンズの一式価格です</p> --><!-- 11/30 1行に（前：※メガネの価格は、フレームとレンズを合わせた一式価格です） --><!-- 11/26 いちばん大事な※は見出しのすぐ下へ -->
