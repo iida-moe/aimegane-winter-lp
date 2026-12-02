@@ -849,7 +849,7 @@
   @media (min-width: 801px) {
     .ifv {
       display: block; position: relative; overflow: hidden;
-      height: clamp(100vw * 900 / 2000, 100dvh - 80px, 100vw * 900 / 1800); /* 12/2 横長で低い画面でも画像が横いっぱい（左右に赤緑のすき間が出ない）ように下限 */ /* 80px＝下の予約バーの高さ */ /* 11/23 1600だとロゴ・帯の文字がはしギリギリ→1800で左右に余裕 */
+      height: min(100dvh - 80px, 100vw * 900 / 1800); /* 80px＝下の予約バーの高さ */ /* 80px＝下の予約バーの高さ */ /* 11/23 1600だとロゴ・帯の文字がはしギリギリ→1800で左右に余裕 */
       background: #E01A12; /* 画像より画面が広いときのすき間 */
     }
     .ifv .wfv-h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); margin: 0; }
@@ -3640,6 +3640,11 @@
     .hc2-photo { grid-column: 1; grid-row: 1; width: 175px !important; height: auto !important; max-width: none; flex: none !important; align-self: center; justify-self: end; margin-top: 18px !important; }
     .hc2-body { grid-column: 2; grid-row: 1; align-self: center; }
     .hc2-link { margin-bottom: 0 !important; }
+  }
+  /* 12/2 横長で低い画面：画像が予約バーに隠れないよう高さは画面に合わせ、左右のすき間は同じ画像をぼかして埋める（赤緑の帯を出さない） */
+  @media (min-width: 801px) {
+    .ifv::before { content: ''; position: absolute; inset: -30px; z-index: 0; background: url("イメージ画像/winter_fv_2000_900.jpg") center / cover no-repeat; filter: blur(14px); }
+    .ifv-box { z-index: 1; -webkit-mask-image: linear-gradient(to right, transparent 0, #000 30px, #000 calc(100% - 30px), transparent 100%); mask-image: linear-gradient(to right, transparent 0, #000 30px, #000 calc(100% - 30px), transparent 100%); } /* つなぎ目をぼかす */
   }
 </style>
 <style>
