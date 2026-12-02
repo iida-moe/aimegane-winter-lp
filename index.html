@@ -3650,6 +3650,8 @@
   @media (min-width: 801px) {
     .ifv-box { top: 50% !important; transform: translate(-50%, -50%) !important; height: auto !important; width: max(100%, calc(min(100dvh - 80px, 100vw * 900 / 1800) * 2000 / 900)) !important; aspect-ratio: 2000 / 900; }
   }
+  /* 12/2 スマホ：視える化カードの見出しを1行に（幅360pxなどで「視える化」だけ2行目に落ちていた） */
+  @media (max-width: 640px) { .vzg-card:not(.vzg-wide) .vzg-h { font-size: min(21px, calc((100vw - 68px) / 15.2)) !important; } }
 </style>
 <style>
   .preview-gate { position: fixed; inset: 0; z-index: 9999; background: #B81B22; display: flex; align-items: center; justify-content: center; padding: 20px; }
@@ -4300,7 +4302,7 @@
   <text x="196" y="126" font-family="'Noto Sans JP',sans-serif" font-weight="900" font-size="20" fill="#2DB35A">低</text>
 </svg></div><!-- NHKバッジは本文へ移動 --></div><!-- 11/26 ChatGPTの測定イラスト＋グラフ（SVG）を右上に重ねる -->
           <p class="vzg-ask">最近、目が疲れやすい…</p><h3 class="vzg-h">目の疲れを<em>グラフ</em>で<span class="nw">「視える化」</span></h3>
-          <p class="vzg-txt">疲れ目や肩こりは、合わないメガネが<span class="nw">原因かも。</span>NHKの番組でも紹介された測定機で、<span class="nw">目の疲れ具合を</span><span class="nw">チェックできます。</span></p>
+          <p class="vzg-txt">疲れ目や肩こりは、合わないメガネが<span class="nw">原因かも。</span>NHKの番組でも<span class="nw">紹介された</span><span class="nw">測定機で、</span><span class="nw">目の疲れ具合を</span><span class="nw">チェックできます。</span></p>
         </div>
         <div class="vzg-card"><p class="vzg-tab">似合い度</p>
           <div class="vzg-img vzg-img-ill vzg-scene"><img src="イメージ画像/winter_mirror2_1152_928.webp" alt="鏡の前でメガネを試着する男性。鏡の中に似合い度92点が表示されている" width="1152" height="928" loading="lazy"><!-- 11/30 迷っていた男性に（前：winter_mirror_1090_886.webp） --><!-- 11/26 似合い度の拡大丸は外す（鏡の中の点数で十分） --></div><!-- 11/26 ChatGPTのイラストの鏡の中を左右反転して手の向きを直し、92点を入れた -->
