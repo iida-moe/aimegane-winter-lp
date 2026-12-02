@@ -3600,6 +3600,38 @@
   /* 11/30 スマホの変な折り返し対策（対応ブラウザでは自動でも整える） */
   .vzg-txt, .faq-a, .vzg-h { text-wrap: pretty; }
   .faq-a .nw, .shop-card-addr .nw, .shop-hero-addr .nw { display: inline-block; }
+  /* 12/2 迷う男性〜視える化の見出しにも結晶（ek-decoと同じ考え方：金と水色・画面のはし・キラキラだけゆっくり点滅） */
+  .mf-q { position: relative !important; }
+  .mf-q > .mq-deco, .fit-sec > .vz-deco { position: absolute; z-index: 0; pointer-events: none; }
+  .mf-q > .mq-deco { left: 50%; width: 1100px; margin-left: -550px; top: 0; bottom: 0; }
+  .fit-sec { position: relative !important; overflow: hidden; }
+  .fit-sec > .vz-deco { left: 0; right: 0; top: 0; height: 380px; }
+  .fit-sec > .vz-title, .fit-sec > .vz-sub, .mf-q > .mfq-who { position: relative; z-index: 1; }
+  .mq-deco img, .vz-deco img { position: absolute; height: auto; }
+  .mq-deco .d1 { width: 78px; left: 4%; top: 60px; opacity: .85; }
+  .mq-deco .d2 { width: 46px; left: 13%; top: 230px; opacity: .8; }
+  .mq-deco .d3 { width: 64px; right: 5%; top: 250px; opacity: .85; }
+  .mq-deco .s1 { width: 24px; right: 12%; top: 70px; }
+  .mq-deco .s2 { width: 18px; left: 20%; top: 120px; }
+  .vz-deco .d1 { width: 80px; right: 8%; top: 70px; opacity: .85; }
+  .vz-deco .d2 { width: 66px; left: 7%; top: 150px; opacity: .85; }
+  .vz-deco .d3 { width: 38px; right: 16%; top: 240px; opacity: .7; }
+  .vz-deco .s1 { width: 22px; left: 16%; top: 70px; }
+  .vz-deco .s2 { width: 26px; right: 4%; top: 220px; }
+  .vz-deco .s3 { width: 16px; left: 4%; top: 290px; }
+  @media (max-width: 1150px) { .mf-q > .mq-deco { left: -24px; right: -24px; width: auto; margin-left: 0; } }
+  @media (max-width: 640px) {
+    .mq-deco .d1 { width: 46px; left: 0; top: 20px; } .mq-deco .d2 { display: none; }
+    .mq-deco .d3 { width: 40px; right: 0; top: auto; bottom: 20px; }
+    .mq-deco .s1 { width: 15px; right: 26px; top: 16px; } .mq-deco .s2 { display: none; }
+    .fit-sec > .vz-deco { height: 300px; }
+    .vz-deco .d1 { width: 50px; right: -20px; top: 40px; } .vz-deco .d2 { width: 46px; left: -20px; top: 105px; }
+    .vz-deco .d3 { display: none; } .vz-deco .s1 { width: 14px; left: 14px; top: 40px; }
+    .vz-deco .s2 { width: 15px; right: 14px; top: 200px; } .vz-deco .s3 { display: none; }
+  }
+  .mq-deco [class^="s"], .vz-deco [class^="s"] { animation: ek-twinkle 3.2s ease-in-out infinite; }
+  .mq-deco .s2, .vz-deco .s2 { animation-delay: 1.1s; } .vz-deco .s3 { animation-delay: 2.1s; }
+  @media (prefers-reduced-motion: reduce) { .mq-deco [class^="s"], .vz-deco [class^="s"] { animation: none; } }
 </style>
 <style>
   .preview-gate { position: fixed; inset: 0; z-index: 9999; background: #B81B22; display: flex; align-items: center; justify-content: center; padding: 20px; }
@@ -4146,6 +4178,7 @@
 
     <!-- 11/25 人物（少し困っている）＋吹き出し→答え→次のセクション（アコモレフ・技能士）への前ふり。人物はGeminiで作成予定（今は仮の枠） -->
     <div class="mf-support mf-q">
+      <div class="mq-deco" aria-hidden="true"><img class="d1" src="イメージ画像/snow-blue.svg" alt="" loading="lazy"><img class="d2" src="イメージ画像/snow-gold.svg" alt="" loading="lazy"><img class="d3" src="イメージ画像/snow-blue.svg" alt="" loading="lazy"><img class="s1" src="イメージ画像/sparkle-gold.svg" alt="" loading="lazy"><img class="s2" src="イメージ画像/sparkle-blue.svg" alt="" loading="lazy"></div><!-- 12/2 迷う男性のまわりにも結晶（遠近と同じ金と水色・画面のはし） -->
       <div class="mfq-who">
         <img class="mfq-img" src="イメージ画像/winter_mayoi_900_1068.webp" alt="あごに手をあてて迷っているメガネの男性のイラスト" width="900" height="1068" loading="lazy">
         <p class="mfq-bubble">結局、どれが<br>自分に合うんだろう…？</p>
@@ -4229,6 +4262,7 @@
     <!-- 11/26 上の「わからなくても大丈夫」から見出しへ直接つなぐため bridge は削除（前：お得なときこそ、ぴったりの一本を。） -->
     <!-- 11/26 軽い版：説明セクションをやめて「セールでも、いつもどおり」を数字と資格で短く。写真3ブロック版は _保存\index.before-1126-vzlight.html -->
     <!-- 11/26 カード3つ並び（Iさんの見本：見出し→写真→説明。番号・STEP札・詳しく見るボタンはなし）。スマホは横スワイプ -->
+    <div class="vz-deco" aria-hidden="true"><img class="d1" src="イメージ画像/snow-gold.svg" alt="" loading="lazy"><img class="d2" src="イメージ画像/snow-blue.svg" alt="" loading="lazy"><img class="d3" src="イメージ画像/snow-gold.svg" alt="" loading="lazy"><img class="s1" src="イメージ画像/sparkle-blue.svg" alt="" loading="lazy"><img class="s2" src="イメージ画像/sparkle-gold.svg" alt="" loading="lazy"><img class="s3" src="イメージ画像/sparkle-gold.svg" alt="" loading="lazy"></div><!-- 12/2 視える化の見出しのまわりにも結晶（画面のはし） -->
     <h2 class="section-title vz-title vz-title2"><span class="vz-t1">ぴったりの一本選びを</span><span class="vz-t2"><span class="vz-k">「</span><span class="vz-em">視える化</span><span class="vz-k">」</span>でサポートします</span></h2>
     <p class="vz-lead vz-sub">目のことも、似合うことも、もっと知る</p>
     <!-- 11/27 前の見出し：メガネ選びの「わからない」を視える化 -->
