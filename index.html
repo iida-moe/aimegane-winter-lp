@@ -3634,7 +3634,7 @@
   @media (prefers-reduced-motion: reduce) { .mq-deco [class^="s"], .vz-deco [class^="s"] { animation: none; } }
   /* 12/2 PCの補聴器カードがアンバランス（右があき・ロゴだけ右上にはなれる）→カードを細く・ロゴは文の上に左そろえ・写真を大きく */
   @media (min-width: 801px) {
-    .hc2 { display: grid !important; grid-template-columns: 200px auto; column-gap: 48px !important; align-items: center; justify-content: center; max-width: 880px; margin-left: auto !important; margin-right: auto !important; padding: 34px 40px !important; position: relative; }
+    .hc2 { display: grid !important; grid-template-columns: 200px auto; column-gap: 48px !important; align-items: center; justify-content: center; max-width: 700px !important; box-sizing: border-box; margin-left: auto !important; margin-right: auto !important; padding: 34px 40px !important; position: relative; }
     /* 12/2 ロゴはカードの左上のすみ（大きめ）・写真は左の列で上下まん中（高さは右の文とそろえる・縮小のみ） */
     .hc2-logo { position: absolute !important; top: 14px; left: 18px; width: 100px !important; margin: 0; }
     .hc2-photo { grid-column: 1; grid-row: 1; width: 175px !important; height: auto !important; max-width: none; flex: none !important; align-self: center; justify-self: end; margin-top: 18px !important; }
