@@ -3646,6 +3646,16 @@
     .ifv::before { content: ''; position: absolute; inset: -30px; z-index: 0; background: url("イメージ画像/winter_fv_2000_900.jpg") center / cover no-repeat; filter: blur(14px); }
     .ifv-box { z-index: 1; -webkit-mask-image: linear-gradient(to right, transparent 0, #000 30px, #000 calc(100% - 30px), transparent 100%); mask-image: linear-gradient(to right, transparent 0, #000 30px, #000 calc(100% - 30px), transparent 100%); } /* つなぎ目をぼかす */
   }
+  /* 12/2 PC：LINE・処方箋のカードは余白があるので文字とアイコンを大きく／「セール価格とすべて併用OK！」も大きく */
+  @media (min-width: 801px) {
+    .wx-sub-card { padding: 22px 20px !important; gap: 22px !important; }
+    .wx-sub-ic { width: 72px !important; height: 72px !important; }
+    .wx-sub-k { font-size: 21px !important; }
+    .wx-sub-card > div { flex: 0 0 auto !important; width: auto !important; } /* アイコン＋文をカードのまん中に */
+    .wx-sub-v { font-size: 22px !important; }
+    .wx .wx-both { font-size: 25px !important; margin-top: 30px !important; }
+    .thanks-h { font-size: clamp(30px, 3.4vw, 40px) !important; gap: 24px !important; } /* 12/2 34→40px（下の文20pxの2倍） */
+  }
 </style>
 <style>
   .preview-gate { position: fixed; inset: 0; z-index: 9999; background: #B81B22; display: flex; align-items: center; justify-content: center; padding: 20px; }
