@@ -849,8 +849,8 @@
   @media (min-width: 801px) {
     .ifv {
       display: block; position: relative; overflow: hidden;
-      height: min(100dvh - 80px, 100vw * 900 / 1800); /* 80px＝下の予約バーの高さ */ /* 11/23 1600だとロゴ・帯の文字がはしギリギリ→1800で左右に余裕 */
-      background: linear-gradient(176deg, #E01A12 50%, #009944 50%); /* 画像より画面が広いときのすき間 */
+      height: clamp(100vw * 900 / 2000, 100dvh - 80px, 100vw * 900 / 1800); /* 12/2 横長で低い画面でも画像が横いっぱい（左右に赤緑のすき間が出ない）ように下限 */ /* 80px＝下の予約バーの高さ */ /* 11/23 1600だとロゴ・帯の文字がはしギリギリ→1800で左右に余裕 */
+      background: #E01A12; /* 画像より画面が広いときのすき間 */
     }
     .ifv .wfv-h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); margin: 0; }
     .ifv-img { position: absolute; top: 0; left: 50%; transform: translateX(-50%); height: 100%; width: auto; max-width: none; display: block; }
