@@ -3661,6 +3661,15 @@
     .wx .wx-both { font-size: 25px !important; margin-top: 30px !important; }
     .thanks-h { font-size: clamp(30px, 3.4vw, 40px) !important; gap: 24px !important; } /* 12/2 34→40px（下の文20pxの2倍） */
   }
+  /* 12/2 スマホ：ありがとう見出しを2行にして大きく（1行目「今年も1年」を＼／ではさむ・2行目「ありがとうございました」） */
+  @media (max-width: 640px) {
+    .thanks-h { display: grid !important; grid-template-columns: 1fr auto 1fr; justify-content: stretch; align-items: center; column-gap: 12px !important; row-gap: 2px; font-size: min(24px, 6.4vw) !important; line-height: 1.35 !important; white-space: normal !important; }
+    .thanks-h > span { display: contents; }
+    .thanks-h::before { grid-column: 1; grid-row: 1; justify-self: end; }
+    .thanks-h .th-a { grid-column: 2; grid-row: 1; }
+    .thanks-h::after { grid-column: 3; grid-row: 1; justify-self: start; }
+    .thanks-h .th-b { grid-column: 1 / 4; grid-row: 2; text-align: center; }
+  }
 </style>
 <style>
   .preview-gate { position: fixed; inset: 0; z-index: 9999; background: #B81B22; display: flex; align-items: center; justify-content: center; padding: 20px; }
@@ -3824,7 +3833,7 @@
    <img class="th-deco th-gold g1" src="イメージ画像/snow-gold.svg" alt="" loading="lazy"><img class="th-deco th-gold g2" src="イメージ画像/snow-gold.svg" alt="" loading="lazy">
    <div class="sale-frame-inner">
     <!-- 11/20 Iさんのイラレ案に合わせる（B案の文） -->
-    <p class="thanks-h"><span>今年も1年 ありがとうございました</span></p><!-- 11/30 中央の見出しなので読点なし -->
+    <p class="thanks-h"><span><span class="th-a">今年も1年</span> <span class="th-b">ありがとうございました</span></span></p><!-- 12/2 スマホは2行（1行目を＼／ではさむ）で大きく --><!-- 11/30 中央の見出しなので読点なし -->
     <p class="thanks-p">来年も、すっきり見える毎日を。<br>感謝の気持ちを込めて、<br class="only-mobile">今年<span class="thanks-em">最後のセール</span>を開催します。</p>
     <!-- 11/26 眼鏡市場BF LPを参考に：期間・対象店舗の概要を最初に -->
     <div class="ov">
