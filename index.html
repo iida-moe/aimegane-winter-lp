@@ -3660,6 +3660,8 @@
   .xp-cta:hover { background: #009944 !important; color: #fff !important; transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,.28); }
   .closing .fv-cta { transition: background-color .2s, color .2s, transform .2s; }
   .closing .fv-cta:hover { transform: translateY(-2px); }
+  /* 12/3 緑の背景の上のボタン（価格例の下）はホバーで緑だと背景にとける→白の地に赤文字 */
+  .xp-cta[data-cta-location="price_card"]:hover { background: #fff !important; color: #C8102E !important; }
 </style>
 <style>
   .preview-gate { position: fixed; inset: 0; z-index: 9999; background: #B81B22; display: flex; align-items: center; justify-content: center; padding: 20px; }
