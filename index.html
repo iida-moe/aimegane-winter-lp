@@ -3652,6 +3652,8 @@
   }
   /* 12/2 スマホ：視える化カードの見出しを1行に（幅360pxなどで「視える化」だけ2行目に落ちていた） */
   @media (max-width: 640px) { .vzg-card:not(.vzg-wide) .vzg-h { font-size: min(21px, calc((100vw - 68px) / 15.2)) !important; } }
+  /* 12/3 最後のボタン：白＋赤文字にしたのに、ホバーだけ緑(#007D37)のまま→赤文字が読めない。ホバーはうすいピンクに */
+  .closing .fv-cta:hover { background: #FCE8EC !important; color: #C8102E !important; }
 </style>
 <style>
   .preview-gate { position: fixed; inset: 0; z-index: 9999; background: #B81B22; display: flex; align-items: center; justify-content: center; padding: 20px; }
