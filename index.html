@@ -4796,7 +4796,7 @@ function haversineKm(lat1,lng1,lat2,lng2){
   const a=Math.sin(dLat/2)**2+Math.cos(toRad(lat1))*Math.cos(toRad(lat2))*Math.sin(dLng/2)**2;
   return 2*R*Math.asin(Math.sqrt(a));
 }
-function addrHtml(a){ /* 11/30 〒は1行目・番地の数字は途中で切らない */ return a.replace(/^(〒\d{3}-\d{4})\s*/,'$1<br>').replace(/([0-9\-]+)$/,'<span class="nw">$1</span>'); }
+function addrHtml(a){ /* 11/30 〒は1行目・番地の数字は途中で切らない */ return a.replace(/^〒(\d{3})-(\d{4})\s*/,'〒$1<span>-$2</span><br>') /* 12/7 GTMの電話自動リンクが〒207-0021を「07-0021」と電話番号にしていた→spanで区切る */.replace(/([0-9\-]+)$/,'<span class="nw">$1</span>'); }
 function mapLink(s){ const q=encodeURIComponent(s.name+' '+s.addr.replace(/〒\d{3}-\d{4}\s*/,'')); return `<a href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener" class="shop-map" data-cta-location="store_map">地図・営業時間を見る</a>`; } /* 11/27 BF LPと同じ */
 function renderShops(list){
   return list.map(s=>`
