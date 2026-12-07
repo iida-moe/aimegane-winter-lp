@@ -1,0 +1,223 @@
+{
+ "updated": "2026-12-07",
+ "through": "12/6",
+ "period": "12/4(金)〜12/27(日)",
+ "budget_limit": 319200,
+ "budget_pace": 39900,
+ "lp_pace": 671,
+ "days_done": 3,
+ "days": 24,
+ "totals": {
+  "spend": 30923,
+  "lp": 512,
+  "form": 7,
+  "done": 2,
+  "sales": 5008042,
+  "sales_note": "全店でウィンターのGコード（DM・セール割引）を使ったメガネの伝票185枚"
+ },
+ "daily": [
+  {
+   "date": "12/4",
+   "dow": "金",
+   "ads": {
+    "meta": 2823,
+    "pmax": 6626,
+    "gsearch": 2122,
+    "ysearch": 757
+   },
+   "lp": 231,
+   "form": 4,
+   "done": 1,
+   "sales": 1289332,
+   "memo": "開始。LINEリッチメニューから81人。P-MAXは予算の約1.9倍（うちマップ3,775円）",
+   "by": {
+    "meta": [
+     79,
+     0,
+     0
+    ],
+    "pmax": [
+     39,
+     2,
+     1
+    ],
+    "gsearch": [
+     9,
+     0,
+     0
+    ],
+    "ysearch": [
+     8,
+     0,
+     0
+    ],
+    "free": [
+     96,
+     2,
+     0
+    ]
+   }
+  },
+  {
+   "date": "12/5",
+   "dow": "土",
+   "ads": {
+    "meta": 2829,
+    "pmax": 3160,
+    "gsearch": 1769,
+    "ysearch": 1178
+   },
+   "lp": 136,
+   "form": 2,
+   "done": 0,
+   "sales": 1710423,
+   "memo": "Yahoo!のLP到達の計測スタート（8件）。Google広告（どのキャンペーンか不明）1人を含む",
+   "by": {
+    "meta": [
+     56,
+     1,
+     0
+    ],
+    "pmax": [
+     24,
+     0,
+     0
+    ],
+    "gsearch": [
+     7,
+     0,
+     0
+    ],
+    "ysearch": [
+     9,
+     1,
+     0
+    ],
+    "free": [
+     39,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "date": "12/6",
+   "dow": "日",
+   "ads": {
+    "meta": 3296,
+    "pmax": 3506,
+    "gsearch": 1226,
+    "ysearch": 1631
+   },
+   "lp": 145,
+   "form": 1,
+   "done": 1,
+   "sales": 2008287,
+   "memo": "Yahoo!はキーワード追加後でいちばん多い14人",
+   "by": {
+    "meta": [
+     71,
+     0,
+     0
+    ],
+    "pmax": [
+     33,
+     0,
+     0
+    ],
+    "gsearch": [
+     6,
+     1,
+     1
+    ],
+    "ysearch": [
+     14,
+     0,
+     0
+    ],
+    "free": [
+     21,
+     0,
+     0
+    ]
+   }
+  }
+ ],
+ "channels": [
+  {
+   "key": "meta",
+   "name": "メタ（Instagram広告）",
+   "plan_daily": 2800,
+   "plan_total": 67200,
+   "budget_now": 67200,
+   "spend": 8948,
+   "clicks": 221,
+   "lp": 206,
+   "form": 1,
+   "done": 0,
+   "note": "LPV 163。1人あたり43円（BFは54円）"
+  },
+  {
+   "key": "pmax",
+   "name": "P-MAX（Google）",
+   "plan_daily": 3500,
+   "plan_total": 84000,
+   "budget_now": 84000,
+   "spend": 13292,
+   "clicks": 381,
+   "lp": 96,
+   "form": 2,
+   "done": 1,
+   "note": "費用の約半分はGoogleマップ（LPには来ない・経路を検索14回）。LPに人を送った分だけなら1人61円"
+  },
+  {
+   "key": "gsearch",
+   "name": "Google検索（②−2）",
+   "plan_daily": 3500,
+   "plan_total": 84000,
+   "budget_now": 84000,
+   "spend": 5117,
+   "clicks": 50,
+   "lp": 22,
+   "form": 1,
+   "done": 1,
+   "note": "表示が1日100回ほどで予算の半分。入札戦略が学習中"
+  },
+  {
+   "key": "ysearch",
+   "name": "Yahoo!検索",
+   "plan_daily": 3500,
+   "plan_total": 84000,
+   "budget_now": 84000,
+   "spend": 3566,
+   "clicks": 37,
+   "lp": 31,
+   "form": 1,
+   "done": 0,
+   "note": "予算が足りなくて出なかった分は1.24%だけ＝検索する人が少なく使いきれない"
+  }
+ ],
+ "free_total": {
+  "lp": 156,
+  "form": 2,
+  "done": 0,
+  "note": "LINEリッチメニュー126人・メルマガ13人・Googleビジネスプロフィール6人・自然検索5人（Google4・Yahoo!1）・ChatGPT2人・その他4人"
+ },
+ "bookings": [
+  {
+   "no": 1,
+   "channel": "P-MAX（Google）",
+   "booked": "12/4",
+   "store": "与野本町店",
+   "status": "来店予定日を確認中"
+  },
+  {
+   "no": 2,
+   "channel": "Google検索",
+   "booked": "12/6",
+   "store": "本店",
+   "status": "来店予定日を確認中"
+  }
+ ],
+ "total_note": "人数は日ごとの人数の足し算。Google広告だけどどのキャンペーンか不明の1人（12/5）も入っています"
+}

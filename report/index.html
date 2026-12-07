@@ -1,0 +1,302 @@
+﻿<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ウィンターセール集客レポート</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1c1d21; --sub: #5f6168; --line: #e3e4e8; --bg: #f5f5f3; --card: #fff;
+    --accent: #f4e030; --dark: #16181d; --red: #c8102e;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Noto Sans JP", sans-serif; font-size: 15px; line-height: 1.7; font-variant-numeric: tabular-nums; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px 56px; }
+  header { background: var(--dark); color: #fff; padding: 28px 0 24px; margin-bottom: 24px; }
+  header .wrap { padding-bottom: 0; }
+  .eyebrow { display: inline-block; background: var(--accent); color: var(--dark); font-weight: 900; font-size: 12px; letter-spacing: .08em; padding: 2px 10px; border-radius: 3px; }
+  h1 { font-size: clamp(22px, 4vw, 30px); margin: 10px 0 4px; font-weight: 900; }
+  .meta { color: #c9cbd1; font-size: 13px; margin: 0; }
+  h2 { font-size: 18px; margin: 36px 0 4px; font-weight: 900; }
+  .lead { color: var(--sub); font-size: 13px; margin: 0 0 12px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  .tile { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .tile small { display: block; color: var(--sub); font-size: 12px; }
+  .tile b { display: block; font-size: 24px; font-weight: 900; line-height: 1.3; margin-top: 2px; }
+  .tile span { display: block; color: var(--sub); font-size: 12px; }
+  .tablebox { background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; min-width: 640px; }
+  .tablebox { max-height: 80vh; overflow: auto; }
+  .tablebox table td:first-child, .tablebox table th:first-child { position: sticky; left: 0; background: inherit; z-index: 1; }
+  tbody tr { background: var(--card); }
+  .tablebox thead th { position: sticky; top: 0; z-index: 2; box-shadow: 0 1px 0 var(--line); vertical-align: bottom; }
+  .tablebox table thead th:first-child { background: #fafaf8; z-index: 3; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
+  .tabs button { font: inherit; font-size: 13px; font-weight: 700; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--sub); cursor: pointer; }
+  .tabs button[aria-selected="true"] { background: var(--dark); border-color: var(--dark); color: #fff; }
+  .tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  td.done { font-weight: 900; color: var(--red); }
+  tr.sub td { font-weight: 700; background: #fafaf8; }
+  th .sub { display: block; font-weight: 500; font-size: 11px; color: var(--sub); }
+  th, td { padding: 9px 12px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; font-size: 14px; }
+  th { background: #fafaf8; color: var(--sub); font-weight: 700; font-size: 12px; }
+  th:first-child, td:first-child { text-align: left; }
+  td.memo, th.memo { text-align: left; white-space: normal; min-width: 180px; color: var(--sub); font-size: 12px; }
+  tr.total td { font-weight: 900; background: #fffbd6; border-top: 2px solid var(--dark); }
+  tr.latest td { background: #fafaf8; }
+  td.na { color: #b3b5bb; }
+  .dow { color: var(--sub); font-size: 12px; margin-left: 2px; }
+  .sat { color: #2d5bd1; } .sun { color: var(--red); }
+  ul.notes { margin: 8px 0 0; padding-left: 1.2em; color: var(--sub); font-size: 13px; }
+  ul.notes li { margin-bottom: 4px; }
+  .err { background: #fff; border: 1px solid var(--red); color: var(--red); padding: 12px 16px; border-radius: 8px; }
+  /* パスワード */
+  .gate { position: fixed; inset: 0; z-index: 99; background: var(--dark); display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .gate form { background: #fff; border: 2px solid var(--accent); border-radius: 12px; padding: 28px 24px; width: 100%; max-width: 320px; text-align: center; }
+  .gate p { margin: 0 0 12px; font-size: 14px; color: var(--sub); }
+  .gate p.t { font-weight: 900; font-size: 17px; color: var(--ink); margin-bottom: 6px; }
+  .gate input { width: 100%; font-size: 16px; padding: 10px 12px; border: 1px solid #ccc; border-radius: 8px; margin-bottom: 12px; }
+  .gate button { width: 100%; font-size: 15px; font-weight: 700; background: var(--accent); border: 0; border-radius: 8px; padding: 10px; cursor: pointer; }
+  .gate .e { color: var(--red); font-size: 13px; margin: 10px 0 0; display: none; }
+  body.locked main, body.locked header { display: none; }
+</style>
+</head>
+<body class="locked">
+<div class="gate" id="gate">
+  <form id="gateForm">
+    <p class="t">社内共有用レポート</p>
+    <p>パスワードを入力してください</p>
+    <input type="password" id="gateInput" autocomplete="off">
+    <button type="submit">開く</button>
+    <p class="e" id="gateErr">パスワードが違います</p>
+  </form>
+</div>
+
+<header>
+  <div class="wrap">
+    <span class="eyebrow">WINTER SALE 2026</span>
+    <h1>ウィンターセール 集客レポート</h1>
+    <p class="meta" id="meta"></p>
+  </div>
+</header>
+
+<main class="wrap" id="app"></main>
+
+<script>
+(function () {
+  var PASSWORD = 'aimegane01', KEY = 'winterreport_unlocked';
+  var gate = document.getElementById('gate');
+  function unlock() { document.body.classList.remove('locked'); gate.style.display = 'none'; }
+  try { if (sessionStorage.getItem(KEY) === 'true') unlock(); } catch (e) {}
+  document.getElementById('gateForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var input = document.getElementById('gateInput');
+    if (input.value === PASSWORD) { try { sessionStorage.setItem(KEY, 'true'); } catch (e) {} unlock(); }
+    else { document.getElementById('gateErr').style.display = 'block'; input.value = ''; input.focus(); }
+  });
+})();
+
+function yen(n) { return n == null ? '—' : n.toLocaleString('ja-JP') + '円'; }
+function num(n, u) { return n == null ? '—' : n.toLocaleString('ja-JP') + (u || ''); }
+function el(tag, attrs, text) {
+  var e = document.createElement(tag);
+  if (attrs) Object.keys(attrs).forEach(function (k) { e.setAttribute(k, attrs[k]); });
+  if (text != null) e.textContent = text;
+  return e;
+}
+function table(headers, rows, opts) {
+  var box = el('div', { class: 'tablebox' }), t = el('table'), thead = el('thead'), tr = el('tr');
+  headers.forEach(function (h) {
+    var th = el('th', h.cls ? { class: h.cls } : null, h.label);
+    if (h.sub) th.appendChild(el('span', { class: 'sub' }, h.sub));
+    tr.appendChild(th);
+  });
+  thead.appendChild(tr); t.appendChild(thead);
+  var tb = el('tbody');
+  rows.forEach(function (r) {
+    var row = el('tr', r.cls ? { class: r.cls } : null);
+    r.cells.forEach(function (c) {
+      var td = el('td', c.cls ? { class: c.cls } : null);
+      if (c.node) td.appendChild(c.node); else td.textContent = c.text;
+      row.appendChild(td);
+    });
+    tb.appendChild(row);
+  });
+  t.appendChild(tb); box.appendChild(t); return box;
+}
+
+fetch('data.json?v=' + Date.now()).then(function (r) { return r.json(); }).then(function (d) {
+  var app = document.getElementById('app'), T = d.totals;
+  document.getElementById('meta').textContent = '期間 ' + d.period + '　｜　' + d.through + 'までの数字（' + d.updated + ' 更新）';
+
+  // 合計
+  app.appendChild(el('h2', null, 'スタートからの合計（12/4〜' + d.through + '）'));
+  app.appendChild(el('p', { class: 'lead' }, '広告費は各広告の管理画面、人数はGA4、売上はデータライザーの数字です。'));
+  var tiles = el('div', { class: 'tiles' });
+  [
+    ['広告費', yen(T.spend), '日割りの予算' + yen(d.budget_pace) + '（' + d.days_done + '日分）の' + Math.round(T.spend / d.budget_pace * 100) + '%'],
+    ['残りの予算', yen(d.budget_limit - T.spend), '全体' + yen(d.budget_limit) + 'のうち' + Math.round(T.spend / d.budget_limit * 100) + '%使用'],
+    ['LPに来た人', num(T.lp, '人'), '試算の' + d.days_done + '日分' + num(d.lp_pace, '人') + 'の' + Math.round(T.lp / d.lp_pace * 100) + '%'],
+    ['予約フォームまで', num(T.form, '人'), 'LPの' + (T.form / T.lp * 100).toFixed(2) + '%'],
+    ['予約完了', num(T.done, '件'), 'LPから予約した人'],
+    ['売上', T.sales == null ? '確認中' : yen(T.sales), T.sales_note || '']
+  ].forEach(function (x) {
+    var t = el('div', { class: 'tile' });
+    t.appendChild(el('small', null, x[0])); t.appendChild(el('b', null, x[1])); if (x[2]) t.appendChild(el('span', null, x[2]));
+    tiles.appendChild(t);
+  });
+  app.appendChild(tiles);
+
+  // 日ごと
+  app.appendChild(el('h2', null, '日ごとの記録'));
+  app.appendChild(el('p', { class: 'lead' }, '毎朝、前の日の分を1行ずつ足していきます。前の日の行は書きかえません。'));
+  var AD_KEYS = ['meta', 'pmax', 'gsearch', 'ysearch'];
+  var AD_LABELS = ['メタ', 'P-MAX', 'Google検索', 'Yahoo!検索'];
+  function sumAds(a) {
+    var s = 0;
+    for (var i = 0; i < AD_KEYS.length; i++) { if (a[AD_KEYS[i]] == null) return null; s += a[AD_KEYS[i]]; }
+    return s;
+  }
+  function adCell(v) { return { text: yen(v), cls: v == null ? 'na' : '' }; }
+  var rows = d.daily.map(function (r, i) {
+    var dateNode = el('span');
+    dateNode.appendChild(document.createTextNode(r.date));
+    var dw = el('span', { class: 'dow' + (r.dow === '土' ? ' sat' : r.dow === '日' ? ' sun' : '') }, '(' + r.dow + ')');
+    dateNode.appendChild(dw);
+    var cells = [{ node: dateNode }, adCell(sumAds(r.ads))];
+    AD_KEYS.forEach(function (k) { cells.push(adCell(r.ads[k])); });
+    cells.push({ text: num(r.lp, '人') }, { text: num(r.form, '人') }, { text: num(r.done, '件') },
+      { text: yen(r.sales), cls: r.sales == null ? 'na' : '' }, { text: r.memo || '', cls: 'memo' });
+    return { cls: i === d.daily.length - 1 ? 'latest' : '', cells: cells };
+  });
+  var chSpend = {};
+  d.channels.forEach(function (c) { chSpend[c.key] = c.spend; });
+  var totalCells = [{ text: '合計' }, { text: yen(T.spend) }];
+  AD_KEYS.forEach(function (k) { totalCells.push({ text: yen(chSpend[k]) }); });
+  totalCells.push({ text: num(T.lp, '人') }, { text: num(T.form, '人') }, { text: num(T.done, '件') },
+    { text: yen(T.sales), cls: T.sales == null ? 'na' : '' }, { text: '', cls: 'memo' });
+  rows.push({ cls: 'total', cells: totalCells });
+  var chPlan = {}, planSum = 0;
+  d.channels.forEach(function (c) { chPlan[c.key] = c.plan_daily; planSum += c.plan_daily; });
+  var heads = [{ label: '日付' }, { label: '広告費（合計）', sub: '当初 1日' + yen(planSum) }];
+  AD_LABELS.forEach(function (l, i) { heads.push({ label: l, sub: '当初 1日' + yen(chPlan[AD_KEYS[i]]) }); });
+  heads.push({ label: 'LPに来た人' }, { label: '予約フォーム' }, { label: '予約完了' },
+    { label: '売上（税抜）' }, { label: 'できごと', cls: 'memo' });
+  var allBox = table(heads, rows);
+
+  // 媒体ごとの日別
+  function dateCell(r) {
+    var n = el('span');
+    n.appendChild(document.createTextNode(r.date));
+    n.appendChild(el('span', { class: 'dow' + (r.dow === '土' ? ' sat' : r.dow === '日' ? ' sun' : '') }, '(' + r.dow + ')'));
+    return { node: n };
+  }
+  function pct(f, l) { return l ? (f / l * 100).toFixed(2) + '%' : '—'; }
+  function chBox(k) {
+    var isAd = k !== 'free', s = [0, 0, 0], sp = 0;
+    var rs = d.daily.map(function (r, i) {
+      var v = r.by[k]; s[0] += v[0]; s[1] += v[1]; s[2] += v[2];
+      var cells = [dateCell(r)];
+      if (isAd) { sp += r.ads[k] || 0; cells.push(adCell(r.ads[k])); }
+      cells.push({ text: num(v[0], '人') }, { text: num(v[1], '人') }, { text: pct(v[1], v[0]), cls: v[0] ? '' : 'na' },
+        { text: num(v[2], '件'), cls: v[2] ? 'done' : '' });
+      if (isAd) cells.push({ text: v[1] ? yen(Math.round((r.ads[k] || 0) / v[1])) : '—', cls: v[1] ? '' : 'na' });
+      return { cls: i === d.daily.length - 1 ? 'latest' : '', cells: cells };
+    });
+    var tc = [{ text: '合計' }];
+    if (isAd) tc.push({ text: yen(chSpend[k]) });
+    tc.push({ text: num(s[0], '人') }, { text: num(s[1], '人') }, { text: pct(s[1], s[0]) }, { text: num(s[2], '件') });
+    if (isAd) tc.push({ text: s[1] ? yen(Math.round(chSpend[k] / s[1])) : '—' });
+    rs.push({ cls: 'total', cells: tc });
+    var hs = [{ label: '日付' }];
+    if (isAd) hs.push({ label: '広告費', sub: '当初 1日' + yen(chPlan[k]) });
+    hs.push({ label: 'LPに来た人' }, { label: '予約フォーム' }, { label: 'LP→予約フォーム', sub: '予約フォーム÷LP' }, { label: '予約完了' });
+    if (isAd) hs.push({ label: 'フォーム1人あたり', sub: '広告費÷予約フォーム' });
+    return table(hs, rs);
+  }
+  var TABS = [['all', '全体']].concat(AD_KEYS.map(function (k, i) { return [k, AD_LABELS[i]]; }), [['free', '広告以外']]);
+  var tabBar = el('div', { class: 'tabs', role: 'tablist' }), holder = el('div');
+  var chNote = el('ul', { class: 'notes' });
+  ['媒体ごとの人数は、その日にその広告（入口）からLPに来た人と、その訪問の中で予約フォームまで進んだ人の数です。',
+   '後日あらためて来て予約フォームに進んだ人は入らないので、全体の数字より少し少なくなります。',
+   '予約完了は、予約した人の入口と予約した日に入れています。',
+   '「広告以外」は、自然検索・Googleマップ・LINE・メルマガ・ほかのサイトのリンク・直接来た人などの合計です。']
+    .forEach(function (t) { chNote.appendChild(el('li', null, t)); });
+  function showTab(k) {
+    holder.innerHTML = '';
+    holder.appendChild(k === 'all' ? allBox : chBox(k));
+    Array.prototype.forEach.call(tabBar.children, function (b) { b.setAttribute('aria-selected', b.getAttribute('data-k') === k ? 'true' : 'false'); });
+    n1.style.display = k === 'all' ? '' : 'none';
+    chNote.style.display = k === 'all' ? 'none' : '';
+    try { sessionStorage.setItem('winterreport_tab', k); } catch (e) {}
+  }
+  TABS.forEach(function (t) {
+    var b = el('button', { type: 'button', role: 'tab', 'data-k': t[0] }, t[1]);
+    b.addEventListener('click', function () { showTab(t[0]); });
+    tabBar.appendChild(b);
+  });
+  app.appendChild(tabBar); app.appendChild(holder);
+  var n1 = el('ul', { class: 'notes' });
+  ['広告費はその日に使った分です。いちばん下の合計は、スタートからの合計（各管理画面の数字）です。',
+   '「—」はまだ日別の数字を入れていないところです。1日分でも「—」があると、その日の合計も「—」になります。',
+   '人数の合計は、日ごとの人数の足し算です（2日来た人は2人と数えます）。',
+   '売上は、全店でウィンターのGコード（DMクーポン GXX22213・セール割引 GXX22123）を使ったメガネの伝票の合計（税抜・データライザー）です。広告から来た人だけの売上ではありません。'].forEach(function (s) { n1.appendChild(el('li', null, s)); });
+  app.appendChild(n1); app.appendChild(chNote);
+  var savedTab = 'all';
+  try { savedTab = sessionStorage.getItem('winterreport_tab') || 'all'; } catch (e) {}
+  showTab(TABS.some(function (t) { return t[0] === savedTab; }) ? savedTab : 'all');
+
+  // 媒体ごと
+  app.appendChild(el('h2', null, '入口ごとの合計（12/4〜' + d.through + '）'));
+  app.appendChild(el('p', { class: 'lead' }, '予約フォーム1人あたり＝広告費÷予約フォームの人数'));
+  var cRows = d.channels.map(function (c) {
+    return { cells: [
+      { text: c.name }, { text: yen(c.plan_total) }, { text: yen(c.budget_now) },
+      { text: yen(c.spend) }, { text: num(c.clicks, '回') }, { text: num(c.lp, '人') },
+      { text: num(c.form, '人') }, { text: pct(c.form, c.lp) }, { text: num(c.done, '件') }, { text: pct(c.done, c.lp) },
+      { text: c.form ? yen(Math.round(c.spend / c.form)) : '—', cls: c.form ? '' : 'na' },
+      { text: c.note || '', cls: 'memo' }
+    ] };
+  });
+  var ad = { lp: 0, form: 0, done: 0, clicks: 0, plan: 0, now: 0 };
+  d.channels.forEach(function (c) { ad.lp += c.lp; ad.form += c.form; ad.done += c.done; ad.clicks += c.clicks; ad.plan += c.plan_total; ad.now += c.budget_now; });
+  cRows.push({ cls: 'sub', cells: [
+    { text: '広告の合計' }, { text: yen(ad.plan) }, { text: yen(ad.now) }, { text: yen(T.spend) }, { text: num(ad.clicks, '回') },
+    { text: num(ad.lp, '人') }, { text: num(ad.form, '人') }, { text: pct(ad.form, ad.lp) }, { text: num(ad.done, '件') }, { text: pct(ad.done, ad.lp) },
+    { text: yen(Math.round(T.spend / ad.form)) }, { text: '', cls: 'memo' }
+  ] });
+  var F = d.free_total;
+  if (F) cRows.push({ cells: [
+    { text: '広告以外' }, { text: '—', cls: 'na' }, { text: '—', cls: 'na' }, { text: '0円' }, { text: '—', cls: 'na' },
+    { text: num(F.lp, '人') }, { text: num(F.form, '人') }, { text: pct(F.form, F.lp) }, { text: num(F.done, '件') }, { text: pct(F.done, F.lp) }, { text: '—', cls: 'na' },
+    { text: F.note, cls: 'memo' }
+  ] });
+  cRows.push({ cls: 'total', cells: [
+    { text: '全体' }, { text: '' }, { text: '' }, { text: yen(T.spend) }, { text: '' },
+    { text: num(T.lp, '人') }, { text: num(T.form, '人') }, { text: pct(T.form, T.lp) }, { text: num(T.done, '件') }, { text: pct(T.done, T.lp) }, { text: '' },
+    { text: d.total_note || '', cls: 'memo' }
+  ] });
+  app.appendChild(table([
+    { label: '入口' }, { label: '当初の予算', sub: '1日の予算×' + d.days + '日' }, { label: '今の予算', sub: '組みかえ後' },
+    { label: '広告費' }, { label: 'クリック' }, { label: 'LPに来た人' },
+    { label: '予約フォーム' }, { label: 'フォーム率', sub: '予約フォーム÷LP' }, { label: '予約完了' }, { label: '予約率', sub: '予約完了÷LP' }, { label: 'フォーム1人あたり' }, { label: 'メモ', cls: 'memo' }
+  ], cRows));
+
+  // 予約
+  app.appendChild(el('h2', null, 'LPから予約した人'));
+  app.appendChild(el('p', { class: 'lead' }, '予約した日と来店する日はちがいます。来店後にデータライザーで購入内容を確認します。'));
+  app.appendChild(table([
+    { label: '' }, { label: '入口', cls: 'memo' }, { label: '予約した日' }, { label: 'お店' }, { label: 'その後', cls: 'memo' }
+  ], d.bookings.map(function (b) {
+    return { cells: [ { text: b.no + '人目' }, { text: b.channel, cls: 'memo' }, { text: b.booked }, { text: b.store }, { text: b.status, cls: 'memo' } ] };
+  })));
+}).catch(function () {
+  var e = el('p', { class: 'err' }, 'データを読み込めませんでした。少し時間をおいて、ページを再読み込みしてください。');
+  document.getElementById('app').appendChild(e);
+});
+</script>
+</body>
+</html>
