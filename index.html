@@ -1895,8 +1895,7 @@
     .x8-photo { padding: 40px 8px 6px !important; }
   }
   /* 11/23 商品は4本だけ見せて、残り4本は「ほかの商品を見る」で開く */
-  .x8-more { display: none !important; }
-  .x8-panel.is-open .x8-more { display: flex !important; }
+  /* 12/7 ボタンはなくして、スマホでも8本全部見せる（公開時から実際は8本出ていた） */
   .x8-panel.is-open .x8-grid { row-gap: 20px; }
   .x8-more-wrap { text-align: center; margin: 20px 0 4px; }
   .x8-more-btn { font: inherit; font-size: 16px; font-weight: 700; color: #009944; background: #fff; border: 2px solid #009944; border-radius: 999px; padding: 10px 28px; cursor: pointer; }
@@ -4070,7 +4069,6 @@
         </div>
       </article>
     </div><!-- /x8-grid -->
-    <div class="x8-more-wrap"><button type="button" class="x8-more-btn" aria-expanded="false" onclick="var g=this.closest('.x8-panel');var o=g.classList.toggle('is-open');this.setAttribute('aria-expanded',o);this.textContent=o?'閉じる ▲':'ほかの商品を見る（4本） ▼';">ほかの商品を見る（4本） ▼</button></div>
     <ul class="x8-notes x8-notes-list"><!-- 11/26 短くすっきり（前：メガネの価格は、フレーム＋レンズの「メガネ一式」の価格です。／掲載のメガネ・サングラスは一例です。在庫状況は店舗により異なります。／在庫がなくなり次第、終了とさせていただきます。） -->
       <!-- <li>メガネは<span class="nw">フレーム＋レンズの一式価格です</span></li> 11/26 見出しの下へ移動 -->
       <li>掲載商品は一例・<span class="nw">在庫は店舗で異なります</span></li>
