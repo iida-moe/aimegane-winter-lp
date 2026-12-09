@@ -1,20 +1,20 @@
 {
- "updated": "2026-12-07",
- "through": "12/6",
+ "updated": "2026-12-09",
+ "through": "12/8",
  "period": "12/4(金)〜12/27(日)",
  "budget_limit": 319200,
- "budget_pace": 39900,
- "lp_pace": 671,
- "days_done": 3,
+ "budget_pace": 66500,
+ "lp_pace": 1118,
+ "days_done": 5,
  "days": 24,
  "totals": {
-  "spend": 30923,
-  "lp": 512,
-  "form": 7,
+  "spend": 48507,
+  "lp": 774,
+  "form": 13,
   "done": 2,
   "sales": 5008042,
-  "sales_note": "全店でウィンターのGコード（DM・セール割引）を使ったメガネの伝票185枚",
-  "map": 26
+  "sales_note": "12/4〜12/6の分（12/7・12/8はデータライザー待ち）。全店でウィンターのGコード（DM・セール割引）を使ったメガネの伝票185枚",
+  "map": 40
  },
  "daily": [
   {
@@ -117,7 +117,7 @@
    "date": "12/6",
    "dow": "日",
    "ads": {
-    "meta": 3296,
+    "meta": 3299,
     "pmax": 3506,
     "gsearch": 1226,
     "ysearch": 1631
@@ -160,6 +160,102 @@
     ]
    },
    "map": 10
+  },
+  {
+   "date": "12/7",
+   "dow": "月",
+   "ads": {
+    "meta": 2823,
+    "pmax": 3724,
+    "gsearch": 937,
+    "ysearch": 1510
+   },
+   "lp": 119,
+   "form": 1,
+   "done": 0,
+   "map": 6,
+   "sales": null,
+   "memo": "予約フォーム1人（P-MAX）・予約0件。Google検索の費用が937円まで下がった",
+   "by": {
+    "meta": [
+     44,
+     0,
+     0,
+     1
+    ],
+    "pmax": [
+     41,
+     1,
+     0,
+     3
+    ],
+    "gsearch": [
+     5,
+     0,
+     0,
+     0
+    ],
+    "ysearch": [
+     9,
+     0,
+     0,
+     2
+    ],
+    "free": [
+     20,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "date": "12/8",
+   "dow": "火",
+   "ads": {
+    "meta": 2751,
+    "pmax": 3230,
+    "gsearch": 481,
+    "ysearch": 2125
+   },
+   "lp": 143,
+   "form": 5,
+   "done": 0,
+   "map": 8,
+   "sales": null,
+   "memo": "予約フォーム5人（P-MAX2・Yahoo!2・メタ1）で今までで最多・予約0件。Yahoo!の費用2,125円は最多、Google検索は481円",
+   "by": {
+    "meta": [
+     63,
+     1,
+     0,
+     0
+    ],
+    "pmax": [
+     47,
+     2,
+     0,
+     3
+    ],
+    "gsearch": [
+     2,
+     0,
+     0,
+     1
+    ],
+    "ysearch": [
+     16,
+     2,
+     0,
+     3
+    ],
+    "free": [
+     15,
+     0,
+     0,
+     1
+    ]
+   }
   }
  ],
  "channels": [
@@ -169,13 +265,13 @@
    "plan_daily": 2800,
    "plan_total": 67200,
    "budget_now": 67200,
-   "spend": 8948,
-   "clicks": 221,
-   "lp": 206,
-   "form": 1,
+   "spend": 14525,
+   "clicks": 345,
+   "lp": 313,
+   "form": 2,
    "done": 0,
-   "note": "LPV 163。1人あたり43円（BFは54円）",
-   "map": 10
+   "note": "LPV 245。1人あたり46円（BFは54円）",
+   "map": 11
   },
   {
    "key": "pmax",
@@ -183,13 +279,13 @@
    "plan_daily": 3500,
    "plan_total": 84000,
    "budget_now": 84000,
-   "spend": 13292,
-   "clicks": 381,
-   "lp": 96,
-   "form": 2,
+   "spend": 20246,
+   "clicks": 604,
+   "lp": 184,
+   "form": 5,
    "done": 1,
-   "note": "費用の約半分はGoogleマップ（LPには来ない・経路を検索14回）。LPに人を送った分だけなら1人61円",
-   "map": 8
+   "note": "12/4〜12/6は費用の約半分がGoogleマップ（LPには来ない）",
+   "map": 14
   },
   {
    "key": "gsearch",
@@ -197,13 +293,13 @@
    "plan_daily": 3500,
    "plan_total": 84000,
    "budget_now": 84000,
-   "spend": 5117,
-   "clicks": 50,
-   "lp": 22,
+   "spend": 6535,
+   "clicks": 64,
+   "lp": 29,
    "form": 1,
    "done": 1,
-   "note": "表示が1日100回ほどで予算の半分。入札戦略が学習中",
-   "map": 1
+   "note": "費用が毎日へっている（12/4 2,122円→12/8 481円）。12/8の表示は64回",
+   "map": 2
   },
   {
    "key": "ysearch",
@@ -211,21 +307,21 @@
    "plan_daily": 3500,
    "plan_total": 84000,
    "budget_now": 84000,
-   "spend": 3566,
-   "clicks": 37,
-   "lp": 31,
-   "form": 1,
+   "spend": 7201,
+   "clicks": 74,
+   "lp": 56,
+   "form": 3,
    "done": 0,
-   "note": "予算が足りなくて出なかった分は1.24%だけ＝検索する人が少なく使いきれない",
-   "map": 3
+   "note": "予算が足りなくて出なかった分は0.78%だけ＝検索する人が少なく使いきれない。12/8は2,125円で最多",
+   "map": 8
   }
  ],
  "free_total": {
-  "lp": 156,
+  "lp": 191,
   "form": 2,
   "done": 0,
-  "note": "LINEリッチメニュー126人・メルマガ13人・Googleビジネスプロフィール6人・自然検索5人（Google4・Yahoo!1）・ChatGPT2人・その他4人",
-  "map": 4
+  "note": "LINEリッチメニュー151人・メルマガ16人・Googleビジネスプロフィール8人・自然検索7人（Google5・Yahoo!2）・ChatGPT2人・その他7人",
+  "map": 5
  },
  "bookings": [
   {
