@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
@@ -9,25 +9,25 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
   :root {
-    --ink: #1c1d21; --sub: #5f6168; --line: #e3e4e8; --bg: #f5f5f3; --card: #fff;
-    --accent: #f4e030; --dark: #16181d; --red: #c8102e;
+    --ink: #1f1f1f; --sub: #6b6b6b; --line: #e6e6e6; --bg: #fff; --card: #fff;
+    --accent: #2f6fde; --dark: #1f1f1f; --red: #c8102e;
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Noto Sans JP", sans-serif; font-size: 15px; line-height: 1.7; font-variant-numeric: tabular-nums; }
   .wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px 56px; }
-  header { background: var(--dark); color: #fff; padding: 28px 0 24px; margin-bottom: 24px; }
+  header { background: #fff; color: var(--ink); padding: 48px 0 8px; margin-bottom: 8px; }
   header .wrap { padding-bottom: 0; }
-  .eyebrow { display: inline-block; background: var(--accent); color: var(--dark); font-weight: 900; font-size: 12px; letter-spacing: .08em; padding: 2px 10px; border-radius: 3px; }
-  h1 { font-size: clamp(22px, 4vw, 30px); margin: 10px 0 4px; font-weight: 900; }
-  .meta { color: #c9cbd1; font-size: 13px; margin: 0; }
-  h2 { font-size: 18px; margin: 36px 0 4px; font-weight: 900; }
+  .eyebrow { font-size: 13px; color: var(--sub); letter-spacing: .04em; }
+  h1 { font-size: clamp(22px, 4vw, 28px); margin: 4px 0 8px; font-weight: 700; }
+  .meta { color: var(--sub); font-size: 13px; margin: 0; } .pages { font-size: 14px; color: var(--sub); margin: 4px 0 0; } .pages a { color: var(--accent); text-decoration: none; }
+  h2 { font-size: 18px; margin: 40px 0 4px; font-weight: 700; }
   .lead { color: var(--sub); font-size: 13px; margin: 0 0 12px; }
   .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
   .tile.wide { grid-column: span 2; }
   @media (max-width: 640px) { .tiles { grid-template-columns: repeat(2, 1fr); } }
   .tile { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
   .tile small { display: block; color: var(--sub); font-size: 12px; }
-  .tile b { display: block; font-size: 24px; font-weight: 900; line-height: 1.3; margin-top: 2px; }
+  .tile b { display: block; font-size: 24px; font-weight: 700; line-height: 1.3; margin-top: 2px; }
   .tile span { display: block; color: var(--sub); font-size: 12px; }
   .tablebox { background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; min-width: 640px; }
@@ -38,16 +38,16 @@
   .tablebox table thead th:first-child { background: #fafaf8; z-index: 3; }
   .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
   .tabs button { font: inherit; font-size: 13px; font-weight: 700; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--sub); cursor: pointer; }
-  .tabs button[aria-selected="true"] { background: var(--dark); border-color: var(--dark); color: #fff; }
+  .tabs button[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
   .tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  td.done { font-weight: 900; color: var(--red); }
+  td.done { font-weight: 700; color: var(--accent); }
   tr.sub td { font-weight: 700; background: #fafaf8; }
   th .sub { display: block; font-weight: 500; font-size: 11px; color: var(--sub); }
   th, td { padding: 9px 12px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; font-size: 14px; }
   th { background: #fafaf8; color: var(--sub); font-weight: 700; font-size: 12px; }
   th:first-child, td:first-child { text-align: left; }
   td.memo, th.memo { text-align: left; white-space: normal; min-width: 180px; color: var(--sub); font-size: 12px; }
-  tr.total td { font-weight: 900; background: #fffbd6; border-top: 2px solid var(--dark); }
+  tr.total td { font-weight: 700; background: #eef3fc; border-top: 2px solid var(--accent); }
   tr.latest td { background: #fafaf8; }
   td.na { color: #b3b5bb; }
   .dow { color: var(--sub); font-size: 12px; margin-left: 2px; }
@@ -56,12 +56,12 @@
   ul.notes li { margin-bottom: 4px; }
   .err { background: #fff; border: 1px solid var(--red); color: var(--red); padding: 12px 16px; border-radius: 8px; }
   /* パスワード */
-  .gate { position: fixed; inset: 0; z-index: 99; background: var(--dark); display: flex; align-items: center; justify-content: center; padding: 16px; }
-  .gate form { background: #fff; border: 2px solid var(--accent); border-radius: 12px; padding: 28px 24px; width: 100%; max-width: 320px; text-align: center; }
+  .gate { position: fixed; inset: 0; z-index: 99; background: #f3f3f3; display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .gate form { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 28px 24px; width: 100%; max-width: 320px; text-align: center; }
   .gate p { margin: 0 0 12px; font-size: 14px; color: var(--sub); }
-  .gate p.t { font-weight: 900; font-size: 17px; color: var(--ink); margin-bottom: 6px; }
+  .gate p.t { font-weight: 700; font-size: 17px; color: var(--ink); margin-bottom: 6px; }
   .gate input { width: 100%; font-size: 16px; padding: 10px 12px; border: 1px solid #ccc; border-radius: 8px; margin-bottom: 12px; }
-  .gate button { width: 100%; font-size: 15px; font-weight: 700; background: var(--accent); border: 0; border-radius: 8px; padding: 10px; cursor: pointer; }
+  .gate button { width: 100%; font-size: 15px; font-weight: 700; background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 10px; cursor: pointer; }
   .gate .e { color: var(--red); font-size: 13px; margin: 10px 0 0; display: none; }
   body.locked main, body.locked header { display: none; }
 </style>
@@ -82,6 +82,7 @@
     <span class="eyebrow">WINTER SALE 2026</span>
     <h1>ウィンターセール 集客レポート</h1>
     <p class="meta" id="meta"></p>
+    <p class="pages"><a href="summary.html">← 1ページ目：まとめ</a> ／ 2ページ目：毎日の数字</p>
   </div>
 </header>
 
