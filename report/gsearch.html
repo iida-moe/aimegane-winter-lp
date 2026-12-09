@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Google検索の費用が減っている件</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1c1d21; --sub: #5f6168; --line: #e3e4e8; --bg: #f5f5f3; --card: #fff;
+    --accent: #f4e030; --dark: #16181d; --red: #c8102e;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Noto Sans JP", sans-serif; font-size: 15px; line-height: 1.8; font-variant-numeric: tabular-nums; }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 0 16px 56px; }
+  header { background: var(--dark); color: #fff; padding: 28px 0 24px; margin-bottom: 24px; }
+  header .wrap { padding-bottom: 0; }
+  .eyebrow { display: inline-block; background: var(--accent); color: var(--dark); font-weight: 900; font-size: 12px; letter-spacing: .08em; padding: 2px 10px; border-radius: 3px; }
+  h1 { font-size: clamp(22px, 4vw, 28px); margin: 10px 0 4px; font-weight: 900; }
+  .meta { color: #c9cbd1; font-size: 13px; margin: 0; }
+  .meta a { color: #c9cbd1; }
+  h2 { font-size: 18px; margin: 36px 0 8px; font-weight: 900; }
+  .lead { color: var(--sub); font-size: 13px; margin: 0 0 12px; }
+  .box { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; }
+  .summary { border-left: 6px solid var(--accent); font-size: 17px; font-weight: 700; }
+  .summary .hl { color: var(--red); }
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  @media (max-width: 640px) { .tiles { grid-template-columns: 1fr; } }
+  .tile { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .tile small { display: block; color: var(--sub); font-size: 12px; }
+  .tile b { display: block; font-size: 22px; font-weight: 900; line-height: 1.3; margin-top: 2px; }
+  .tile span { display: block; color: var(--sub); font-size: 12px; }
+  .tablebox { background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; min-width: 560px; }
+  th, td { padding: 9px 12px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; font-size: 14px; }
+  th { background: #fafaf8; color: var(--sub); font-weight: 700; font-size: 12px; vertical-align: bottom; }
+  th .sub { display: block; font-weight: 500; font-size: 11px; }
+  th:first-child, td:first-child { text-align: left; }
+  td.down { color: var(--red); font-weight: 700; }
+  tr.total td { font-weight: 900; background: #fffbd6; border-top: 2px solid var(--dark); }
+  .dow { color: var(--sub); font-size: 12px; margin-left: 2px; }
+  .sat { color: #2d5bd1; } .sun { color: var(--red); }
+  table.check td { white-space: normal; text-align: left; vertical-align: top; }
+  table.check td:first-child { font-weight: 700; white-space: nowrap; }
+  ul.list { margin: 0; padding-left: 0; list-style: none; }
+  ul.list li { padding-left: 1em; text-indent: -1em; margin-bottom: 6px; }
+  ul.list li::before { content: "・"; }
+  ol.steps { margin: 0; padding-left: 1.4em; }
+  ol.steps li { margin-bottom: 6px; }
+  .note { color: var(--sub); font-size: 13px; margin-top: 10px; }
+  /* パスワード */
+  .gate { position: fixed; inset: 0; z-index: 99; background: var(--dark); display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .gate form { background: #fff; border: 2px solid var(--accent); border-radius: 12px; padding: 28px 24px; width: 100%; max-width: 320px; text-align: center; }
+  .gate p { margin: 0 0 12px; font-size: 14px; color: var(--sub); }
+  .gate p.t { font-weight: 900; font-size: 17px; color: var(--ink); margin-bottom: 6px; }
+  .gate input { width: 100%; font-size: 16px; padding: 10px 12px; border: 1px solid #ccc; border-radius: 8px; margin-bottom: 12px; }
+  .gate button { width: 100%; font-size: 15px; font-weight: 700; background: var(--accent); border: 0; border-radius: 8px; padding: 10px; cursor: pointer; }
+  .gate .e { color: var(--red); font-size: 13px; margin: 10px 0 0; display: none; }
+  body.locked main, body.locked header { display: none; }
+</style>
+</head>
+<body class="locked">
+<div class="gate" id="gate">
+  <form id="gateForm">
+    <p class="t">社内共有用レポート</p>
+    <p>パスワードを入力してください</p>
+    <input type="password" id="gateInput" autocomplete="off">
+    <button type="submit">開く</button>
+    <p class="e" id="gateErr">パスワードが違います</p>
+  </form>
+</div>
+
+<header>
+  <div class="wrap">
+    <span class="eyebrow">WINTER SALE 2026</span>
+    <h1>Google検索広告の費用が毎日減っている件</h1>
+    <p class="meta">対象：Google検索（②−2）広告グループ「ウィンターセール2026」／12/4〜12/8／12/9作成　<a href="./">← 毎日のレポートへ</a></p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <h2>ひとことで</h2>
+  <div class="box summary">
+    費用が減ったのは、<span class="hl">クリックが19回から6回に減った</span>からです。1クリックの単価は80〜117円でほとんど変わっていません。予算（1日3,500円）が足りないわけでもありません。
+  </div>
+
+  <h2>数字3つ（12/4 → 12/8）</h2>
+  <div class="tiles">
+    <div class="tile"><small>1日の費用</small><b>2,122円 → 481円</b><span>481 ÷ 2,122 ＝ 約23%（約4分の1）</span></div>
+    <div class="tile"><small>1日のクリック</small><b>19回 → 6回</b><span>6 ÷ 19 ＝ 約32%（約3分の1）</span></div>
+    <div class="tile"><small>1クリックの単価</small><b>112円 → 80円</b><span>5日間とも80〜117円の間</span></div>
+  </div>
+
+  <h2>日ごとの数字</h2>
+  <p class="lead">Google広告の管理画面（広告グループ レポート）のCSVから。クリック率＝クリック ÷ 表示、単価＝費用 ÷ クリック</p>
+  <div class="tablebox">
+    <table>
+      <thead>
+        <tr><th>日付</th><th>表示</th><th>クリック</th><th>クリック率<span class="sub">クリック÷表示</span></th><th>1クリックの単価<span class="sub">費用÷クリック</span></th><th>費用</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>12/4<span class="dow">金</span></td><td>105回</td><td>19回</td><td>18.1%</td><td>112円</td><td>2,122円</td></tr>
+        <tr><td>12/5<span class="dow sat">土</span></td><td>150回</td><td>20回</td><td>13.3%</td><td>88円</td><td>1,769円</td></tr>
+        <tr><td>12/6<span class="dow sun">日</span></td><td>92回</td><td>11回</td><td>12.0%</td><td>111円</td><td>1,226円</td></tr>
+        <tr><td>12/7<span class="dow">月</span></td><td>125回</td><td class="down">8回</td><td class="down">6.4%</td><td>117円</td><td>937円</td></tr>
+        <tr><td>12/8<span class="dow">火</span></td><td class="down">64回</td><td class="down">6回</td><td>9.4%</td><td>80円</td><td>481円</td></tr>
+        <tr class="total"><td>5日間の合計</td><td>536回</td><td>64回</td><td>11.9%</td><td>102円</td><td>6,535円</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>わかったこと</h2>
+  <div class="box">
+    <ul class="list">
+      <li>費用はクリック数 × 1クリックの単価で決まります。単価はほぼ同じなので、費用が減ったのはクリックが減ったためです。</li>
+      <li>12/7までは表示の回数は減っていません（12/7は125回）。表示はされているのに押されなくなり、クリック率が18.1%（12/4）から6.4%（12/7）に下がりました。</li>
+      <li>12/8はそれに加えて、表示の回数も64回に減りました。12/7の125回の約半分です（64 ÷ 125 ＝ 約51%）。</li>
+      <li>予算で止まっているわけではありません。1日の予算3,500円のうち、12/8に使ったのは481円です（481 ÷ 3,500 ＝ 約14%）。</li>
+    </ul>
+  </div>
+
+  <h2>まだわからないこと</h2>
+  <p class="lead">原因の候補です。どれが当てはまるかは、まだ確認できていません。</p>
+  <div class="tablebox">
+    <table class="check">
+      <thead><tr><th>候補</th><th>起きていること</th><th>確認する場所（Google広告の管理画面）</th></tr></thead>
+      <tbody>
+        <tr><td>広告の位置が下がった</td><td>検索結果の下のほうに出るようになり、押されにくくなった</td><td>広告グループの表示項目に「上部インプレッション率」「最上部インプレッション率」を足して、日別で見る</td></tr>
+        <tr><td>関係のない検索で出ている</td><td>メガネを買うつもりのない人の検索で表示されている</td><td>「検索語句」レポートを日別で見る</td></tr>
+        <tr><td>ほかの広告に負けている</td><td>入札額や広告の質で負けて、表示の回数が減った（12/8）</td><td>「検索インプレッション シェア」「検索広告のIS損失率（ランク）」を足して見る</td></tr>
+        <tr><td>設定が変わった</td><td>12/5〜12/7に入札や広告の設定が変わった</td><td>「変更履歴」を見る</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">GA4でも検索語句を調べましたが、このキャンペーンのデータは入っていませんでした。確認はGoogle広告の管理画面で行います。</p>
+
+  <h2>次にやること</h2>
+  <div class="box">
+    <ol class="steps">
+      <li>広告グループのレポートに「上部インプレッション率」「検索インプレッション シェア」「検索広告のIS損失率（ランク）」の列を足して、12/4〜の日別CSVを出し直す</li>
+      <li>「検索語句」レポートを12/4〜の日別で出す</li>
+      <li>「変更履歴」で12/4以降の変更を見る</li>
+      <li>1〜3の結果で原因をしぼってから、キーワード・入札・広告文のどれを直すかを決める</li>
+    </ol>
+  </div>
+  <p class="note">参考：ブラックフライデー（11/13〜11/29）のときも、Google検索（②−2）は予算の8%しか使えていませんでした。</p>
+
+</main>
+
+<script>
+(function () {
+  var PASSWORD = 'aimegane01', KEY = 'winterreport_unlocked';
+  var gate = document.getElementById('gate');
+  function unlock() { document.body.classList.remove('locked'); gate.style.display = 'none'; }
+  try { if (sessionStorage.getItem(KEY) === 'true') unlock(); } catch (e) {}
+  document.getElementById('gateForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var input = document.getElementById('gateInput');
+    if (input.value === PASSWORD) { try { sessionStorage.setItem(KEY, 'true'); } catch (e) {} unlock(); }
+    else { document.getElementById('gateErr').style.display = 'block'; input.value = ''; input.focus(); }
+  });
+})();
+</script>
+</body>
+</html>
