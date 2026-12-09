@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ウィンターセール 途中経過</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root { --ink: #1f1f1f; --sub: #6b6b6b; --line: #e6e6e6; --accent: #2f6fde; --bad: #c8102e; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fff; color: var(--ink); font-family: "Noto Sans JP", sans-serif; line-height: 1.7; font-size: 16px; font-variant-numeric: tabular-nums; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 48px 20px 80px; }
+  .eyebrow { font-size: 13px; color: var(--sub); letter-spacing: .04em; }
+  h1 { font-size: 28px; margin: 4px 0 8px; font-weight: 700; }
+  .pages { font-size: 14px; color: var(--sub); margin: 0 0 40px; }
+  .pages a { color: var(--accent); text-decoration: none; }
+  h2 { font-size: 14px; color: var(--sub); font-weight: 500; margin: 56px 0 12px; letter-spacing: .06em; }
+  .lead { font-size: 22px; font-weight: 700; line-height: 1.6; margin: 0; }
+  .lead span { color: var(--accent); }
+  .nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 24px; }
+  .num { border: 1px solid var(--line); border-radius: 10px; padding: 18px 16px; }
+  .num .k { font-size: 13px; color: var(--sub); }
+  .num .v { font-size: 32px; font-weight: 700; line-height: 1.2; margin: 6px 0 4px; }
+  .num .v small { font-size: 15px; font-weight: 500; margin-left: 2px; }
+  .num .c { font-size: 13px; color: var(--sub); }
+  .down { color: var(--bad); }
+  ul.plain { list-style: none; padding: 0; margin: 0; }
+  ul.plain li { padding: 14px 0; border-bottom: 1px solid var(--line); }
+  ul.plain li:first-child { border-top: 1px solid var(--line); }
+  ul.plain .t { font-weight: 700; }
+  ul.plain .d { font-size: 14px; color: var(--sub); margin-top: 2px; }
+  .todo li { display: flex; gap: 12px; align-items: flex-start; }
+  .todo li::before { content: ""; flex: 0 0 18px; height: 18px; border: 2px solid var(--accent); border-radius: 4px; margin-top: 4px; }
+  .next { display: block; margin-top: 48px; padding: 18px 20px; border: 1px solid var(--accent); border-radius: 10px; color: var(--accent); text-decoration: none; font-weight: 700; }
+  .next small { display: block; color: var(--sub); font-weight: 400; font-size: 13px; margin-top: 2px; }
+  details { margin-top: 32px; border-top: 1px solid var(--line); padding-top: 16px; }
+  summary { cursor: pointer; color: var(--accent); font-size: 15px; }
+  details ul { font-size: 14px; color: var(--sub); padding-left: 0; list-style: none; }
+  details li { padding-left: 1em; text-indent: -1em; margin-bottom: 4px; }
+  details li::before { content: "・"; }
+  .tbl { overflow-x: auto; margin-top: 12px; }
+  table { width: 100%; border-collapse: collapse; min-width: 480px; font-size: 14px; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+  th { color: var(--sub); font-weight: 500; font-size: 12px; }
+  th:first-child, td:first-child { text-align: left; }
+  @media (max-width: 600px) {
+    .wrap { padding: 32px 16px 64px; }
+    h1 { font-size: 24px; }
+    .lead { font-size: 19px; }
+    .nums { grid-template-columns: 1fr; }
+    .num .v { font-size: 28px; }
+  }
+  /* パスワード */
+  .gate { position: fixed; inset: 0; z-index: 99; background: #f3f3f3; display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .gate form { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 28px 24px; width: 100%; max-width: 320px; text-align: center; }
+  .gate p { margin: 0 0 12px; font-size: 14px; color: var(--sub); }
+  .gate p.t { font-weight: 700; font-size: 17px; color: var(--ink); margin-bottom: 6px; }
+  .gate input { width: 100%; font-size: 16px; padding: 10px 12px; border: 1px solid #ccc; border-radius: 8px; margin-bottom: 12px; }
+  .gate button { width: 100%; font-size: 15px; font-weight: 700; background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 10px; cursor: pointer; }
+  .gate .e { color: var(--bad); font-size: 13px; margin: 10px 0 0; display: none; }
+  body.locked .wrap { display: none; }
+</style>
+</head>
+<body class="locked">
+<div class="gate" id="gate">
+  <form id="gateForm">
+    <p class="t">社内共有用レポート</p>
+    <p>パスワードを入力してください</p>
+    <input type="password" id="gateInput" autocomplete="off">
+    <button type="submit">開く</button>
+    <p class="e" id="gateErr">パスワードが違います</p>
+  </form>
+</div>
+
+<div class="wrap">
+
+  <div class="eyebrow">WINTER SALE 2026 ／ 12/4〜12/8（24日間のうち5日）</div>
+  <h1>ウィンターセールの途中経過</h1>
+  <p class="pages">1ページ目：まとめ ／ <a href="./">2ページ目：毎日の数字 →</a></p>
+
+  <p class="lead">5日間でLPに来た人は774人、LPからの予約は2件。<br><span>広告費は予定の73%</span>で、Google検索の費用が毎日減っている。</p>
+
+  <div class="nums">
+    <div class="num">
+      <div class="k">LPに来た人</div>
+      <div class="v">774<small>人</small></div>
+      <div class="c">予定のペース 1,118人（69%）</div>
+    </div>
+    <div class="num">
+      <div class="k">LPからの予約</div>
+      <div class="v">2<small>件</small></div>
+      <div class="c">予約フォームを開いた人 13人</div>
+    </div>
+    <div class="num">
+      <div class="k">広告費</div>
+      <div class="v">48,507<small>円</small></div>
+      <div class="c">予定のペース 66,500円（73%）</div>
+    </div>
+  </div>
+
+  <h2>わかったこと</h2>
+  <ul class="plain">
+    <li><div class="t">予約フォームを開いた人の多くが、途中でやめている</div><div class="d">開いた13人 → メニューを選んだ9人 → 日時を選んだ4人 → 予約完了2人</div></li>
+    <li><div class="t">予約より、お店の地図を開いた人のほうが多い</div><div class="d">店舗カードの「地図」を開いた人は40人（LPに来た人の5.2%）。予約2件の20倍</div></li>
+    <li><div class="t">Google検索の費用が毎日減っている</div><div class="d">1日の費用 2,122円（12/4）→ 481円（12/8）。クリックが19回 → 6回に減ったため。1クリックの単価は80〜117円でほぼ同じ。予算（1日3,500円）が足りないわけではない</div></li>
+    <li><div class="t">メタ（Instagram広告）はLPに来る人がいちばん多い</div><div class="d">5日間で313人・1人あたり46円（BFは54円）</div></li>
+    <li><div class="t">LPに来た人の4分の1は、広告以外から</div><div class="d">広告以外 191人（LINE 151人・メルマガ 16人など）÷ 774人 ＝ 約25%</div></li>
+    <li><div class="t">ウィンターの割引を使った伝票は、3日間で185枚</div><div class="d">12/4〜12/6・全店・約501万円。12/7からは集計待ち</div></li>
+  </ul>
+
+  <h2>次にやること</h2>
+  <ul class="plain todo">
+    <li><div class="t">Google検索が押されなくなった原因を、管理画面で確認する</div></li>
+    <li><div class="t">12/7からの売上をデータライザーで集計する</div></li>
+    <li><div class="t">LPから予約した2人が、お店で買ったかを確認する</div></li>
+  </ul>
+
+  <a class="next" href="./">2ページ目：毎日の数字を見る →<small>日ごとの人数・広告ごとの費用と予約・地図を開いた人</small></a>
+
+  <details>
+    <summary>Google検索の日ごとの数字</summary>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>日付</th><th>表示</th><th>クリック</th><th>クリック率</th><th>1クリックの単価</th><th>費用</th></tr></thead>
+        <tbody>
+          <tr><td>12/4（金）</td><td>105回</td><td>19回</td><td>18.1%</td><td>112円</td><td>2,122円</td></tr>
+          <tr><td>12/5（土）</td><td>150回</td><td>20回</td><td>13.3%</td><td>88円</td><td>1,769円</td></tr>
+          <tr><td>12/6（日）</td><td>92回</td><td>11回</td><td>12.0%</td><td>111円</td><td>1,226円</td></tr>
+          <tr><td>12/7（月）</td><td>125回</td><td class="down">8回</td><td class="down">6.4%</td><td>117円</td><td>937円</td></tr>
+          <tr><td>12/8（火）</td><td class="down">64回</td><td class="down">6回</td><td>9.4%</td><td>80円</td><td>481円</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li>12/7までは表示の回数は減っていない。表示されているのに押されなくなった（クリック率 18.1% → 6.4%）</li>
+      <li>12/8は表示の回数も64回に減った（12/7の125回の約半分）</li>
+      <li>原因の候補：広告の位置が下がった／関係のない検索で出ている／ほかの広告に負けている／設定が変わった。どれかはまだ確認できていない</li>
+    </ul>
+  </details>
+
+  <details>
+    <summary>この数字の計算と出どころ</summary>
+    <ul>
+      <li>予定のペース：LPに来た人 5,360人（見込み）÷ 24日 × 5日 ＝ 約1,118人。774 ÷ 1,118 ＝ 約69%</li>
+      <li>広告費の予定：1日13,300円（メタ2,800円＋Google P-MAX・Google検索・Yahoo!検索 各3,500円）× 5日 ＝ 66,500円。48,507 ÷ 66,500 ＝ 約73%</li>
+      <li>地図を開いた人の割合：40 ÷ 774 ＝ 約5.2%</li>
+      <li>メタの1人あたり：14,525円 ÷ 313人 ＝ 約46円</li>
+      <li>人数はGA4（日ごとの人数の足し算）、広告費は各広告の管理画面、売上はデータライザー（ウィンターのGコード：DM・セール割引）</li>
+    </ul>
+  </details>
+
+</div>
+
+<script>
+  var PASSWORD = 'aimegane01', KEY = 'winterreport_unlocked';
+  var gate = document.getElementById('gate');
+  function unlock() { document.body.classList.remove('locked'); gate.style.display = 'none'; }
+  try { if (sessionStorage.getItem(KEY) === 'true') unlock(); } catch (e) {}
+  document.getElementById('gateForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var input = document.getElementById('gateInput');
+    if (input.value === PASSWORD) { try { sessionStorage.setItem(KEY, 'true'); } catch (e) {} unlock(); }
+    else { document.getElementById('gateErr').style.display = 'block'; input.value = ''; input.focus(); }
+  });
+</script>
+</body>
+</html>
