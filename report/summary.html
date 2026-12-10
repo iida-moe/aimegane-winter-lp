@@ -26,6 +26,7 @@
   .num .v small { font-size: 15px; font-weight: 500; margin-left: 2px; }
   .num .c { font-size: 13px; color: var(--sub); }
   .down { color: var(--bad); }
+  .note-s { display: inline-block; margin-top: 4px; font-size: 13px; color: #8a8a8a; }
   ul.plain { list-style: none; padding: 0; margin: 0; }
   ul.plain li { padding: 14px 0; border-bottom: 1px solid var(--line); }
   ul.plain li:first-child { border-top: 1px solid var(--line); }
@@ -110,9 +111,25 @@
     <li><div class="t">ウィンターの割引を使った伝票は、3日間で185枚</div><div class="d">12/4〜12/6・全店・約501万円。12/7からは集計待ち</div></li>
   </ul>
 
+  <h2>Google広告が減った原因（予想）</h2>
+  <ul class="plain">
+    <li><div class="t">Google検索：ほかのメガネ店の広告が、アイメガネより上に出ることが増えた</div><div class="d">
+      アイメガネの広告が出た割合（19.65% → 19.55%）と、検索結果の上のほうに出た割合（68.75% → 72.87%）は、12/4〜6と12/7〜9でほぼ同じ。<br>
+      一方、同じ検索で一緒に出たときにアイメガネより上に出た割合は、ニコン・レンズウェア 62% → 83%、OWNDAYS 44% → 77%、レンズアップル 50% → 86% に増えた。眼鏡市場も、一緒に出た割合 18% → 25%、いちばん上に出た割合 10% → 23% と強めている。<br>
+      上に強い広告が並ぶとそちらが押され、アイメガネのクリック率が 18.1%（12/4）→ 6.4%（12/7）に下がった、と予想。<br>
+      <span class="note-s">※ 1日の表示が100回前後と少ないため、割合は少しの回数で大きく動く。競合が入札を上げたのか広告文を変えたのかは、この数字からはわからない</span></div></li>
+    <li><div class="t">P-MAX：12/9はLPに来る安いクリック（Discover）が減り、高い検索にお金が回った</div><div class="d">
+      12/9のP-MAXからLPに来た人は 47人（12/8）→ 9人。費用は 3,230円 → 3,697円 で減っていない。<br>
+      チャネル別では、Discover（Googleアプリのおすすめ欄・1クリック約2円）のクリックが 46回 → 11回 に減り、Google検索の1クリックが 39円 → 97円 に上がった。マップは 45回 → 43回 でほぼ同じ。<br>
+      12/7からP-MAXの成果（コンバージョン）が0のため、Googleの自動調整でDiscoverへの配信が減った、と予想。検索の単価が上がったのは、上と同じく競合が強まったためと予想。<br>
+      <span class="note-s">※ 1日だけの変化。12/10・12/11も同じ形になるかを見る</span></div></li>
+    <li><div class="t">P-MAXの費用の半分以上は、LPに人が来ないGoogleマップに使われている</div><div class="d">12/4〜12/9でマップ 13,209円 ÷ 合計 23,945円 ＝ 55%（BFは47.5%）。マップでは「経路を検索」が30件あり、来店につながっている可能性があるが、LPの数字には出てこない</div></li>
+  </ul>
+
   <h2>次にやること</h2>
   <ul class="plain todo">
-    <li><div class="t">Google検索が押されなくなった原因を、管理画面で確認する</div></li>
+    <li><div class="t">Google検索：広告文を見直すか（セールの割引を見出しの先頭に）、入札を見直すかを決める</div></li>
+    <li><div class="t">P-MAX：12/10・12/11もDiscoverが少ないままか、チャネル別の数字で確認する</div></li>
     <li><div class="t">12/7からの売上をデータライザーで集計する</div></li>
     <li><div class="t">LPから予約した2人が、お店で買ったかを確認する</div></li>
   </ul>
@@ -136,7 +153,29 @@
     <ul>
       <li>12/7までは表示の回数は減っていない。表示されているのに押されなくなった（クリック率 18.1% → 6.4%）</li>
       <li>12/8は表示の回数も64回に減った（12/7の125回の約半分）</li>
-      <li>原因の候補：広告の位置が下がった／関係のない検索で出ている／ほかの広告に負けている／設定が変わった。どれかはまだ確認できていない</li>
+    </ul>
+  </details>
+
+  <details>
+    <summary>Google検索のオークション分析（ほかの広告との比較）</summary>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>広告主</th><th>アイメガネより上に出た割合<br>12/4〜6</th><th>12/7〜9</th><th>一緒に出た割合<br>12/4〜6</th><th>12/7〜9</th></tr></thead>
+        <tbody>
+          <tr><td>ニコン・レンズウェア</td><td>61.9%</td><td class="down">83.3%</td><td>21.9%</td><td>18.6%</td></tr>
+          <tr><td>OWNDAYS</td><td>44.0%</td><td class="down">76.9%</td><td>13.0%</td><td>10.1%</td></tr>
+          <tr><td>レンズアップル</td><td>50.0%</td><td class="down">85.7%</td><td>3.1%</td><td>5.4%</td></tr>
+          <tr><td>Amazon</td><td>54.6%</td><td>63.6%</td><td>5.7%</td><td>8.5%</td></tr>
+          <tr><td>Zoff</td><td>47.1%</td><td>58.3%</td><td>8.9%</td><td>9.3%</td></tr>
+          <tr><td>眼鏡市場</td><td>42.9%</td><td>50.0%</td><td>18.2%</td><td class="down">24.8%</td></tr>
+          <tr><td>小倉メガネ</td><td>65.0%</td><td>56.3%</td><td>10.4%</td><td>12.4%</td></tr>
+          <tr><td>パリミキ</td><td>―</td><td>25.0%</td><td>―</td><td>9.3%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li>アイメガネ：広告が出た割合（インプレッション シェア）19.65% → 19.55%／上のほうに出た割合 68.75% → 72.87%／いちばん上に出た割合 40.63% → 37.98%</li>
+      <li>出どころ：Google広告「②－2 アイメガネSEM」のオークション分析（12/4〜12/6と12/7〜12/9）、P-MAXのチャネル分布レポート（12/4〜12/9・12/8・12/9）</li>
     </ul>
   </details>
 
