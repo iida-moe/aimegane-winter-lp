@@ -88,20 +88,8 @@
 
 <main class="wrap" id="app"></main>
 
+<script src="gate.js"></script>
 <script>
-(function () {
-  var PASSWORD = 'aimegane01', KEY = 'winterreport_unlocked';
-  var gate = document.getElementById('gate');
-  function unlock() { document.body.classList.remove('locked'); gate.style.display = 'none'; }
-  try { if (sessionStorage.getItem(KEY) === 'true') unlock(); } catch (e) {}
-  document.getElementById('gateForm').addEventListener('submit', function (e) {
-    e.preventDefault();
-    var input = document.getElementById('gateInput');
-    if (input.value === PASSWORD) { try { sessionStorage.setItem(KEY, 'true'); } catch (e) {} unlock(); }
-    else { document.getElementById('gateErr').style.display = 'block'; input.value = ''; input.focus(); }
-  });
-})();
-
 function yen(n) { return n == null ? '—' : n.toLocaleString('ja-JP') + '円'; }
 function num(n, u) { return n == null ? '—' : n.toLocaleString('ja-JP') + (u || ''); }
 function el(tag, attrs, text) {
@@ -131,7 +119,8 @@ function table(headers, rows, opts) {
   t.appendChild(tb); box.appendChild(t); return box;
 }
 
-fetch('data.json?v=' + Date.now()).then(function (r) { return r.json(); }).then(function (d) {
+ReportGate('data.enc').then(function (text) {
+  var d = JSON.parse(text);
   var app = document.getElementById('app'), T = d.totals;
   document.getElementById('meta').textContent = '期間 ' + d.period + '　｜　' + d.through + 'までの数字（' + d.updated + ' 更新）';
 
