@@ -32,9 +32,12 @@ jobs:
       - name: GA4から集めてレポートを更新
         env:
           REPORT_PASSWORD: ${{ secrets.REPORT_PASSWORD }}
+          # GA4へのつなぎ方：いまはIさんの「GA4を見るだけ」の許可（GA4_CREDENTIALS）。
+          # 管理者がロボット用アカウントをGA4に足してくれたら、GA4_CREDENTIALS を消せば GA4_SA_KEY に切りかわる
+          GA4_CREDENTIALS: ${{ secrets.GA4_CREDENTIALS }}
           GA4_SA_KEY: ${{ secrets.GA4_SA_KEY }}
         run: |
-          printf '%s' "$GA4_SA_KEY" > "$RUNNER_TEMP/sa.json"
+          printf '%s' "${GA4_CREDENTIALS:-$GA4_SA_KEY}" > "$RUNNER_TEMP/sa.json"
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
           python tools/report_update.py
           rm -f "$RUNNER_TEMP/sa.json"
