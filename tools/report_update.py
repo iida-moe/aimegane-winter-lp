@@ -12,7 +12,8 @@
     地図       … lp_cta_click のうち cta_location = store_map
 - Google広告（P-MAX・Google検索）の費用とクリック数は、GA4に入っている広告の費用から入れる
   （管理画面の数字と1円単位で同じ）。自動の行だけ毎回入れ直す（手入力の行は書きかえない）
-- メタ・Yahoo!の費用、売上、できごとメモは、まだここでは入れない（なければ空欄のまま）
+- メタの費用とリンクのクリック数は、META_TOKEN があればMetaのAPIから入れる（自動の行だけ）
+- Yahoo!の費用、売上、できごとメモは、まだここでは入れない（なければ空欄のまま）
 
 GA4へのつなぎ方：環境変数 GOOGLE_APPLICATION_CREDENTIALS（GitHubではロボット用アカウントの鍵）、手元ではgcloudのログイン。
 """
@@ -254,6 +255,76 @@ def apply_gads(data, today):
     return changed
 
 
+# ---------- メタ広告の費用（Meta マーケティングAPI） ----------
+# 環境変数 META_TOKEN（システムユーザーのトークン・ads_read）がないときは何もしない。
+# キャンペーン「2026ウィンターセール_メタ」の中の広告セット（週末用もふくむ）を全部足す。
+META_ACCOUNT = os.environ.get('META_AD_ACCOUNT', 'act_104139073451603')
+META_VERSION = os.environ.get('META_API_VERSION', 'v24.0')
+META_CAMPAIGN = 'ウィンター'                 # キャンペーン名にこれが入っているものを数える
+
+
+def read_meta(today):
+    """{'12/10': [費用, リンクのクリック数], ...} を返す（12/4〜前の日）。トークンがなければ None"""
+    import urllib.error
+    import urllib.parse
+    import urllib.request
+    token = os.environ.get('META_TOKEN')
+    if not token:
+        print('メタ：META_TOKEN がないので飛ばします')
+        return None
+    last = min(today - dt.timedelta(days=1), END)
+    q = {
+        'level': 'campaign', 'time_increment': '1', 'limit': '500',
+        'fields': 'campaign_name,spend,inline_link_clicks',
+        'time_range': json.dumps({'since': START.isoformat(), 'until': last.isoformat()}),
+        'access_token': token,
+    }
+    url = f'https://graph.facebook.com/{META_VERSION}/{META_ACCOUNT}/insights?' + urllib.parse.urlencode(q)
+    per, names = {}, {}
+    while url:
+        try:
+            with urllib.request.urlopen(url, timeout=60) as res:
+                body = json.loads(res.read().decode('utf-8'))
+        except urllib.error.HTTPError as e:
+            msg = e.read().decode('utf-8', 'replace')
+            print('メタ：APIのエラー', e.code, msg[:500])
+            return None
+        for r in body.get('data', []):
+            name = r.get('campaign_name', '')
+            cost = float(r.get('spend') or 0)
+            names[name] = names.get(name, 0) + cost
+            if META_CAMPAIGN not in name:
+                continue
+            d = dt.date.fromisoformat(r['date_start'])
+            e = per.setdefault(label(d), [0.0, 0])
+            e[0] += cost
+            e[1] += int(r.get('inline_link_clicks') or 0)
+        url = (body.get('paging') or {}).get('next')
+    print('メタのキャンペーンごとの費用（12/4から）:', json.dumps({k: round(v) for k, v in names.items()}, ensure_ascii=False))
+    return {k: [round(v[0]), v[1]] for k, v in per.items()}
+
+
+def apply_meta(data, today):
+    """自動の行（12/10から）に、メタの費用とリンクのクリック数を入れる。手入力の行はくらべて表示するだけ"""
+    per = read_meta(today)
+    if per is None:
+        return False
+    changed = False
+    for r in data['daily']:
+        if r['date'] not in per and not r.get('auto'):
+            continue
+        cost, clk = per.get(r['date'], [0, 0])
+        if not r.get('auto'):
+            print('くらべる（メタ）', r['date'], '手入力', r['ads'].get('meta'), 'API', cost)
+            continue
+        if r['ads'].get('meta') != cost or (r.get('clicks') or {}).get('meta') != clk:
+            r['ads']['meta'] = cost
+            r.setdefault('clicks', {})['meta'] = clk
+            changed = True
+        print('メタ広告費', r['date'], cost, 'クリック', clk)
+    return changed
+
+
 # ---------- 合計 ----------
 def recompute(data, today):
     D = data['daily']
@@ -336,6 +407,8 @@ def update(data, today, dry=False):
     if apply_gads(data, today):
         changed = True
     if apply_tel(data, today):
+        changed = True
+    if apply_meta(data, today):
         changed = True
     if changed:
         recompute(data, today)
