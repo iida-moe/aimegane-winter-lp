@@ -174,6 +174,25 @@ def fetch_days(days):
     return res
 
 
+# ---------- 電話予約ボタン（店舗カードの「電話予約」を押した人） ----------
+def apply_tel(data, today):
+    """全部の行（手入力の行もふくむ）に、電話予約ボタンを押した人数を入れる。新しい項目なので手入力の数字は変えない"""
+    last = min(today - dt.timedelta(days=1), END)
+    f = [_exact('eventName', 'lp_cta_click'), _exact('customEvent:cta_location', 'store_tel')]
+    per = {}
+    for day, camp, sm, n in ga_users(ga.BetaAnalyticsDataClient(), START, last, f):
+        e = per.setdefault(label(day), {k: 0 for k in KEYS})
+        e[bucket(camp, sm)] += n
+    changed = False
+    for r in data['daily']:
+        tb = per.get(r['date'], {k: 0 for k in KEYS})
+        if r.get('tel_by') != tb:
+            r['tel_by'], r['tel'] = tb, sum(tb.values())
+            changed = True
+    print('電話予約ボタン', {r['date']: r['tel'] for r in data['daily'] if r.get('tel')})
+    return changed
+
+
 # ---------- Google広告の費用（GA4とGoogle広告のリンクで、管理画面の費用がGA4に入っている） ----------
 # 12/4〜12/9 の手入力（管理画面の数字）と1円単位まで同じなのを確認ずみ（12/14）
 # キャンペーン名 → レポートの列
@@ -255,6 +274,7 @@ def recompute(data, today):
     T['form'] = s(lambda r: r['form'])
     T['done'] = s(lambda r: r['done'])
     T['map'] = s(lambda r: r.get('map'))
+    T['tel'] = s(lambda r: r.get('tel'))
     sales = [r['sales'] for r in D if r.get('sales') is not None]
     T['sales'] = sum(sales) if sales else None
 
@@ -273,6 +293,7 @@ def recompute(data, today):
         c['form'] = s(lambda r: r['by'][k][1])
         c['done'] = s(lambda r: r['by'][k][2])
         c['map'] = s(lambda r: r['by'][k][3] if len(r['by'][k]) > 3 else 0)
+        c['tel'] = s(lambda r: (r.get('tel_by') or {}).get(k))
         if any('clicks' in r for r in D):  # 広告のクリック数：手入力の期間の合計＋自動の行の分
             cb = data.setdefault('clicks_base', {})
             cb.setdefault(k, c['clicks'])
@@ -283,6 +304,7 @@ def recompute(data, today):
     F['form'] = s(lambda r: r['by']['free'][1])
     F['done'] = s(lambda r: r['by']['free'][2])
     F['map'] = s(lambda r: r['by']['free'][3] if len(r['by']['free']) > 3 else 0)
+    F['tel'] = s(lambda r: (r.get('tel_by') or {}).get('free'))
     auto = [r for r in D if r.get('auto')]
     if auto:
         nb = data.setdefault('free_note_base', {'through': auto[0]['prev'], 'note': F['note']})
@@ -312,6 +334,8 @@ def update(data, today, dry=False):
     else:
         print('GA4：足す行・取り直す行はありません')
     if apply_gads(data, today):
+        changed = True
+    if apply_tel(data, today):
         changed = True
     if changed:
         recompute(data, today)
