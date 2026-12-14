@@ -27,24 +27,20 @@ jobs:
           python-version: '3.12'
 
       - name: 部品を入れる
-        run: pip install --quiet cryptography google-analytics-data requests
+        run: pip install --quiet cryptography google-analytics-data
 
-      - name: GA4とGoogle広告のシートから集めてレポートを更新
+      - name: GA4から集めてレポートを更新（人数＋Google広告の費用）
         env:
           REPORT_PASSWORD: ${{ secrets.REPORT_PASSWORD }}
           # GA4へのつなぎ方：いまはIさんの「GA4を見るだけ」の許可（GA4_CREDENTIALS）。
           # 管理者がロボット用アカウントをGA4に足してくれたら、GA4_CREDENTIALS を消せば GA4_SA_KEY に切りかわる
           GA4_CREDENTIALS: ${{ secrets.GA4_CREDENTIALS }}
           GA4_SA_KEY: ${{ secrets.GA4_SA_KEY }}
-          # Google広告の費用：広告スクリプトが毎朝書き出すシート（ロボット用アカウントに閲覧で共有ずみ）
-          GADS_SHEET_ID: ${{ secrets.GADS_SHEET_ID }}
         run: |
           printf '%s' "${GA4_CREDENTIALS:-$GA4_SA_KEY}" > "$RUNNER_TEMP/sa.json"
-          printf '%s' "$GA4_SA_KEY" > "$RUNNER_TEMP/robot.json"
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
-          export SHEETS_KEY_FILE="$RUNNER_TEMP/robot.json"
           python tools/report_update.py
-          rm -f "$RUNNER_TEMP/sa.json" "$RUNNER_TEMP/robot.json"
+          rm -f "$RUNNER_TEMP/sa.json"
 
       - name: 変わっていたらGitHubに上げる
         run: |

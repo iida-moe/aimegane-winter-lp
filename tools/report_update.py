@@ -10,8 +10,8 @@
     媒体       … セッションのキャンペーン名で分ける（P-MAX／②−2 アイメガネSEM／winter2026_meta／winter2026_search／それ以外は広告以外）
     予約フォーム … 「LPを見た → qualification_view → メニュー → 日時 → booking_complete」のファネル
     地図       … lp_cta_click のうち cta_location = store_map
-- Google広告（P-MAX・Google検索）の費用とクリック数は、広告スクリプト（tools/google_ads_script.js）が
-  毎朝書き出すスプレッドシートから入れる。自動の行だけ毎回入れ直す（手入力の行は書きかえない）
+- Google広告（P-MAX・Google検索）の費用とクリック数は、GA4に入っている広告の費用から入れる
+  （管理画面の数字と1円単位で同じ）。自動の行だけ毎回入れ直す（手入力の行は書きかえない）
 - メタ・Yahoo!の費用、売上、できごとメモは、まだここでは入れない（なければ空欄のまま）
 
 GA4へのつなぎ方：環境変数 GOOGLE_APPLICATION_CREDENTIALS（GitHubではロボット用アカウントの鍵）、手元ではgcloudのログイン。
@@ -174,42 +174,37 @@ def fetch_days(days):
     return res
 
 
-# ---------- Google広告の費用（広告スクリプトが書き出すシート） ----------
-# キャンペーン名にふくまれる文字 → レポートの列。最初のデータを見て決める（空のあいだは名前を表示するだけ）
-GADS_MAP = []
+# ---------- Google広告の費用（GA4とGoogle広告のリンクで、管理画面の費用がGA4に入っている） ----------
+# 12/4〜12/9 の手入力（管理画面の数字）と1円単位まで同じなのを確認ずみ（12/14）
+# キャンペーン名 → レポートの列
+GADS_MAP = [('P-MAX アイメガネ', 'pmax'), ('②－2　アイメガネSEM', 'gsearch')]
 
 
-def read_gads_sheet():
-    """シートの行 [日付(yyyy-mm-dd), キャンペーン, 費用, クリック, 表示] を返す。設定がなければ None"""
-    sid, kf = os.environ.get('GADS_SHEET_ID'), os.environ.get('SHEETS_KEY_FILE')
-    if not sid or not kf or not os.path.exists(kf) or os.path.getsize(kf) == 0:
-        print('Google広告のシート：設定がないのでとばします')
-        return None
-    from google.auth.transport.requests import AuthorizedSession
-    from google.oauth2 import service_account
-    with open(kf, encoding='utf-8-sig') as f:  # 鍵の先頭に見えない印（BOM）があっても読めるように
-        info = json.load(f)
-    cred = service_account.Credentials.from_service_account_info(
-        info, scopes=['https://www.googleapis.com/auth/spreadsheets.readonly'])
-    res = AuthorizedSession(cred).get(
-        f'https://sheets.googleapis.com/v4/spreadsheets/{sid}/values/A:E',
-        params={'valueRenderOption': 'UNFORMATTED_VALUE'})
-    res.raise_for_status()
-    return [v for v in res.json().get('values', [])[1:] if len(v) >= 4 and str(v[0])[:4].isdigit()]
+def read_gads_ga4(today):
+    """[日付, キャンペーン, 費用, クリック] を返す（12/4〜前の日）"""
+    last = min(today - dt.timedelta(days=1), END)
+    res = ga.BetaAnalyticsDataClient().run_report(ga.RunReportRequest(
+        property=PROPERTY,
+        date_ranges=[ga.DateRange(start_date=START.isoformat(), end_date=last.isoformat())],
+        dimensions=[ga.Dimension(name='date'), ga.Dimension(name='sessionGoogleAdsCampaignName')],
+        metrics=[ga.Metric(name='advertiserAdCost'), ga.Metric(name='advertiserAdClicks')],
+        limit=10000))
+    out = []
+    for r in res.rows:
+        d = dt.datetime.strptime(r.dimension_values[0].value, '%Y%m%d').date()
+        out.append((d, r.dimension_values[1].value, float(r.metric_values[0].value), float(r.metric_values[1].value)))
+    return out
 
 
-def apply_gads(data):
+def apply_gads(data, today):
     """自動の行（12/10から）に、Google広告の費用とクリック数を入れる。手入力の行はくらべて表示するだけ"""
-    rows = read_gads_sheet()
-    if rows is None:
-        return False
+    rows = read_gads_ga4(today)
     if not rows:
-        print('Google広告のシート：まだ空です')
+        print('Google広告：GA4に費用がまだありません')
         return False
     names, per, dates = {}, {}, set()
-    for v in rows:
-        d = dt.date.fromisoformat(str(v[0])[:10])
-        camp, cost, clk = str(v[1]), round(float(v[2] or 0)), int(float(v[3] or 0))
+    for d, camp, cost_f, clk_f in rows:
+        cost, clk = round(cost_f), int(clk_f)
         dates.add(label(d))
         names[camp] = names.get(camp, 0) + cost
         k = next((key for sub, key in GADS_MAP if sub in camp), None)
@@ -217,7 +212,7 @@ def apply_gads(data):
             e = per.setdefault(label(d), {}).setdefault(k, [0, 0])
             e[0] += cost
             e[1] += clk
-    print('Google広告のキャンペーンごとの費用（シートの全期間）:', json.dumps(names, ensure_ascii=False))
+    print('Google広告のキャンペーンごとの費用（12/4から）:', json.dumps(names, ensure_ascii=False))
     keys = sorted({key for _, key in GADS_MAP})
     if not keys:
         print('Google広告：キャンペーンと列の対応（GADS_MAP）がまだないので、入れずに終わります')
@@ -316,7 +311,7 @@ def update(data, today, dry=False):
         changed = True
     else:
         print('GA4：足す行・取り直す行はありません')
-    if apply_gads(data):
+    if apply_gads(data, today):
         changed = True
     if changed:
         recompute(data, today)
