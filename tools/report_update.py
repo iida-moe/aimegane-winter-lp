@@ -1,0 +1,295 @@
+"""ウィンターセール レポートの自動更新（毎朝11時にGitHub Actionsで動く）
+
+  python tools/report_update.py            … data.enc を開く → 新しい日をGA4から足す → 合計を計算し直す → data.enc に戻す
+  python tools/report_update.py --dry-run  … 書きこまずに、足す行と合計だけ表示する
+
+決まり
+- 12/4〜12/9 の手入力の行は書きかえない。自動で足した行（"auto": true）だけ、GA4の数字が固まるまで2日間取り直す
+- 人数の数え方は手入力のときと同じ：
+    LPに来た人 … LPを見た合計ユーザー数（totalUsers）を媒体ごとに足す（日ごとの足し算）
+    媒体       … セッションのキャンペーン名で分ける（P-MAX／②−2 アイメガネSEM／winter2026_meta／winter2026_search／それ以外は広告以外）
+    予約フォーム … 「LPを見た → qualification_view → メニュー → 日時 → booking_complete」のファネル
+    地図       … lp_cta_click のうち cta_location = store_map
+- 広告費・売上・できごとメモは、ここでは入れない（広告費は別の取りこみで入れる。なければ空欄のまま）
+
+GA4へのつなぎ方：環境変数 GOOGLE_APPLICATION_CREDENTIALS（GitHubではロボット用アカウントの鍵）、手元ではgcloudのログイン。
+"""
+import datetime as dt
+import json
+import os
+import sys
+
+from google.analytics import data_v1alpha as ga_a
+from google.analytics import data_v1beta as ga
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import report_crypt as rc  # noqa: E402
+
+PROPERTY = 'properties/311649808'      # アイメガネ - GA4
+LP_PATH = 'lp-winter2026'
+START = dt.date(2026, 12, 4)
+END = dt.date(2026, 12, 27)
+LP_PLAN = 5360                          # 期間全体のLP人数の見込み
+REFRESH_DAYS = 2                        # 自動の行を取り直す日数
+AD_KEYS = ['meta', 'pmax', 'gsearch', 'ysearch']
+KEYS = AD_KEYS + ['free']
+DOW = '月火水木金土日'
+JST = dt.timezone(dt.timedelta(hours=9))
+
+
+def label(d):
+    return f'{d.month}/{d.day}'
+
+
+def bucket(campaign, source_medium=''):
+    """キャンペーン名（と参照元）から、レポートの列を決める"""
+    c = (campaign or '').lower().replace(' ', '').replace('　', '')
+    sm = (source_medium or '').lower().replace(' ', '')
+    if 'p-max' in c or 'pmax' in c or c == '(cross-network)':
+        return 'pmax'
+    if 'アイメガネsem' in c or 'winter2026_gsearch' in c:
+        return 'gsearch'
+    if c == 'winter2026_meta' or sm == 'meta/paid_social':
+        return 'meta'
+    if c == 'winter2026_search' or sm == 'yahoo/cpc':
+        return 'ysearch'
+    return 'free'
+
+
+def free_kind(source_medium):
+    sm = (source_medium or '').lower()
+    if sm.startswith('line'):
+        return 'LINEリッチメニュー'
+    if 'haihaimail' in sm:
+        return 'メルマガ'
+    if 'google_business_profile' in sm:
+        return 'Googleビジネスプロフィール'
+    if 'chatgpt' in sm:
+        return 'ChatGPT'
+    if sm.endswith('/ organic'):
+        return '自然検索'
+    return 'その他'
+
+
+# ---------- GA4 ----------
+def _contains(field, value):
+    return ga.FilterExpression(filter=ga.Filter(
+        field_name=field, string_filter=ga.Filter.StringFilter(match_type='CONTAINS', value=value)))
+
+
+def _exact(field, value):
+    return ga.FilterExpression(filter=ga.Filter(
+        field_name=field, string_filter=ga.Filter.StringFilter(match_type='EXACT', value=value)))
+
+
+def ga_users(client, d1, d2, extra=None):
+    """日付×キャンペーン×参照元 の合計ユーザー数（LPのページで絞る）"""
+    f = _contains('pagePath', LP_PATH)
+    if extra:
+        f = ga.FilterExpression(and_group=ga.FilterExpressionList(expressions=[f] + extra))
+    res = client.run_report(ga.RunReportRequest(
+        property=PROPERTY,
+        date_ranges=[ga.DateRange(start_date=d1.isoformat(), end_date=d2.isoformat())],
+        dimensions=[ga.Dimension(name='date'), ga.Dimension(name='sessionCampaignName'),
+                    ga.Dimension(name='sessionSourceMedium')],
+        metrics=[ga.Metric(name='totalUsers')],
+        dimension_filter=f, limit=10000))
+    out = []
+    for r in res.rows:
+        day = dt.datetime.strptime(r.dimension_values[0].value, '%Y%m%d').date()
+        out.append((day, r.dimension_values[1].value, r.dimension_values[2].value, int(r.metric_values[0].value)))
+    return out
+
+
+def ga_funnel(client, day):
+    """1日分のファネル（LP→フォーム→メニュー→日時→完了）を列ごとに。[開いた, メニュー, 日時, 完了]"""
+    def step(name, event, extra=None):
+        ev = ga_a.FunnelFilterExpression(funnel_event_filter=ga_a.FunnelEventFilter(event_name=event))
+        if extra is not None:
+            ev = ga_a.FunnelFilterExpression(and_group=ga_a.FunnelFilterExpressionList(expressions=[ev, extra]))
+        return ga_a.FunnelStep(name=name, filter_expression=ev)
+
+    lp = ga_a.FunnelFilterExpression(funnel_field_filter=ga_a.FunnelFieldFilter(
+        field_name='pageLocation', string_filter=ga_a.StringFilter(match_type='CONTAINS', value=LP_PATH)))
+    req = ga_a.RunFunnelReportRequest(
+        property=PROPERTY,
+        date_ranges=[ga_a.DateRange(start_date=day.isoformat(), end_date=day.isoformat())],
+        funnel=ga_a.Funnel(steps=[
+            step('lp', 'page_view', lp), step('form', 'qualification_view'),
+            step('menu', 'booking_menu_selected'), step('date', 'booking_date_selected'),
+            step('done', 'booking_complete')]),
+        funnel_breakdown=ga_a.FunnelBreakdown(
+            breakdown_dimension=ga_a.Dimension(name='sessionCampaignName'), limit=15))  # 15がGA4の上限
+    res = client.run_funnel_report(req)
+    idx = {'2. form': 0, '3. menu': 1, '4. date': 2, '5. done': 3}
+    by = {k: [0, 0, 0, 0] for k in KEYS}
+    total = [0, 0, 0, 0]
+    for r in res.funnel_table.rows:
+        st, camp = r.dimension_values[0].value, r.dimension_values[1].value
+        if st not in idx:
+            continue
+        v = int(r.metric_values[0].value)
+        if camp == 'RESERVED_TOTAL':
+            total[idx[st]] = v
+        else:
+            by[bucket(camp)][idx[st]] += v
+    # 15種類に入りきらなかった人は「広告以外」に入れる（めったにない）
+    for i in range(4):
+        gap = total[i] - sum(by[k][i] for k in KEYS)
+        if gap > 0:
+            by['free'][i] += gap
+            print(f'注意：{day} のファネル{i + 2}段目で、媒体がわからない{gap}人を「広告以外」に入れました')
+    return by
+
+
+def fetch_days(days):
+    """days（date のリスト）について、行に入れる数字を返す {date: {...}}"""
+    client, aclient = ga.BetaAnalyticsDataClient(), ga_a.AlphaAnalyticsDataClient()
+    d1, d2 = min(days), max(days)
+    res = {d: {'by': {k: [0, 0, 0, 0] for k in KEYS}, 'free_detail': {}, 'steps': [0, 0, 0, 0]} for d in days}
+
+    for day, camp, sm, n in ga_users(client, d1, d2):
+        if day not in res:
+            continue
+        k = bucket(camp, sm)
+        res[day]['by'][k][0] += n
+        if k == 'free':
+            fd = res[day]['free_detail']
+            fd[free_kind(sm)] = fd.get(free_kind(sm), 0) + n
+
+    map_filter = [_exact('eventName', 'lp_cta_click'), _exact('customEvent:cta_location', 'store_map')]
+    for day, camp, sm, n in ga_users(client, d1, d2, map_filter):
+        if day in res:
+            res[day]['by'][bucket(camp, sm)][3] += n
+
+    for day in days:
+        f = ga_funnel(aclient, day)
+        for k in KEYS:
+            b = res[day]['by'][k]
+            b[1], b[2] = f[k][0], f[k][3]          # フォームを開いた・予約完了
+            for i in range(4):
+                res[day]['steps'][i] += f[k][i]
+    return res
+
+
+# ---------- 合計 ----------
+def recompute(data, today):
+    D = data['daily']
+    T = data['totals']
+    n = len(D)
+    data['days_done'] = n
+    data['through'] = D[-1]['date']
+    data['updated'] = today.isoformat()
+    plan_daily = sum(c['plan_daily'] for c in data['channels'])
+    data['budget_pace'] = plan_daily * n
+    data['lp_pace'] = round(LP_PLAN / data['days'] * n)
+
+    def s(get):
+        return sum((get(r) or 0) for r in D)
+
+    T['spend'] = s(lambda r: sum(v for v in r['ads'].values() if v is not None))
+    T['lp'] = s(lambda r: r['lp'])
+    T['form'] = s(lambda r: r['form'])
+    T['done'] = s(lambda r: r['done'])
+    T['map'] = s(lambda r: r.get('map'))
+    sales = [r['sales'] for r in D if r.get('sales') is not None]
+    T['sales'] = sum(sales) if sales else None
+
+    # 予約フォームの段階：手入力の期間は合計しかないので、その合計＋自動の行の分
+    base = data.setdefault('form_steps_base', [v for _, v in T['form_steps']])
+    steps = list(base)
+    for r in D:
+        if 'steps' in r:
+            steps = [a + b for a, b in zip(steps, r['steps'])]
+    T['form_steps'] = [[name, steps[i]] for i, (name, _) in enumerate(T['form_steps'])]
+
+    for c in data['channels']:
+        k = c['key']
+        c['spend'] = s(lambda r: r['ads'].get(k))
+        c['lp'] = s(lambda r: r['by'][k][0])
+        c['form'] = s(lambda r: r['by'][k][1])
+        c['done'] = s(lambda r: r['by'][k][2])
+        c['map'] = s(lambda r: r['by'][k][3] if len(r['by'][k]) > 3 else 0)
+        if any('clicks' in r for r in D):  # 広告のクリック数：手入力の期間の合計＋自動の行の分
+            cb = data.setdefault('clicks_base', {})
+            cb.setdefault(k, c['clicks'])
+            c['clicks'] = cb[k] + s(lambda r: (r.get('clicks') or {}).get(k))
+
+    F = data['free_total']
+    F['lp'] = s(lambda r: r['by']['free'][0])
+    F['form'] = s(lambda r: r['by']['free'][1])
+    F['done'] = s(lambda r: r['by']['free'][2])
+    F['map'] = s(lambda r: r['by']['free'][3] if len(r['by']['free']) > 3 else 0)
+    auto = [r for r in D if r.get('auto')]
+    if auto:
+        nb = data.setdefault('free_note_base', {'through': auto[0]['prev'], 'note': F['note']})
+        tot = {}
+        for r in auto:
+            for kind, v in r.get('free_detail', {}).items():
+                tot[kind] = tot.get(kind, 0) + v
+        order = ['LINEリッチメニュー', 'メルマガ', 'Googleビジネスプロフィール', '自然検索', 'ChatGPT', 'その他']
+        parts = '・'.join(f'{k}{tot[k]}人' for k in order if tot.get(k))
+        F['note'] = f"{nb['through']}まで：{nb['note']}／{auto[0]['date']}から：{parts or 'なし'}"
+
+
+def update(data, today, dry=False):
+    last = min(today - dt.timedelta(days=1), END)
+    rows = {r['date']: r for r in data['daily']}
+    targets = []
+    d = START
+    while d <= last:
+        r = rows.get(label(d))
+        if r is None or (r.get('auto') and (last - d).days < REFRESH_DAYS):
+            targets.append(d)
+        d += dt.timedelta(days=1)
+    if not targets:
+        print('足す行・取り直す行はありません')
+        return False
+
+    got = fetch_days(targets)
+    for d in targets:
+        g = got[d]
+        old = rows.get(label(d))
+        row = old if old is not None else {
+            'date': label(d), 'dow': DOW[d.weekday()],
+            'ads': {k: None for k in AD_KEYS}, 'sales': None, 'memo': ''}
+        row.update({
+            'lp': sum(g['by'][k][0] for k in KEYS),
+            'form': sum(g['by'][k][1] for k in KEYS),
+            'done': sum(g['by'][k][2] for k in KEYS),
+            'map': sum(g['by'][k][3] for k in KEYS),
+            'by': g['by'], 'steps': g['steps'], 'free_detail': g['free_detail'], 'auto': True,
+        })
+        if old is None:
+            row['prev'] = data['daily'][-1]['date']  # 手入力の最終日（広告以外の内訳の文で使う）
+            data['daily'].append(row)
+            rows[row['date']] = row
+        print(('取り直し' if old else '追加'), row['date'], 'LP', row['lp'], 'フォーム', row['form'],
+              '完了', row['done'], '地図', row['map'], {k: v for k, v in g['by'].items()})
+    data['daily'].sort(key=lambda r: tuple(int(x) for x in r['date'].split('/')))
+    recompute(data, today)
+    print('合計', json.dumps(data['totals'], ensure_ascii=False))
+    return True
+
+
+def main():
+    dry = '--dry-run' in sys.argv
+    today = dt.datetime.now(JST).date()
+    pw = rc.password()
+    enc_path = os.path.join(rc.OUT, 'data.enc')
+    with open(enc_path, encoding='ascii') as f:
+        data = json.loads(rc.decrypt(f.read(), pw))
+    if not update(data, today, dry) or dry:
+        return
+    text = json.dumps(data, ensure_ascii=False, indent=1)
+    with open(enc_path, 'w', encoding='ascii', newline='\n') as f:
+        f.write(rc.encrypt(text.encode('utf-8'), pw))
+    # 手元で動かしたときは、平文の控えも新しくする
+    if os.path.isdir(rc.SRC) and not os.environ.get('GITHUB_ACTIONS'):
+        with open(os.path.join(rc.SRC, 'data.json'), 'w', encoding='utf-8', newline='\n') as f:
+            f.write(text)
+    print('data.enc を更新しました')
+
+
+if __name__ == '__main__':
+    main()

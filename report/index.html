@@ -162,7 +162,7 @@ ReportGate('data.enc').then(function (text) {
 
   // 日ごと
   app.appendChild(el('h2', null, '日ごとの記録'));
-  app.appendChild(el('p', { class: 'lead' }, '毎朝、前の日の分を1行ずつ足していきます。前の日の行は書きかえません。'));
+  app.appendChild(el('p', { class: 'lead' }, '毎朝11時に、前の日の人数をGA4から自動で足します（広告費・売上・できごとはあとから入れます）。GA4の数字は1〜2日かけて固まるので、自動で足した行は2日間だけ取り直します。12/9までの行は手入力のまま書きかえません。'));
   var AD_KEYS = ['meta', 'pmax', 'gsearch', 'ysearch'];
   var AD_LABELS = ['メタ', 'P-MAX', 'Google検索', 'Yahoo!検索'];
   function sumAds(a) {
