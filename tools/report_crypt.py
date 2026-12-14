@@ -30,8 +30,8 @@ def password():
     pw = os.environ.get('REPORT_PASSWORD')
     if not pw:
         with open(os.path.join(SRC, 'password.txt'), encoding='utf-8') as f:
-            pw = f.read().strip()
-    return pw.encode('utf-8')
+            pw = f.read()
+    return pw.strip().encode('utf-8')  # 登録のときに付いた改行などは取る
 
 
 def _key(pw, salt):
