@@ -187,8 +187,10 @@ def read_gads_sheet():
         return None
     from google.auth.transport.requests import AuthorizedSession
     from google.oauth2 import service_account
-    cred = service_account.Credentials.from_service_account_file(
-        kf, scopes=['https://www.googleapis.com/auth/spreadsheets.readonly'])
+    with open(kf, encoding='utf-8-sig') as f:  # 鍵の先頭に見えない印（BOM）があっても読めるように
+        info = json.load(f)
+    cred = service_account.Credentials.from_service_account_info(
+        info, scopes=['https://www.googleapis.com/auth/spreadsheets.readonly'])
     res = AuthorizedSession(cred).get(
         f'https://sheets.googleapis.com/v4/spreadsheets/{sid}/values/A:E',
         params={'valueRenderOption': 'UNFORMATTED_VALUE'})
