@@ -10,7 +10,9 @@
     媒体       … セッションのキャンペーン名で分ける（P-MAX／②−2 アイメガネSEM／winter2026_meta／winter2026_search／それ以外は広告以外）
     予約フォーム … 「LPを見た → qualification_view → メニュー → 日時 → booking_complete」のファネル
     地図       … lp_cta_click のうち cta_location = store_map
-- 広告費・売上・できごとメモは、ここでは入れない（広告費は別の取りこみで入れる。なければ空欄のまま）
+- Google広告（P-MAX・Google検索）の費用とクリック数は、広告スクリプト（tools/google_ads_script.js）が
+  毎朝書き出すスプレッドシートから入れる。自動の行だけ毎回入れ直す（手入力の行は書きかえない）
+- メタ・Yahoo!の費用、売上、できごとメモは、まだここでは入れない（なければ空欄のまま）
 
 GA4へのつなぎ方：環境変数 GOOGLE_APPLICATION_CREDENTIALS（GitHubではロボット用アカウントの鍵）、手元ではgcloudのログイン。
 """
@@ -172,6 +174,70 @@ def fetch_days(days):
     return res
 
 
+# ---------- Google広告の費用（広告スクリプトが書き出すシート） ----------
+# キャンペーン名にふくまれる文字 → レポートの列。最初のデータを見て決める（空のあいだは名前を表示するだけ）
+GADS_MAP = []
+
+
+def read_gads_sheet():
+    """シートの行 [日付(yyyy-mm-dd), キャンペーン, 費用, クリック, 表示] を返す。設定がなければ None"""
+    sid, kf = os.environ.get('GADS_SHEET_ID'), os.environ.get('SHEETS_KEY_FILE')
+    if not sid or not kf or not os.path.exists(kf) or os.path.getsize(kf) == 0:
+        print('Google広告のシート：設定がないのでとばします')
+        return None
+    from google.auth.transport.requests import AuthorizedSession
+    from google.oauth2 import service_account
+    cred = service_account.Credentials.from_service_account_file(
+        kf, scopes=['https://www.googleapis.com/auth/spreadsheets.readonly'])
+    res = AuthorizedSession(cred).get(
+        f'https://sheets.googleapis.com/v4/spreadsheets/{sid}/values/A:E',
+        params={'valueRenderOption': 'UNFORMATTED_VALUE'})
+    res.raise_for_status()
+    return [v for v in res.json().get('values', [])[1:] if len(v) >= 4 and str(v[0])[:4].isdigit()]
+
+
+def apply_gads(data):
+    """自動の行（12/10から）に、Google広告の費用とクリック数を入れる。手入力の行はくらべて表示するだけ"""
+    rows = read_gads_sheet()
+    if rows is None:
+        return False
+    if not rows:
+        print('Google広告のシート：まだ空です')
+        return False
+    names, per, dates = {}, {}, set()
+    for v in rows:
+        d = dt.date.fromisoformat(str(v[0])[:10])
+        camp, cost, clk = str(v[1]), round(float(v[2] or 0)), int(float(v[3] or 0))
+        dates.add(label(d))
+        names[camp] = names.get(camp, 0) + cost
+        k = next((key for sub, key in GADS_MAP if sub in camp), None)
+        if k:
+            e = per.setdefault(label(d), {}).setdefault(k, [0, 0])
+            e[0] += cost
+            e[1] += clk
+    print('Google広告のキャンペーンごとの費用（シートの全期間）:', json.dumps(names, ensure_ascii=False))
+    keys = sorted({key for _, key in GADS_MAP})
+    if not keys:
+        print('Google広告：キャンペーンと列の対応（GADS_MAP）がまだないので、入れずに終わります')
+        return False
+    changed = False
+    for r in data['daily']:
+        if r['date'] not in dates:
+            continue
+        got = per.get(r['date'], {})
+        if not r.get('auto'):
+            print('くらべる', r['date'], {k: (r['ads'].get(k), got.get(k, [0])[0]) for k in keys})
+            continue
+        for k in keys:
+            cost, clk = got.get(k, [0, 0])
+            if r['ads'].get(k) != cost or (r.get('clicks') or {}).get(k) != clk:
+                r['ads'][k] = cost
+                r.setdefault('clicks', {})[k] = clk
+                changed = True
+        print('広告費', r['date'], {k: r['ads'].get(k) for k in keys})
+    return changed
+
+
 # ---------- 合計 ----------
 def recompute(data, today):
     D = data['daily']
@@ -242,10 +308,21 @@ def update(data, today, dry=False):
         if r is None or (r.get('auto') and (last - d).days < REFRESH_DAYS):
             targets.append(d)
         d += dt.timedelta(days=1)
-    if not targets:
-        print('足す行・取り直す行はありません')
-        return False
+    changed = False
+    if targets:
+        add_ga4_rows(data, rows, targets)
+        changed = True
+    else:
+        print('GA4：足す行・取り直す行はありません')
+    if apply_gads(data):
+        changed = True
+    if changed:
+        recompute(data, today)
+        print('合計', json.dumps(data['totals'], ensure_ascii=False))
+    return changed
 
+
+def add_ga4_rows(data, rows, targets):
     got = fetch_days(targets)
     for d in targets:
         g = got[d]
@@ -267,9 +344,6 @@ def update(data, today, dry=False):
         print(('取り直し' if old else '追加'), row['date'], 'LP', row['lp'], 'フォーム', row['form'],
               '完了', row['done'], '地図', row['map'], {k: v for k, v in g['by'].items()})
     data['daily'].sort(key=lambda r: tuple(int(x) for x in r['date'].split('/')))
-    recompute(data, today)
-    print('合計', json.dumps(data['totals'], ensure_ascii=False))
-    return True
 
 
 def main():
