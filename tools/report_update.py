@@ -356,7 +356,7 @@ def read_yahoo_sheet(today):
     シートの形：1行目＝更新日と期間、2行目から DAY / CAMPAIGN_NAME / COST / CLICKS。
     返り値：[(日付, キャンペーン名, 費用, クリック)]。読めなければ None"""
     sheet_id = os.environ.get('YAHOO_SHEET_ID', '').strip()
-    key = os.environ.get('GA4_SA_KEY', '').strip()
+    key = os.environ.get('GA4_SA_KEY', '').lstrip('\ufeff').strip()  # 12/14にPowerShellで登録したのでBOMつき
     if not sheet_id or not key:
         print('Yahoo!（スプレッドシート）：YAHOO_SHEET_ID か GA4_SA_KEY がないので飛ばします')
         return None
@@ -400,7 +400,11 @@ def apply_yahoo(data, today):
     last = min(today - dt.timedelta(days=1), END)
     if not c or creds.missing(c):
         # APIの鍵がないときは、Yahoo!広告スクリプトが書くスプレッドシートから読む
-        rows = read_yahoo_sheet(today)
+        try:
+            rows = read_yahoo_sheet(today)
+        except Exception as e:  # シートが読めなくても、ほかの更新は止めない
+            print('Yahoo!（スプレッドシート）：エラー', type(e).__name__, str(e)[:500])
+            rows = None
         if rows is None:
             return False
         rows = [r for r in rows if START <= r[0] <= last]
