@@ -55,6 +55,17 @@
   .sat { color: #2d5bd1; } .sun { color: var(--red); }
   ul.notes { margin: 8px 0 0; padding-left: 1.2em; color: var(--sub); font-size: 13px; }
   ul.notes li { margin-bottom: 4px; }
+  /* グラフ */
+  .chartbox { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 12px 6px; position: relative; overflow-x: auto; }
+  .chartbox svg { display: block; width: 100%; min-width: 640px; height: auto; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12px; color: var(--sub); margin: 0 0 4px 4px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+  .tip { position: absolute; pointer-events: none; background: #fff; border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,.10); padding: 8px 12px; font-size: 12px; line-height: 1.7; display: none; white-space: nowrap; z-index: 5; color: var(--sub); }
+  .tip b { display: block; font-size: 13px; color: var(--ink); }
+  .tip .row { display: flex; align-items: center; gap: 6px; }
+  .tip .row i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+  .tip .row em { font-style: normal; margin-left: auto; padding-left: 16px; color: var(--ink); }
+  .tip .sum { border-top: 1px solid var(--line); margin-top: 4px; padding-top: 4px; }
   .err { background: #fff; border: 1px solid var(--red); color: var(--red); padding: 12px 16px; border-radius: 8px; }
   /* パスワード */
   .gate { position: fixed; inset: 0; z-index: 99; background: #f3f3f3; display: flex; align-items: center; justify-content: center; padding: 16px; }
@@ -158,6 +169,82 @@ ReportGate('data.enc').then(function (text) {
     tiles.appendChild(t);
   });
   app.appendChild(tiles);
+
+  // グラフ：LPに来た人（入口ごと・日別の積み上げ棒）
+  (function () {
+    var CH = [['meta', 'メタ', '#257de0'], ['pmax', 'P-MAX', '#f47230'], ['gsearch', 'Google検索', '#00b894'], ['ysearch', 'Yahoo!検索', '#f2a600'], ['free', '広告以外', '#ee7fac']];
+    var NS = 'http://www.w3.org/2000/svg';
+    function s(tag, a) { var e = document.createElementNS(NS, tag); Object.keys(a || {}).forEach(function (k) { e.setAttribute(k, a[k]); }); return e; }
+    var DOW = ['日', '月', '火', '水', '木', '金', '土'];
+    var N = d.days, byIdx = {};
+    d.daily.forEach(function (r) { byIdx[parseInt(r.date.split('/')[1], 10) - 4] = r; });
+    function val(r, k) { return r && r.by && r.by[k] ? (r.by[k][0] || 0) : 0; }
+    var max = 0;
+    d.daily.forEach(function (r) { var t = 0; CH.forEach(function (c) { t += val(r, c[0]); }); if (t > max) max = t; });
+    var step = max <= 120 ? 20 : max <= 300 ? 50 : 100, top = Math.max(step, Math.ceil(max / step) * step);
+    var W = 1000, H = 300, ml = 40, mr = 8, mt = 10, mb = 30, pw = W - ml - mr, ph = H - mt - mb, slot = pw / N, bw = Math.min(26, slot * 0.62);
+    var svg = s('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': '日ごとのLPに来た人数（入口ごとの積み上げ棒グラフ）' });
+    for (var v = 0; v <= top; v += step) {
+      var y = mt + ph - v / top * ph;
+      svg.appendChild(s('line', { x1: ml, x2: W - mr, y1: y, y2: y, stroke: v === 0 ? '#c9c9c9' : '#ececec', 'stroke-width': 1 }));
+      var tl = s('text', { x: ml - 8, y: y + 4, 'text-anchor': 'end', 'font-size': 11, fill: '#6b6b6b' }); tl.textContent = v; svg.appendChild(tl);
+    }
+    var hl = s('rect', { y: mt, height: ph, width: slot, fill: '#f2f5fb', opacity: 0 }); svg.appendChild(hl);
+    var box = el('div', { class: 'chartbox' }), tip = el('div', { class: 'tip' });
+    function showTip(i, ev) {
+      var r = byIdx[i]; if (!r) { tip.style.display = 'none'; hl.setAttribute('opacity', 0); return; }
+      hl.setAttribute('x', ml + i * slot); hl.setAttribute('opacity', 1);
+      tip.innerHTML = '';
+      tip.appendChild(el('b', null, r.date + '(' + r.dow + ')'));
+      var t = 0;
+      CH.slice().reverse().forEach(function (c) {
+        var n = val(r, c[0]); t += n;
+        var row = el('div', { class: 'row' }); var sw = el('i'); sw.style.background = c[2];
+        row.appendChild(sw); row.appendChild(el('span', null, c[1])); row.appendChild(el('em', null, n + '人')); tip.appendChild(row);
+      });
+      var sum = el('div', { class: 'row sum' }); sum.appendChild(el('span', null, '入口の合計')); sum.appendChild(el('em', null, t + '人')); tip.appendChild(sum);
+      tip.style.display = 'block';
+      var bx = box.getBoundingClientRect(), x = ev.clientX - bx.left + box.scrollLeft, yy = ev.clientY - bx.top;
+      var tw = tip.offsetWidth, th = tip.offsetHeight;
+      tip.style.left = (x + 14 + tw > box.scrollLeft + bx.width ? x - tw - 14 : x + 14) + 'px';
+      tip.style.top = Math.max(4, Math.min(yy - th / 2, bx.height - th - 4)) + 'px';
+    }
+    for (var i = 0; i < N; i++) {
+      var dt = new Date(2026, 11, 4 + i), cx = ml + i * slot + slot / 2, r = byIdx[i];
+      var lab = s('text', { x: cx, y: H - 12, 'text-anchor': 'middle', 'font-size': 11, fill: '#6b6b6b' });
+      lab.textContent = (dt.getMonth() + 1) + '/' + dt.getDate(); svg.appendChild(lab);
+      var dl = s('text', { x: cx, y: H - 1, 'text-anchor': 'middle', 'font-size': 10, fill: dt.getDay() === 0 ? '#c8102e' : dt.getDay() === 6 ? '#2d5bd1' : '#9a9a9a' });
+      dl.textContent = DOW[dt.getDay()]; svg.appendChild(dl);
+      if (r) {
+        var segs = CH.map(function (c) { return [c, val(r, c[0])]; }).filter(function (x) { return x[1] > 0; });
+        var y0 = mt + ph;
+        segs.forEach(function (sg, j) {
+          var h = sg[1] / top * ph, isTop = j === segs.length - 1, x0 = cx - bw / 2;
+          var hh = isTop ? h : Math.max(h - 2, 0.5), yt = y0 - h;
+          if (isTop) {
+            var rr = Math.min(4, hh / 2, bw / 2);
+            svg.appendChild(s('path', { fill: sg[0][2], d: 'M' + x0 + ',' + (yt + hh) + 'V' + (yt + rr) + 'Q' + x0 + ',' + yt + ' ' + (x0 + rr) + ',' + yt + 'H' + (x0 + bw - rr) + 'Q' + (x0 + bw) + ',' + yt + ' ' + (x0 + bw) + ',' + (yt + rr) + 'V' + (yt + hh) + 'Z' }));
+          } else {
+            svg.appendChild(s('rect', { x: x0, y: yt + 2, width: bw, height: hh, fill: sg[0][2] }));
+          }
+          y0 -= h;
+        });
+      }
+      (function (idx) {
+        var hit = s('rect', { x: ml + idx * slot, y: mt, width: slot, height: ph + mb, fill: 'transparent' });
+        hit.addEventListener('mousemove', function (e) { showTip(idx, e); });
+        hit.addEventListener('click', function (e) { showTip(idx, e); });
+        hit.addEventListener('mouseleave', function () { tip.style.display = 'none'; hl.setAttribute('opacity', 0); });
+        svg.appendChild(hit);
+      })(i);
+    }
+    app.appendChild(el('h2', null, 'LPに来た人の毎日の動き（入口ごと）'));
+    app.appendChild(el('p', { class: 'lead' }, '棒にマウスをのせる（スマホはタップする）と、その日の入口ごとの人数が出ます。入口ごとの人数の足し算なので、表の「LPに来た人」と少しちがう日があります。空いている日はこれからの日です。'));
+    var lg = el('div', { class: 'legend' });
+    CH.forEach(function (c) { var it = el('span'); var sw = el('i'); sw.style.background = c[2]; it.appendChild(sw); it.appendChild(document.createTextNode(c[1])); lg.appendChild(it); });
+    box.appendChild(lg); box.appendChild(svg); box.appendChild(tip);
+    app.appendChild(box);
+  })();
 
   // 予約フォームの中の進み具合
   if (T.form_steps) {
