@@ -13,7 +13,8 @@
 - Google広告（P-MAX・Google検索）の費用とクリック数は、GA4に入っている広告の費用から入れる
   （管理画面の数字と1円単位で同じ）。自動の行だけ毎回入れ直す（手入力の行は書きかえない）
 - メタの費用とリンクのクリック数は、META_TOKEN があればMetaのAPIから入れる（自動の行だけ）
-- Yahoo!の費用、売上、できごとメモは、まだここでは入れない（なければ空欄のまま）
+- Yahoo!の費用とクリック数は、YAHOO_CREDENTIALS があればYahoo!広告のAPIから入れる（自動の行だけ）
+- 売上、できごとメモは、まだここでは入れない（なければ空欄のまま）
 
 GA4へのつなぎ方：環境変数 GOOGLE_APPLICATION_CREDENTIALS（GitHubではロボット用アカウントの鍵）、手元ではgcloudのログイン。
 """
@@ -26,6 +27,7 @@ from google.analytics import data_v1alpha as ga_a
 from google.analytics import data_v1beta as ga
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import creds  # noqa: E402
 import report_crypt as rc  # noqa: E402
 
 PROPERTY = 'properties/311649808'      # アイメガネ - GA4
@@ -268,7 +270,7 @@ def read_meta(today):
     import urllib.error
     import urllib.parse
     import urllib.request
-    token = os.environ.get('META_TOKEN')
+    token = creds.meta_token()
     if not token:
         print('メタ：META_TOKEN がないので飛ばします')
         return None
@@ -286,8 +288,8 @@ def read_meta(today):
             with urllib.request.urlopen(url, timeout=60) as res:
                 body = json.loads(res.read().decode('utf-8'))
         except urllib.error.HTTPError as e:
-            msg = e.read().decode('utf-8', 'replace')
-            print('メタ：APIのエラー', e.code, msg[:500])
+            msg = creds.hide(e.read().decode('utf-8', 'replace'), token)
+            print('メタ：APIのエラー', e.code, msg[:1000])
             return None
         for r in body.get('data', []):
             name = r.get('campaign_name', '')
@@ -304,25 +306,59 @@ def read_meta(today):
     return {k: [round(v[0]), v[1]] for k, v in per.items()}
 
 
-def apply_meta(data, today):
-    """自動の行（12/10から）に、メタの費用とリンクのクリック数を入れる。手入力の行はくらべて表示するだけ"""
-    per = read_meta(today)
-    if per is None:
-        return False
+def put_ads(data, per, key, name):
+    """自動の行（12/10から）に、per={'12/10': [費用, クリック]} を入れる。手入力の行はくらべて表示するだけ"""
     changed = False
     for r in data['daily']:
         if r['date'] not in per and not r.get('auto'):
             continue
         cost, clk = per.get(r['date'], [0, 0])
         if not r.get('auto'):
-            print('くらべる（メタ）', r['date'], '手入力', r['ads'].get('meta'), 'API', cost)
+            print(f'くらべる（{name}）', r['date'], '手入力', r['ads'].get(key), 'API', cost)
             continue
-        if r['ads'].get('meta') != cost or (r.get('clicks') or {}).get('meta') != clk:
-            r['ads']['meta'] = cost
-            r.setdefault('clicks', {})['meta'] = clk
+        if r['ads'].get(key) != cost or (r.get('clicks') or {}).get(key) != clk:
+            r['ads'][key] = cost
+            r.setdefault('clicks', {})[key] = clk
             changed = True
-        print('メタ広告費', r['date'], cost, 'クリック', clk)
+        print(f'{name}広告費', r['date'], cost, 'クリック', clk)
     return changed
+
+
+def apply_meta(data, today):
+    per = read_meta(today)
+    return False if per is None else put_ads(data, per, 'meta', 'メタ')
+
+
+# ---------- Yahoo!検索広告の費用（Yahoo!広告 API） ----------
+# シークレット YAHOO_CREDENTIALS（JSON）か、手元の report_src\yahoo_token.txt がないときは何もしない。
+YAHOO_CAMPAIGN = 'ウィンター'                # キャンペーン「2026ウィンターセール_検索」
+
+
+def apply_yahoo(data, today):
+    import yahoo_ads as ya
+    c = creds.yahoo()
+    if not c or creds.missing(c):
+        print('Yahoo!：鍵がない（または足りない）ので飛ばします', creds.missing(c) if c else '')
+        return False
+    last = min(today - dt.timedelta(days=1), END)
+    try:
+        cl = ya.Client(c)
+        rows = cl.daily_campaign(START, last)
+    except ya.YahooError as e:
+        print('Yahoo!：APIのエラー')
+        print(e)
+        return False
+    if cl.refresh_changed:
+        print('注意：Yahoo!のリフレッシュトークンが新しくなりました。シークレットの保存し直しが必要です')
+    names, per = {}, {}
+    for d, name, cost, clk in rows:
+        names[name] = names.get(name, 0) + cost
+        if YAHOO_CAMPAIGN in name:
+            e = per.setdefault(label(d), [0.0, 0])
+            e[0] += cost
+            e[1] += clk
+    print('Yahoo!のキャンペーンごとの費用（12/4から）:', json.dumps({k: round(v) for k, v in names.items()}, ensure_ascii=False))
+    return put_ads(data, {k: [round(v[0]), v[1]] for k, v in per.items()}, 'ysearch', 'Yahoo!')
 
 
 # ---------- 合計 ----------
@@ -409,6 +445,8 @@ def update(data, today, dry=False):
     if apply_tel(data, today):
         changed = True
     if apply_meta(data, today):
+        changed = True
+    if apply_yahoo(data, today):
         changed = True
     if changed:
         recompute(data, today)
