@@ -334,22 +334,86 @@ def apply_meta(data, today):
 YAHOO_CAMPAIGN = 'ウィンター'                # キャンペーン「2026ウィンターセール_検索」
 
 
+def _num(s):
+    try:
+        return float(str(s).replace(',', '').replace('¥', '').replace('￥', '').strip())
+    except ValueError:
+        return None
+
+
+def _day(s):
+    t = str(s).strip().replace('/', '-')
+    if len(t) == 8 and t.isdigit():
+        t = f'{t[:4]}-{t[4:6]}-{t[6:]}'
+    try:
+        return dt.date.fromisoformat(t[:10])
+    except ValueError:
+        return None
+
+
+def read_yahoo_sheet(today):
+    """Yahoo!広告スクリプトが毎朝書くスプレッドシートを、ロボット用アカウント（GA4_SA_KEY）で読む。
+    シートの形：1行目＝更新日と期間、2行目から DAY / CAMPAIGN_NAME / COST / CLICKS。
+    返り値：[(日付, キャンペーン名, 費用, クリック)]。読めなければ None"""
+    sheet_id = os.environ.get('YAHOO_SHEET_ID', '').strip()
+    key = os.environ.get('GA4_SA_KEY', '').strip()
+    if not sheet_id or not key:
+        print('Yahoo!（スプレッドシート）：YAHOO_SHEET_ID か GA4_SA_KEY がないので飛ばします')
+        return None
+    import urllib.error
+    import urllib.request
+    from google.auth.transport.requests import Request
+    from google.oauth2 import service_account
+    cred = service_account.Credentials.from_service_account_info(
+        json.loads(key), scopes=['https://www.googleapis.com/auth/spreadsheets.readonly'])
+    cred.refresh(Request())
+    url = f'https://sheets.googleapis.com/v4/spreadsheets/{sheet_id}/values/A1:F5000'
+    req = urllib.request.Request(url, headers={'Authorization': 'Bearer ' + cred.token})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as res:
+            values = json.load(res).get('values', [])
+    except urllib.error.HTTPError as e:
+        print('Yahoo!（スプレッドシート）：読めませんでした', e.code)
+        print(e.read().decode('utf-8', 'replace')[:1000])
+        return None
+    if not values:
+        print('Yahoo!（スプレッドシート）：シートが空です')
+        return None
+    info = ' '.join(values[0])
+    print('Yahoo!（スプレッドシート）：', info)
+    if today.strftime('%Y%m%d') not in info:
+        print('注意：Yahoo!のシートが今日の分に更新されていません（スクリプトの毎日実行を確認）')
+    rows = []
+    for v in values[1:]:
+        if len(v) < 4:
+            continue
+        d, cost, clk = _day(v[0]), _num(v[2]), _num(v[3])
+        if d is None or cost is None:
+            continue  # 見出しの行・合計の行
+        rows.append((d, v[1], cost, int(clk or 0)))
+    return rows
+
+
 def apply_yahoo(data, today):
     import yahoo_ads as ya
     c = creds.yahoo()
-    if not c or creds.missing(c):
-        print('Yahoo!：鍵がない（または足りない）ので飛ばします', creds.missing(c) if c else '')
-        return False
     last = min(today - dt.timedelta(days=1), END)
-    try:
-        cl = ya.Client(c)
-        rows = cl.daily_campaign(START, last)
-    except ya.YahooError as e:
-        print('Yahoo!：APIのエラー')
-        print(e)
-        return False
-    if cl.refresh_changed:
-        print('注意：Yahoo!のリフレッシュトークンが新しくなりました。シークレットの保存し直しが必要です')
+    if not c or creds.missing(c):
+        # APIの鍵がないときは、Yahoo!広告スクリプトが書くスプレッドシートから読む
+        rows = read_yahoo_sheet(today)
+        if rows is None:
+            return False
+        rows = [r for r in rows if START <= r[0] <= last]
+    else:
+        try:
+            cl = ya.Client(c)
+            rows = cl.daily_campaign(START, last)
+        except ya.YahooError as e:
+            print('Yahoo!：APIのエラー')
+            print(e)
+            return False
+        if cl.refresh_changed:
+            print('注意：Yahoo!のリフレッシュトークンが新しくなりました。シークレットの保存し直しが必要です')
     names, per = {}, {}
     for d, name, cost, clk in rows:
         names[name] = names.get(name, 0) + cost

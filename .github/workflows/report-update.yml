@@ -42,6 +42,8 @@ jobs:
           META_TOKEN: ${{ secrets.META_TOKEN }}
           # Yahoo!検索広告の費用：client_id / client_secret / refresh_token / account_id（/ base_account_id）のJSON
           YAHOO_CREDENTIALS: ${{ secrets.YAHOO_CREDENTIALS }}
+          # APIの鍵がないあいだは、Yahoo!広告スクリプトが毎朝書くスプレッドシートを、ロボット用アカウント（GA4_SA_KEY）で読む
+          YAHOO_SHEET_ID: ${{ secrets.YAHOO_SHEET_ID }}
         run: |
           printf '%s' "${GA4_CREDENTIALS:-$GA4_SA_KEY}" > "$RUNNER_TEMP/sa.json"
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
