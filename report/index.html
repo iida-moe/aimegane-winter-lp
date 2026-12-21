@@ -180,7 +180,7 @@ ReportGate('data.enc').then(function (text) {
   var tiles = el('div', { class: 'tiles' });
   [
     ['広告費', yen(T.spend), '日割りの予算' + yen(d.budget_pace) + '（' + d.days_done + '日分）の' + Math.round(T.spend / d.budget_pace * 100) + '%' + (uptoAll ? '（' + uptoAll + '）' : '')],
-    ['残りの予算', yen(d.budget_limit - T.spend), '全体' + yen(d.budget_limit) + 'のうち' + Math.round(T.spend / d.budget_limit * 100) + '%使用。' + fcText()],
+    ['残りの予算', yen(d.budget_limit - T.spend), '全体' + yen(d.budget_limit) + 'のうち' + Math.round(T.spend / d.budget_limit * 100) + '%使用。' + fcText() + (d.budget_note ? '。' + d.budget_note : '')],
     ['LPに来た人', num(T.lp, '人'), '試算の' + d.days_done + '日分' + num(d.lp_pace, '人') + 'の' + Math.round(T.lp / d.lp_pace * 100) + '%'],
     ['予約フォームまで', num(T.form, '人'), 'LPの' + (T.form / T.lp * 100).toFixed(2) + '%'],
     ['予約完了', num(T.done, '件'), '予約フォームを開いた人の' + Math.round(T.done / T.form * 100) + '%'],

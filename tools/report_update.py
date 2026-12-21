@@ -437,8 +437,8 @@ def recompute(data, today):
     data['days_done'] = n
     data['through'] = D[-1]['date']
     data['updated'] = today.isoformat()
-    plan_daily = sum(c['plan_daily'] for c in data['channels'])
-    data['budget_pace'] = plan_daily * n
+    # 日割りの予算＝全体の予算（週末用を足したあと）÷ 期間の日数 × 経った日数
+    data['budget_pace'] = round(data['budget_limit'] / data['days'] * n)
     data['lp_pace'] = round(LP_PLAN / data['days'] * n)
 
     def s(get):
