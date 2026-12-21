@@ -184,7 +184,7 @@ ReportGate('data.enc').then(function (text) {
   app.appendChild(el('p', { class: 'lead' }, '広告費は各広告の管理画面、人数はGA4、売上はデータライザーの数字です。'));
   var tiles = el('div', { class: 'tiles' });
   [
-    ['広告費', yen(T.spend), '日割りの予算' + yen(d.budget_pace) + '（' + d.days_done + '日分）の' + Math.round(T.spend / d.budget_pace * 100) + '%' + (uptoAll ? '（' + uptoAll + '）' : '')],
+    ['広告費', yen(T.spend), '予定より ' + yen(Math.abs(d.budget_pace - T.spend)) + (T.spend <= d.budget_pace ? '少ない' : '多い') + '（' + d.through + 'までの予定 ' + yen(d.budget_pace) + '）' + (uptoAll ? '（' + uptoAll + '）' : '')],
     ['残りの予算', yen(d.budget_limit - T.spend), '全体' + yen(d.budget_limit) + 'のうち' + Math.round(T.spend / d.budget_limit * 100) + '%使用。' + fcText() + (d.budget_note ? '。' + d.budget_note : '')],
     ['LPに来た人', num(T.lp, '人'), '試算の' + d.days_done + '日分' + num(d.lp_pace, '人') + 'の' + Math.round(T.lp / d.lp_pace * 100) + '%'],
     ['予約フォームまで', num(T.form, '人'), 'LPの' + (T.form / T.lp * 100).toFixed(2) + '%'],
