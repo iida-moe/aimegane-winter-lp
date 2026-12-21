@@ -186,11 +186,11 @@ ReportGate('data.enc').then(function (text) {
   [
     ['広告費', yen(T.spend), '予定より ' + yen(Math.abs(d.budget_pace - T.spend)) + (T.spend <= d.budget_pace ? '少ない' : '多い') + '（' + d.through + 'までの予定 ' + yen(d.budget_pace) + '）' + (uptoAll ? '（' + uptoAll + '）' : '')],
     ['残りの予算', yen(d.budget_limit - T.spend), '全体' + yen(d.budget_limit) + 'のうち' + Math.round(T.spend / d.budget_limit * 100) + '%使用。' + fcText() + (d.budget_note ? '。' + d.budget_note : '')],
-    ['LPに来た人', num(T.lp, '人'), '試算の' + d.days_done + '日分' + num(d.lp_pace, '人') + 'の' + Math.round(T.lp / d.lp_pace * 100) + '%'],
-    ['予約フォームまで', num(T.form, '人'), 'LPの' + (T.form / T.lp * 100).toFixed(2) + '%'],
+    ['LPに来た人', num(T.lp, '人'), '試算より ' + num(Math.abs(d.lp_pace - T.lp), '人') + (T.lp <= d.lp_pace ? '少ない' : '多い') + '（' + d.through + 'までの試算 ' + num(d.lp_pace, '人') + '）'],
+    ['予約フォームまで', num(T.form, '人'), 'LPに来た人の' + (T.form / T.lp * 100).toFixed(2) + '%' + (T.form ? '（' + Math.round(T.lp / T.form) + '人に1人）' : '')],
     ['予約完了', num(T.done, '件'), '予約フォームを開いた人の' + Math.round(T.done / T.form * 100) + '%'],
-    ['お店の地図を開いた', num(T.map, '人'), 'LPの' + (T.map / T.lp * 100).toFixed(2) + '%'],
-    ['電話予約ボタンを押した', num(T.tel, '人'), T.tel == null ? '' : 'LPの' + (T.tel / T.lp * 100).toFixed(2) + '%'],
+    ['お店の地図を開いた', num(T.map, '人'), 'LPに来た人の' + (T.map / T.lp * 100).toFixed(2) + '%'],
+    ['電話予約ボタンを押した', num(T.tel, '人'), T.tel == null ? '' : 'LPに来た人の' + (T.tel / T.lp * 100).toFixed(2) + '%'],
     ['売上', T.sales == null ? '確認中' : yen(T.sales), T.sales_note || '', 'wide']
   ].forEach(function (x) {
     var t = el('div', { class: 'tile' + (x[3] ? ' ' + x[3] : '') });
