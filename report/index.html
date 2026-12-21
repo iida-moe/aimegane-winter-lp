@@ -155,13 +155,32 @@ ReportGate('data.enc').then(function (text) {
     return { node: w };
   }
 
+  // 12/27までの広告費の見込み
+  // P-MAX・Google検索・Yahoo!＝直近3日の1日平均 × 残りの日数／メタ＝通算の上限（meta_cap）− 使った金額
+  var FC = (function () {
+    var rest = d.days - d.days_done, parts = {}, add = 0;
+    ['pmax', 'gsearch', 'ysearch'].forEach(function (k) {
+      var v = d.daily.map(function (r) { return r.ads[k]; }).filter(function (x) { return x != null; }).slice(-3);
+      var avg = v.length ? v.reduce(function (a, b) { return a + b; }, 0) / v.length : 0;
+      parts[k] = { avg: avg, add: avg * rest }; add += avg * rest;
+    });
+    var mc = d.channels.filter(function (c) { return c.key === 'meta'; })[0];
+    var mAdd = d.meta_cap && mc ? Math.max(0, d.meta_cap - mc.spend) : 0;
+    parts.meta = { add: mAdd }; add += mAdd;
+    var total = Math.round((T.spend + add) / 100) * 100;
+    return { rest: rest, parts: parts, total: total, left: d.budget_limit - total };
+  })();
+  function fcText() {
+    return '12/27までの見込み 約' + yen(FC.total) + '（' + (FC.left >= 0 ? '約' + yen(FC.left) + 'あまる' : '約' + yen(-FC.left) + 'オーバー') + '）';
+  }
+
   // 合計
   app.appendChild(el('h2', null, 'スタートからの合計（12/4〜' + d.through + '）'));
   app.appendChild(el('p', { class: 'lead' }, '広告費は各広告の管理画面、人数はGA4、売上はデータライザーの数字です。'));
   var tiles = el('div', { class: 'tiles' });
   [
     ['広告費', yen(T.spend), '日割りの予算' + yen(d.budget_pace) + '（' + d.days_done + '日分）の' + Math.round(T.spend / d.budget_pace * 100) + '%' + (uptoAll ? '（' + uptoAll + '）' : '')],
-    ['残りの予算', yen(d.budget_limit - T.spend), '全体' + yen(d.budget_limit) + 'のうち' + Math.round(T.spend / d.budget_limit * 100) + '%使用'],
+    ['残りの予算', yen(d.budget_limit - T.spend), '全体' + yen(d.budget_limit) + 'のうち' + Math.round(T.spend / d.budget_limit * 100) + '%使用。' + fcText()],
     ['LPに来た人', num(T.lp, '人'), '試算の' + d.days_done + '日分' + num(d.lp_pace, '人') + 'の' + Math.round(T.lp / d.lp_pace * 100) + '%'],
     ['予約フォームまで', num(T.form, '人'), 'LPの' + (T.form / T.lp * 100).toFixed(2) + '%'],
     ['予約完了', num(T.done, '件'), '予約フォームを開いた人の' + Math.round(T.done / T.form * 100) + '%'],
@@ -247,6 +266,84 @@ ReportGate('data.enc').then(function (text) {
     app.appendChild(el('p', { class: 'lead' }, '棒にマウスをのせる（スマホはタップする）と、その日の入口ごとの人数が出ます。入口ごとの人数の足し算なので、表の「LPに来た人」と少しちがう日があります。空いている日はこれからの日です。'));
     var lg = el('div', { class: 'legend' });
     CH.forEach(function (c) { var it = el('span'); var sw = el('i'); sw.style.background = c[2]; it.appendChild(sw); it.appendChild(document.createTextNode(c[1])); lg.appendChild(it); });
+    box.appendChild(lg); box.appendChild(svg); box.appendChild(tip);
+    app.appendChild(box);
+  })();
+
+  // グラフ：広告費の積み上がりと予算（12/27までの見込みは点線）
+  (function () {
+    var NS = 'http://www.w3.org/2000/svg', BLUE = '#2f6fde', GRAY = '#6b6b6b';
+    function s(tag, a) { var e = document.createElementNS(NS, tag); Object.keys(a || {}).forEach(function (k) { e.setAttribute(k, a[k]); }); return e; }
+    var DOW = ['日', '月', '火', '水', '木', '金', '土'];
+    var N = d.days, byIdx = {}, cum = [], c = 0, lastI = d.days_done - 1;
+    d.daily.forEach(function (r) { byIdx[parseInt(r.date.split('/')[1], 10) - 4] = r; });
+    function dayCost(r) { var t = 0; Object.keys(r.ads).forEach(function (k) { if (r.ads[k]) t += r.ads[k]; }); return t; }
+    for (var i = 0; i <= lastI; i++) { if (byIdx[i]) c += dayCost(byIdx[i]); cum[i] = c; }
+    var step = 50000, top = Math.ceil(Math.max(d.budget_limit, FC.total) / step) * step;
+    var W = 1000, H = 300, ml = 48, mr = 150, mt = 14, mb = 30, pw = W - ml - mr, ph = H - mt - mb, slot = pw / N;
+    function X(i) { return ml + i * slot + slot / 2; }
+    function Y(v) { return mt + ph - v / top * ph; }
+    function fcAt(i) { return cum[lastI] + (FC.total - cum[lastI]) * (i - lastI) / (N - 1 - lastI); }
+    var svg = s('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': '広告費の積み上がりと予算（12/27までの見込みつき）' });
+    for (var v = 0; v <= top; v += step) {
+      svg.appendChild(s('line', { x1: ml, x2: ml + pw, y1: Y(v), y2: Y(v), stroke: v === 0 ? '#c9c9c9' : '#ececec', 'stroke-width': 1 }));
+      var tl = s('text', { x: ml - 8, y: Y(v) + 4, 'text-anchor': 'end', 'font-size': 11, fill: GRAY }); tl.textContent = v ? (v / 10000) + '万' : '0'; svg.appendChild(tl);
+    }
+    var hl = s('rect', { y: mt, height: ph, width: slot, fill: '#f2f5fb', opacity: 0 }); svg.appendChild(hl);
+    // 予算の線
+    svg.appendChild(s('line', { x1: ml, x2: ml + pw, y1: Y(d.budget_limit), y2: Y(d.budget_limit), stroke: GRAY, 'stroke-width': 1.5, 'stroke-dasharray': '6 4' }));
+    var bl = s('text', { x: ml + pw + 8, y: Y(d.budget_limit) - 4, 'font-size': 12, fill: GRAY }); bl.textContent = '予算 ' + yen(d.budget_limit); svg.appendChild(bl);
+    // 見込み（点線）
+    svg.appendChild(s('line', { x1: X(lastI), y1: Y(cum[lastI]), x2: X(N - 1), y2: Y(FC.total), stroke: BLUE, 'stroke-width': 2, 'stroke-dasharray': '2 5', 'stroke-linecap': 'round' }));
+    // 実際（実線）
+    var dd = cum.map(function (v, i) { return (i ? 'L' : 'M') + X(i) + ',' + Y(v); }).join('');
+    svg.appendChild(s('path', { d: dd, fill: 'none', stroke: BLUE, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
+    svg.appendChild(s('circle', { cx: X(lastI), cy: Y(cum[lastI]), r: 4.5, fill: BLUE, stroke: '#fff', 'stroke-width': 2 }));
+    svg.appendChild(s('circle', { cx: X(N - 1), cy: Y(FC.total), r: 4.5, fill: '#fff', stroke: BLUE, 'stroke-width': 2 }));
+    var al = s('text', { x: X(lastI) + 10, y: Y(cum[lastI]) + 24, 'text-anchor': 'start', 'font-size': 12, fill: '#1f1f1f' }); al.textContent = d.through + 'まで ' + yen(cum[lastI]); svg.appendChild(al);
+    var fl = s('text', { x: ml + pw + 8, y: Y(FC.total) + 16, 'font-size': 12, fill: '#1f1f1f' }); fl.textContent = '見込み 約' + yen(FC.total); svg.appendChild(fl);
+    var box = el('div', { class: 'chartbox' }), tip = el('div', { class: 'tip' });
+    function row(label, val) { var rw = el('div', { class: 'row' }); rw.appendChild(el('span', null, label)); rw.appendChild(el('em', null, val)); return rw; }
+    function showTip(i, ev) {
+      hl.setAttribute('x', ml + i * slot); hl.setAttribute('opacity', 1);
+      var dt = new Date(2026, 11, 4 + i); tip.innerHTML = '';
+      tip.appendChild(el('b', null, (dt.getMonth() + 1) + '/' + dt.getDate() + '(' + DOW[dt.getDay()] + ')' + (i > lastI ? '　見込み' : '')));
+      if (i <= lastI) {
+        var r = byIdx[i];
+        tip.appendChild(row('この日の広告費', r ? yen(dayCost(r)) : '—'));
+        if (r && r.ads.meta == null) tip.appendChild(el('div', null, '※メタはまだ入っていません'));
+        var sm = row('ここまでの合計', yen(cum[i])); sm.className = 'row sum'; tip.appendChild(sm);
+      } else {
+        var sm2 = row('ここまでの合計', '約' + yen(Math.round(fcAt(i) / 100) * 100)); tip.appendChild(sm2);
+      }
+      tip.style.display = 'block';
+      var bx = box.getBoundingClientRect(), x = ev.clientX - bx.left + box.scrollLeft, yy = ev.clientY - bx.top;
+      var tw = tip.offsetWidth, th = tip.offsetHeight;
+      tip.style.left = (x + 14 + tw > box.scrollLeft + bx.width ? x - tw - 14 : x + 14) + 'px';
+      tip.style.top = Math.max(4, Math.min(yy - th / 2, bx.height - th - 4)) + 'px';
+    }
+    for (var j = 0; j < N; j++) {
+      var dt = new Date(2026, 11, 4 + j);
+      var lab = s('text', { x: X(j), y: H - 12, 'text-anchor': 'middle', 'font-size': 11, fill: GRAY }); lab.textContent = (dt.getMonth() + 1) + '/' + dt.getDate(); svg.appendChild(lab);
+      var dl = s('text', { x: X(j), y: H - 1, 'text-anchor': 'middle', 'font-size': 10, fill: dt.getDay() === 0 ? '#c8102e' : dt.getDay() === 6 ? '#2d5bd1' : '#9a9a9a' }); dl.textContent = DOW[dt.getDay()]; svg.appendChild(dl);
+      (function (idx) {
+        var hit = s('rect', { x: ml + idx * slot, y: mt, width: slot, height: ph + mb, fill: 'transparent' });
+        hit.addEventListener('mousemove', function (e) { showTip(idx, e); });
+        hit.addEventListener('click', function (e) { showTip(idx, e); });
+        hit.addEventListener('mouseleave', function () { tip.style.display = 'none'; hl.setAttribute('opacity', 0); });
+        svg.appendChild(hit);
+      })(j);
+    }
+    app.appendChild(el('h2', null, '広告費の使い方と予算（12/27までの見込み）'));
+    var P = FC.parts;
+    app.appendChild(el('p', { class: 'lead' }, '実線が実際に使った広告費の合計、点線が12/27までの見込みです。' + fcText() + '。'
+      + '見込みの出し方：P-MAX・Google検索・Yahoo!は直近3日の1日平均（P-MAX ' + yen(Math.round(P.pmax.avg)) + '・Google検索 ' + yen(Math.round(P.gsearch.avg)) + '・Yahoo! ' + yen(Math.round(P.ysearch.avg)) + '）× 残り' + FC.rest + '日、'
+      + 'メタは通算の上限まで（残り約' + yen(Math.round(P.meta.add / 100) * 100) + '）。Google広告は設定より多めに使う日があるので、少しずれることがあります。12/27にGoogle検索とP-MAXを止めるのが遅れると、そのぶん増えます。'));
+    var lg = el('div', { class: 'legend' });
+    [['実際の広告費（合計）', '2px solid ' + BLUE], ['見込み', '2px dotted ' + BLUE], ['予算', '2px dashed ' + GRAY]].forEach(function (x) {
+      var it = el('span'), sw = el('i'); sw.style.cssText = 'width:18px;height:0;border-radius:0;border-top:' + x[1] + ';vertical-align:3px;';
+      it.appendChild(sw); it.appendChild(document.createTextNode(x[0])); lg.appendChild(it);
+    });
     box.appendChild(lg); box.appendChild(svg); box.appendChild(tip);
     app.appendChild(box);
   })();
