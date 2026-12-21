@@ -252,7 +252,7 @@ ReportGate('data.enc').then(function (text) {
       li.push(['週ごとの変化', '1日あたりの予約フォームは ' + a.f1.toFixed(1) + '人（' + SUM.md(a.st) + '〜' + SUM.md(a.en) + '）→ ' + b.f1.toFixed(1) + '人（' + SUM.md(b.st) + '〜）。見込み1人あたりは ' + yen(Math.round(a.per)) + ' → ' + yen(Math.round(b.per)) + (b.per > a.per ? 'で、高くなった' : 'で、安くなった') + part]);
     }
     li.push(['予約', '予約完了は' + T.done + '件。予約フォームの中では ' + (T.form_steps ? T.form_steps.map(function (x) { return x[0] + ' ' + x[1] + '人'; }).join(' → ') : '') + ' と、途中でやめる人が多い']);
-    li.push(['売上', T.sales == null ? '確認中' : (T.slips ? yen(T.sales) + '。ウィンターのクーポンを使った伝票は' + num(T.slips, '枚') + '（1枚あたり' + yen(Math.round(T.sales / T.slips)) + '）で、そのうち新規のお客さんは' + num(T.new, '枚') + '（' + Math.round(T.new / T.slips * 100) + '%＝' + T.new + '÷' + T.slips + '）。全店の合計で、広告から来た人だけの売上ではない' + (T.new40 != null ? '。ねらったお客さん（40歳以上の新規）は' + num(T.new40, '人') + '（新規の' + Math.round(T.new40 / T.new * 100) + '%＝' + T.new40 + '÷' + T.new + '）で、1日あたり' + (T.new40 / T.sales_days).toFixed(1) + '人（' + T.new40 + '÷' + T.sales_days + '日）。ザセールは1日6.4人、ブラックフライデーは1日3.6人（くらべ方のちがいは「くわしく見る」の年代の表の下）' : '') : yen(T.sales) + '（' + (T.sales_note || '') + '）')]);
+    li.push(['売上', T.sales == null ? '確認中' : (T.slips ? yen(T.sales) + '。ウィンターのクーポンを使った伝票は' + num(T.slips, '枚') + '（1枚あたり' + yen(Math.round(T.sales / T.slips)) + '）で、そのうち新規のお客さんは' + num(T.new, '枚') + '（' + Math.round(T.new / T.slips * 100) + '%＝' + T.new + '÷' + T.slips + '）。全店の合計で、広告から来た人だけの売上ではない' + (T.new40 != null ? '。ねらったお客さん（40歳以上の新規）の伝票は' + num(T.new40, '枚') + '（新規の' + Math.round(T.new40 / T.new * 100) + '%＝' + T.new40 + '÷' + T.new + '）で、1日あたり' + (T.new40 / T.sales_days).toFixed(1) + '枚（' + T.new40 + '÷' + T.sales_days + '日）。ザセールは1日6.4枚、ブラックフライデーは1日3.6枚（くらべ方のちがいは「くわしく見る」の年代の表の下）' : '') : yen(T.sales) + '（' + (T.sales_note || '') + '）')]);
     app.appendChild(el('h2', null, 'わかったこと'));
     var ul = el('ul', { class: 'facts' });
     li.forEach(function (x) { var it = el('li'); it.appendChild(el('b', null, x[0])); it.appendChild(el('span', null, x[1])); ul.appendChild(it); });
@@ -873,7 +873,7 @@ ReportGate('data.enc').then(function (text) {
       { label: '新規の中の割合', sub: 'その年代の新規÷新規の合計' }, { label: '売上（税抜）' }, { label: '1枚あたり', sub: '売上÷伝票' }
     ], aRows));
     var nA = el('ul', { class: 'notes' });
-    ['ねらったお客さん＝40歳以上の新規のお客さん。ザセール（8/7〜10/12）は新規597人のうち40歳以上426人（1日6.4人）、ブラックフライデー（11/13〜29）は新規94人のうち62人（1日3.6人）。',
+    ['ねらったお客さん＝40歳以上の新規のお客さん。ザセール（8/7〜10/12）は新規の伝票597枚のうち40歳以上426枚（1日6.4枚）、ブラックフライデー（11/13〜29）は新規94枚のうち62枚（1日3.6枚）。',
      'くらべ方のちがい：ウィンターはDMクーポンの伝票もふくみます（DMはもともとお店に来たことがある人に送るので、新規は少なめになりやすい）。ザセールはDMをのぞいた数、ブラックフライデーはブラックフライデーのクーポンを使った伝票だけです。',
      '「登録なし」は、顧客情報に年代が入っていない伝票です。'].forEach(function (x) { nA.appendChild(el('li', null, x)); });
     app.appendChild(nA);
