@@ -450,8 +450,21 @@ def recompute(data, today):
     T['done'] = s(lambda r: r['done'])
     T['map'] = s(lambda r: r.get('map'))
     T['tel'] = s(lambda r: r.get('tel'))
+    # 売上：このPCのデータライザーから日ごとの合計だけが sales_by_date に入る
+    sbd = data.get('sales_by_date') or {}
+    for r in D:
+        v = sbd.get(r['date'])
+        if v:
+            r['sales'], r['slips'], r['new'] = v['sales'], v['slips'], v['new']
     sales = [r['sales'] for r in D if r.get('sales') is not None]
     T['sales'] = sum(sales) if sales else None
+    if sbd:
+        got = [r for r in D if r['date'] in sbd]
+        if got:
+            T['slips'] = sum(r['slips'] for r in got)
+            T['new'] = sum(r['new'] for r in got)
+            T['sales_note'] = '%s〜%s・ウィンターのクーポン（DM・チラシ・セール割引）を使った伝票%s枚・うち新規のお客さん%s人' % (
+                got[0]['date'], got[-1]['date'], format(T['slips'], ','), format(T['new'], ','))
 
     # 予約フォームの段階：手入力の期間は合計しかないので、その合計＋自動の行の分
     base = data.setdefault('form_steps_base', [v for _, v in T['form_steps']])
