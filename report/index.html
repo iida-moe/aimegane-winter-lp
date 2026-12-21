@@ -211,7 +211,7 @@ ReportGate('data.enc').then(function (text) {
     for (var v = 0; v <= top; v += step) {
       var y = mt + ph - v / top * ph;
       svg.appendChild(s('line', { x1: ml, x2: W - mr, y1: y, y2: y, stroke: v === 0 ? '#c9c9c9' : '#ececec', 'stroke-width': 1 }));
-      var tl = s('text', { x: ml - 8, y: y + 4, 'text-anchor': 'end', 'font-size': 11, fill: '#6b6b6b' }); tl.textContent = v; svg.appendChild(tl);
+      var tl = s('text', { x: ml - 8, y: y + 4, 'text-anchor': 'end', 'font-size': 11, fill: '#6b6b6b' }); tl.textContent = v + '人'; svg.appendChild(tl);
     }
     var hl = s('rect', { y: mt, height: ph, width: slot, fill: '#f2f5fb', opacity: 0 }); svg.appendChild(hl);
     var box = el('div', { class: 'chartbox' }), tip = el('div', { class: 'tip' });
