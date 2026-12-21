@@ -127,7 +127,7 @@
 <script>
 function yen(n) { return n == null ? '—' : n.toLocaleString('ja-JP') + '円'; }
 function num(n, u) { return n == null ? '—' : n.toLocaleString('ja-JP') + (u || ''); }
-// 見込みの人数＝予約フォーム×1＋地図を開いた人×MAP_W（地図の人は4人で予約フォーム1人分と考える）
+// 予約につながりそうな人＝予約フォーム×1＋地図を開いた人×MAP_W（地図の人は4人で予約フォーム1人分と考える）
 var MAP_W = 0.25;
 function mikomi(form, map) { return (form || 0) + (map || 0) * MAP_W; }
 function people(x) { return (Math.round(x * 100) / 100).toLocaleString('ja-JP') + '人'; }
@@ -258,12 +258,12 @@ ReportGate('data.enc').then(function (text) {
   (function () {
     var li = [];
     li.push(['お金', '使った広告費は ' + yen(T.spend) + '。' + d.through + 'までの予定（' + yen(d.budget_pace) + '）より ' + yen(Math.abs(SUM.gap)) + (SUM.gap >= 0 ? '少ない' : '多い') + '。今の1日の予算のまま12/27まで使うと約' + yen(FC.total) + 'で、予算' + yen(d.budget_limit) + 'より' + (FC.left >= 0 ? '約' + yen(FC.left) + '少ない' : '約' + yen(-FC.left) + '多い') + '。Google広告は日によって予算より多く使うので、数千円ふえることがある']);
-    if (SUM.best && SUM.worst) li.push(['媒体', '見込み1人あたり（広告費÷見込みの人数）は、' + d.channels.map(function (c) { var m = mikomi(c.form, c.map); return { n: c, p: m ? c.spend / m : null }; }).filter(function (x) { return x.p; }).sort(function (a, b) { return a.p - b.p; }).map(function (x) { return SUM.name({ c: x.n }) + ' ' + yen(Math.round(x.p)); }).join('・') + '。人数が少ないので、1〜2人で順番が入れかわることがある']);
+    if (SUM.best && SUM.worst) li.push(['媒体', '1人あたりの費用（広告費÷予約につながりそうな人の数）は、' + d.channels.map(function (c) { var m = mikomi(c.form, c.map); return { n: c, p: m ? c.spend / m : null }; }).filter(function (x) { return x.p; }).sort(function (a, b) { return a.p - b.p; }).map(function (x) { return SUM.name({ c: x.n }) + ' ' + yen(Math.round(x.p)); }).join('・') + '。人数が少ないので、1〜2人で順番が入れかわることがある']);
     var W = SUM.weeks;
     if (W.length >= 2) {
       var a = W[W.length - 2], b = W[W.length - 1];
       var part = b.days < 7 ? '（今週はまだ' + b.days + '日分）' : '';
-      li.push(['週ごとの変化', '1日あたりの予約フォームは ' + a.f1.toFixed(1) + '人（' + SUM.md(a.st) + '〜' + SUM.md(a.en) + '）→ ' + b.f1.toFixed(1) + '人（' + SUM.md(b.st) + '〜）。見込み1人あたりは ' + yen(Math.round(a.per)) + ' → ' + yen(Math.round(b.per)) + (b.per > a.per ? 'で、高くなった' : 'で、安くなった') + part]);
+      li.push(['週ごとの変化', '1日あたりの予約フォームは ' + a.f1.toFixed(1) + '人（' + SUM.md(a.st) + '〜' + SUM.md(a.en) + '）→ ' + b.f1.toFixed(1) + '人（' + SUM.md(b.st) + '〜）。1人あたりの費用は ' + yen(Math.round(a.per)) + ' → ' + yen(Math.round(b.per)) + (b.per > a.per ? 'で、高くなった' : 'で、安くなった') + part]);
     }
     li.push(['予約', '予約完了は' + T.done + '件。予約フォームの中では ' + (T.form_steps ? T.form_steps.map(function (x) { return x[0] + ' ' + x[1] + '人'; }).join(' → ') : '') + ' と、途中でやめる人が多い']);
     li.push(['売上', T.sales == null ? '確認中' : (T.slips ? yen(T.sales) + '。ウィンターのクーポンを使った伝票は' + num(T.slips, '枚') + '（1枚あたり' + yen(Math.round(T.sales / T.slips)) + '）で、そのうち新規のお客さんは' + num(T.new, '枚') + '（' + Math.round(T.new / T.slips * 100) + '%＝' + T.new + '÷' + T.slips + '）。全店の合計で、広告から来た人だけの売上ではない' + (T.new40 != null ? '。ねらったお客さん（40歳以上の新規）の伝票は' + num(T.new40, '枚') + '（新規の' + Math.round(T.new40 / T.new * 100) + '%＝' + T.new40 + '÷' + T.new + '）で、1日あたり' + (T.new40 / T.sales_days).toFixed(1) + '枚（' + T.new40 + '÷' + T.sales_days + '日）。ザセールは1日6.4枚、ブラックフライデーは1日3.6枚（くらべ方のちがいは「くわしく見る」の年代の表の下）' : '') : yen(T.sales) + '（' + (T.sales_note || '') + '）')]);
@@ -470,18 +470,18 @@ ReportGate('data.enc').then(function (text) {
       txt(x, H - mb + 20, o.label + (o.days && o.days < (WEEKS[i][1] - WEEKS[i][0] + 1) ? '（' + o.days + '日分）' : ''), 13, '#1f1f1f', 700);
       if (o.days) {
         txt(x, H - mb + 40, '広告費 ' + yen(o.spend), 12, '#6b6b6b');
-        txt(x, H - mb + 58, '見込み1人あたり ' + (o.per ? yen(Math.round(o.per)) : '—'), 12, '#6b6b6b');
+        txt(x, H - mb + 58, '1人あたりの費用 ' + (o.per ? yen(Math.round(o.per)) : '—'), 12, '#6b6b6b');
       }
     });
     var box = el('div', { class: 'chartbox' });
     app.appendChild(el('h2', null, '成果：予約につながりそうな人は週ごとに増えているか'));
-    app.appendChild(el('p', { class: 'lead' }, '1週間ごとに、1日あたりの人数にしてくらべています（週の日数がちがっても、そのままくらべられます）。濃い青＝予約フォームまで進んだ人、うすい青＝お店の地図を開いた人（広告以外から来た人も入っています）。上の数字は、その週の予約完了の件数です。下の「見込み1人あたり」＝その週の広告費÷見込みの人数（予約フォーム×1＋地図×' + MAP_W + '）で、小さいほど安く集められています。'));
+    app.appendChild(el('p', { class: 'lead' }, '1週間ごとに、1日あたりの人数にしてくらべています（週の日数がちがっても、そのままくらべられます）。濃い青＝予約フォームまで進んだ人、うすい青＝お店の地図を開いた人（広告以外から来た人も入っています）。上の数字は、その週の予約完了の件数です。下の「1人あたりの費用」＝その週の広告費÷予約につながりそうな人の数（予約フォーム×1＋地図×' + MAP_W + '）で、小さいほど安く集められています。'));
     box.appendChild(GV.legend([{ label: '予約フォームまで（1日あたり）', color: C.form }, { label: '地図を開いた（1日あたり）', color: C.map }]));
     box.appendChild(svg);
     app.appendChild(box);
   })();
 
-  // グラフ：媒体ごとの見込み1人あたり（どこにお金を回すと、安く予約につなげられるか）
+  // グラフ：媒体ごとの1人あたりの費用（どこにお金を回すと、安く予約につなげられるか）
   (function () {
     var s = GV.s, C = GV.C;
     function per(c) { var m = mikomi(c.form, c.map); return m ? c.spend / m : null; }
@@ -491,7 +491,7 @@ ReportGate('data.enc').then(function (text) {
     var t = GV.niceTop(max, [[5000, 1000], [10000, 2000], [12000, 2000], [15000, 5000], [20000, 5000]]), top = t[0], step = t[1];
     var W = 1000, rowH = 52, ml = 170, mr = 300, mt = 8, mb = 26, H = mt + rows.length * rowH + mb, pw = W - ml - mr;
     function X(v) { return ml + v / top * pw; }
-    var svg = s('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': '媒体ごとの見込み1人あたりの広告費（横棒グラフ）' });
+    var svg = s('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': '媒体ごとの予約につながりそうな人1人あたりの広告費（横棒グラフ）' });
     for (var v = 0; v <= top; v += step) {
       svg.appendChild(s('line', { x1: X(v), x2: X(v), y1: mt, y2: H - mb, stroke: v === 0 ? C.base : C.grid, 'stroke-width': 1 }));
       var tl = s('text', { x: X(v), y: H - 8, 'text-anchor': 'middle', 'font-size': 11, fill: C.gray }); tl.textContent = v ? v.toLocaleString('ja-JP') + '円' : '0'; svg.appendChild(tl);
@@ -504,11 +504,11 @@ ReportGate('data.enc').then(function (text) {
         svg.appendChild(s('path', { fill: C.blue, d: 'M' + x0 + ',' + (yc - bh / 2) + 'H' + (x1 - rr) + 'Q' + x1 + ',' + (yc - bh / 2) + ' ' + x1 + ',' + (yc - bh / 2 + rr) + 'V' + (yc + bh / 2 - rr) + 'Q' + x1 + ',' + (yc + bh / 2) + ' ' + (x1 - rr) + ',' + (yc + bh / 2) + 'H' + x0 + 'Z' }));
         var vl = s('text', { x: x1 + 8, y: yc + 5, 'font-size': 14, fill: '#1f1f1f', 'font-weight': 700 }); vl.textContent = yen(Math.round(r.per)); svg.appendChild(vl);
       }
-      var sub = s('text', { x: ml + pw + 100, y: yc + 5, 'font-size': 12, fill: C.gray }); sub.textContent = '広告費 ' + yen(r.c.spend) + ' ÷ 見込み ' + people(r.mk); svg.appendChild(sub);
+      var sub = s('text', { x: ml + pw + 100, y: yc + 5, 'font-size': 12, fill: C.gray }); sub.textContent = '広告費 ' + yen(r.c.spend) + ' ÷ ' + people(r.mk); svg.appendChild(sub);
     });
     var box = el('div', { class: 'chartbox' });
     app.appendChild(el('h2', null, '媒体ごと：予約につながりそうな人を、いくらで集められたか'));
-    app.appendChild(el('p', { class: 'lead' }, '見込み1人あたり＝広告費÷見込みの人数（予約フォーム×1＋地図×' + MAP_W + '）。棒が短いほど、少ないお金で予約につながりそうな人を集められています（12/4〜' + d.through + '）。予約フォームの人数は媒体ごとに数人〜十数人と少ないので、1〜2人のちがいで順番が入れかわることがあります。'));
+    app.appendChild(el('p', { class: 'lead' }, '1人あたりの費用＝広告費÷予約につながりそうな人の数（予約フォーム×1＋地図×' + MAP_W + '）。棒が短いほど、少ないお金で予約につながりそうな人を集められています（12/4〜' + d.through + '）。予約フォームの人数は媒体ごとに数人〜十数人と少ないので、1〜2人のちがいで順番が入れかわることがあります。'));
     box.appendChild(svg);
     app.appendChild(box);
   })();
@@ -540,7 +540,7 @@ ReportGate('data.enc').then(function (text) {
   (function () {
     var s = GV.s, C = GV.C, N = d.days, lastI = d.days_done - 1, byIdx = {};
     d.daily.forEach(function (r) { byIdx[GV.idx(r)] = r; });
-    // 見込み1人あたり（広告費÷見込みの人数）が小さい順
+    // 1人あたりの費用（広告費÷予約につながりそうな人の数）が小さい順
     function per(c) { var m = mikomi(c.form, c.map); return m ? c.spend / m : Infinity; }
     var chs = d.channels.slice().sort(function (p, q) { return per(p) - per(q); });
     // 媒体ごとの数字を先に計算する（目盛りを4つでそろえるため）
@@ -607,12 +607,12 @@ ReportGate('data.enc').then(function (text) {
       }, function () { tip.style.display = 'none'; hl.setAttribute('opacity', 0); });
       var mk = mikomi(c.form, c.map);
       box.appendChild(el('h3', null, c.name));
-      box.appendChild(el('p', { class: 'panelnote' }, '広告費 ' + yen(c.spend) + '（設定した予算どおりなら ' + yen(x.plan[lastI]) + '）／見込みの人数 ' + people(mk) + '・1人あたり ' + (mk ? yen(Math.round(c.spend / mk)) : '—')));
+      box.appendChild(el('p', { class: 'panelnote' }, '広告費 ' + yen(c.spend) + '（設定した予算どおりなら ' + yen(x.plan[lastI]) + '）／予約につながりそうな人 ' + people(mk) + '・1人あたり ' + (mk ? yen(Math.round(c.spend / mk)) : '—')));
       box.appendChild(svg); box.appendChild(tip);
       grid.appendChild(box);
     });
     app.appendChild(el('h2', null, '媒体ごとのくわしい動き（お金と成果）'));
-    app.appendChild(el('p', { class: 'lead' }, '上の線が広告費（青の実線＝実際に使った合計、灰色の点線＝設定した1日の予算を積み上げた線、青の点々＝今の予算のままの見込み）、下の棒が予約フォームまで進んだ人と地図を開いた人です。4つとも目盛りをそろえているので、そのまま大きさをくらべられます。上のグラフと同じく、見込み1人あたりが小さい順に並べています（12/4〜' + d.through + '）。日ごとの人数は少ないので、1日ずつの上がり下がりより、線の傾き（お金の使い方）と棒の多さ（全体の量）を見てください。'));
+    app.appendChild(el('p', { class: 'lead' }, '上の線が広告費（青の実線＝実際に使った合計、灰色の点線＝設定した1日の予算を積み上げた線、青の点々＝今の予算のままの見込み）、下の棒が予約フォームまで進んだ人と地図を開いた人です。4つとも目盛りをそろえているので、そのまま大きさをくらべられます。上のグラフと同じく、1人あたりの費用が小さい順に並べています（12/4〜' + d.through + '）。日ごとの人数は少ないので、1日ずつの上がり下がりより、線の傾き（お金の使い方）と棒の多さ（全体の量）を見てください。'));
     app.appendChild(GV.legend([{ label: '実際の広告費（合計）', line: '2px solid ' + C.blue }, { label: '今の予算のままの見込み', line: '2px dotted ' + C.blue }, { label: '設定した予算（積み上げ）', line: '2px dashed ' + C.gray }, { label: '予約フォームまで', color: C.form }, { label: '地図を開いた', color: C.map }]));
     app.appendChild(grid);
   })();
@@ -781,8 +781,8 @@ ReportGate('data.enc').then(function (text) {
     var hs = [{ label: '日付' }];
     if (isAd) hs.push({ label: '広告費', sub: '当初 1日' + yen(chPlan[k]) });
     hs.push({ label: 'LPに来た人' }, { label: '予約フォーム' }, { label: 'LP→予約フォーム', sub: '予約フォーム÷LP' }, { label: '予約完了' }, { label: '地図を開いた人', sub: '店舗カードの「地図」' }, { label: '電話予約ボタン', sub: '店舗カードの「電話予約」' },
-      { label: '見込みの人数', sub: 'フォーム×1＋地図×' + MAP_W });
-    if (isAd) hs.push({ label: 'フォーム1人あたり', sub: '広告費÷予約フォーム' }, { label: '見込み1人あたり', sub: '広告費÷見込みの人数' });
+      { label: '予約につながりそうな人', sub: 'フォーム×1＋地図×' + MAP_W });
+    if (isAd) hs.push({ label: 'フォーム1人あたり', sub: '広告費÷予約フォーム' }, { label: '1人あたりの費用', sub: '広告費÷予約につながりそうな人の数' });
     return table(hs, rs);
   }
   var TABS = [['all', '全体']].concat(AD_KEYS.map(function (k, i) { return [k, AD_LABELS[i]]; }), [['free', '広告以外']]);
@@ -821,7 +821,7 @@ ReportGate('data.enc').then(function (text) {
 
   // 媒体ごと
   app.appendChild(el('h2', null, '入口ごとの合計（12/4〜' + d.through + '）'));
-  app.appendChild(el('p', { class: 'lead' }, '予約フォーム1人あたり＝広告費÷予約フォームの人数。見込みの人数＝予約フォームの人数×1＋地図を開いた人×' + MAP_W + '（地図を開いた人4人を、予約フォーム1人分と考えた目安）。見込み1人あたり＝広告費÷見込みの人数'));
+  app.appendChild(el('p', { class: 'lead' }, '予約フォーム1人あたり＝広告費÷予約フォームの人数。予約につながりそうな人＝予約フォームの人数×1＋地図を開いた人×' + MAP_W + '（地図を開いた人4人を、予約フォーム1人分と考えた目安）。1人あたりの費用＝広告費÷予約につながりそうな人の数'));
   var cRows = d.channels.map(function (c) {
     return { cells: [
       { text: c.name }, { text: yen(c.plan_total) }, { text: yen(c.budget_now) },
@@ -861,7 +861,7 @@ ReportGate('data.enc').then(function (text) {
     { label: '入口' }, { label: '当初の予算', sub: '1日の予算×' + d.days + '日' }, { label: '今の予算', sub: '組みかえ後' },
     { label: '広告費' }, { label: 'クリック' }, { label: 'LPに来た人' },
     { label: '予約フォーム' }, { label: 'フォーム率', sub: '予約フォーム÷LP' }, { label: '予約完了' }, { label: '予約率', sub: '予約完了÷LP' }, { label: '地図を開いた人' }, { label: '地図率', sub: '地図÷LP' }, { label: '電話予約ボタン' }, { label: 'フォーム1人あたり' },
-    { label: '見込みの人数', sub: 'フォーム×1＋地図×' + MAP_W }, { label: '見込み1人あたり', sub: '広告費÷見込みの人数' }, { label: 'メモ', cls: 'memo' }
+    { label: '予約につながりそうな人', sub: 'フォーム×1＋地図×' + MAP_W }, { label: '1人あたりの費用', sub: '広告費÷予約につながりそうな人の数' }, { label: 'メモ', cls: 'memo' }
   ], cRows));
 
   // 年代ごと（データライザー・毎朝自動）
