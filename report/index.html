@@ -58,6 +58,19 @@
   /* グラフ */
   .chartbox { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 12px 6px; position: relative; overflow-x: auto; }
   .chartbox svg { display: block; width: 100%; min-width: 640px; height: auto; }
+  .summary { background: #eef3fc; border-left: 4px solid var(--accent); border-radius: 8px; padding: 16px 20px; margin: 8px 0 16px; }
+  .sumlabel { margin: 0 0 4px; font-size: 12px; color: var(--sub); font-weight: 700; letter-spacing: .04em; }
+  .sumlead { margin: 0; font-size: 18px; font-weight: 700; line-height: 1.7; }
+  ul.facts { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  ul.facts li { display: grid; grid-template-columns: 8em 1fr; gap: 12px; padding: 10px 2px; border-bottom: 1px solid var(--line); font-size: 14px; }
+  ul.facts li b { color: var(--ink); font-size: 13px; }
+  ul.facts li span { color: var(--ink); }
+  @media (max-width: 600px) { ul.facts li { grid-template-columns: 1fr; gap: 2px; } .sumlead { font-size: 16px; } }
+  details.more { margin: 48px 0 0; border-top: 2px solid var(--line); }
+  details.more > summary { cursor: pointer; list-style: none; padding: 16px 4px; font-weight: 700; color: var(--accent); font-size: 15px; }
+  details.more > summary::-webkit-details-marker { display: none; }
+  details.more > summary::before { content: '＋ '; }
+  details.more[open] > summary::before { content: '－ '; }
   .multi { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   @media (max-width: 760px) { .multi { grid-template-columns: 1fr; } }
   .chartbox.panel svg { min-width: 0; }
@@ -99,7 +112,6 @@
     <span class="eyebrow">WINTER SALE 2026</span>
     <h1>ウィンターセール 集客レポート</h1>
     <p class="meta" id="meta"></p>
-    <p class="pages"><a href="summary.html">← 1ページ目：まとめ</a> ／ 2ページ目：毎日の数字</p>
   </div>
 </header>
 
@@ -179,25 +191,80 @@ ReportGate('data.enc').then(function (text) {
     return '12/27までの見込み 約' + yen(FC.total) + '（' + (FC.left >= 0 ? '約' + yen(FC.left) + 'あまる' : '約' + yen(-FC.left) + 'オーバー') + '）';
   }
 
-  // 合計
-  app.appendChild(el('h2', null, 'スタートからの合計（12/4〜' + d.through + '）'));
-  app.appendChild(el('p', { class: 'lead' }, '広告費は各広告の管理画面、人数はGA4、売上はデータライザーの数字です。'));
+  // いちばん上のまとめ（毎日の数字から自動で文を作る）
+  var SUM = (function () {
+    var chs = d.channels.map(function (c) { var m = mikomi(c.form, c.map); return { c: c, mk: m, per: m ? c.spend / m : null }; })
+      .filter(function (x) { return x.per != null; }).sort(function (a, b) { return a.per - b.per; });
+    var best = chs[0], worst = chs[chs.length - 1];
+    var shortName = { meta: 'メタ', pmax: 'P-MAX', gsearch: 'Google検索', ysearch: 'Yahoo!検索' };
+    var gap = Math.round(d.budget_pace - T.spend);
+    var mkAll = mikomi(T.form, T.map);
+    // 週ごと（12/4金から7日ずつ）
+    var byIdx = {}; d.daily.forEach(function (r) { byIdx[parseInt(r.date.split('/')[1], 10) - 4] = r; });
+    var weeks = [];
+    for (var st = 0; st < d.days; st += 7) {
+      var o = { st: st, en: Math.min(st + 6, d.days - 1), days: 0, form: 0, map: 0, spend: 0 };
+      for (var i = o.st; i <= o.en; i++) { var r = byIdx[i]; if (!r) continue; o.days++; o.form += r.form || 0; o.map += r.map || 0; Object.keys(r.ads).forEach(function (k) { if (r.ads[k]) o.spend += r.ads[k]; }); }
+      if (o.days) { o.mk = mikomi(o.form, o.map); o.per = o.mk ? o.spend / o.mk : null; o.f1 = o.form / o.days; weeks.push(o); }
+    }
+    function md(i) { var dt = new Date(2026, 11, 4 + i); return (dt.getMonth() + 1) + '/' + dt.getDate(); }
+    return { best: best, worst: worst, name: function (x) { return shortName[x.c.key] || x.c.name; }, gap: gap, mkAll: mkAll, weeks: weeks, md: md };
+  })();
+
+  // ひとことで
+  (function () {
+    var box = el('div', { class: 'summary' });
+    box.appendChild(el('p', { class: 'sumlabel' }, 'ひとことで（12/4〜' + d.through + '）'));
+    var money = SUM.gap >= 0 && FC.left >= 0 ? '広告費は予定より少なく使えていて、12/27まで予算の中におさまる見込みです。'
+      : SUM.gap < 0 && FC.left >= 0 ? '広告費は予定より少し多く使っていますが、12/27まで予算の中におさまる見込みです。'
+      : '広告費は12/27に予算をこえる見込みです。予算を下げる広告を決める必要があります。';
+    var ch = SUM.best && SUM.worst && SUM.best !== SUM.worst
+      ? '予約につながりそうな人をいちばん安く集めているのは' + SUM.name(SUM.best) + '（1人' + yen(Math.round(SUM.best.per)) + '）、いちばん高いのは' + SUM.name(SUM.worst) + '（1人' + yen(Math.round(SUM.worst.per)) + '・' + SUM.name(SUM.best) + 'の約' + (SUM.worst.per / SUM.best.per).toFixed(1) + '倍）です。' : '';
+    box.appendChild(el('p', { class: 'sumlead' }, money + ch));
+    app.appendChild(box);
+  })();
+
+  // 数字（4つ）
   var tiles = el('div', { class: 'tiles' });
   [
-    ['広告費', yen(T.spend), '予定より ' + yen(Math.abs(d.budget_pace - T.spend)) + (T.spend <= d.budget_pace ? '少ない' : '多い') + '（' + d.through + 'までの予定 ' + yen(d.budget_pace) + '）' + (uptoAll ? '（' + uptoAll + '）' : '')],
-    ['残りの予算', yen(d.budget_limit - T.spend), '全体' + yen(d.budget_limit) + 'のうち' + Math.round(T.spend / d.budget_limit * 100) + '%使用。' + fcText() + (d.budget_note ? '。' + d.budget_note : '')],
-    ['LPに来た人', num(T.lp, '人'), '試算より ' + num(Math.abs(d.lp_pace - T.lp), '人') + (T.lp <= d.lp_pace ? '少ない' : '多い') + '（' + d.through + 'までの試算 ' + num(d.lp_pace, '人') + '）'],
-    ['予約フォームまで', num(T.form, '人'), 'LPに来た人の' + (T.form / T.lp * 100).toFixed(2) + '%' + (T.form ? '（' + Math.round(T.lp / T.form) + '人に1人）' : '')],
-    ['予約完了', num(T.done, '件'), '予約フォームを開いた人の' + Math.round(T.done / T.form * 100) + '%'],
-    ['お店の地図を開いた', num(T.map, '人'), 'LPに来た人の' + (T.map / T.lp * 100).toFixed(2) + '%'],
-    ['電話予約ボタンを押した', num(T.tel, '人'), T.tel == null ? '' : 'LPに来た人の' + (T.tel / T.lp * 100).toFixed(2) + '%'],
-    ['売上', T.sales == null ? '確認中' : yen(T.sales), T.sales_note || '', 'wide']
+    ['広告費', yen(T.spend), '予定より ' + yen(Math.abs(SUM.gap)) + (SUM.gap >= 0 ? '少ない' : '多い') + '（' + d.through + 'までの予定 ' + yen(d.budget_pace) + '）' + (uptoAll ? '（' + uptoAll + '）' : '')],
+    ['12/27までの見込み', '約' + yen(FC.total), '予算' + yen(d.budget_limit) + 'より ' + (FC.left >= 0 ? '約' + yen(FC.left) + '少ない' : '約' + yen(-FC.left) + '多い')],
+    ['予約につながりそうな人（見込み）', people(SUM.mkAll), '予約フォームまで ' + num(T.form, '人') + '＋地図を開いた ' + num(T.map, '人') + '×' + MAP_W],
+    ['予約完了', num(T.done, '件'), '予約フォームまで進んだ人の' + (T.form ? Math.round(T.done / T.form * 100) : 0) + '%（' + T.done + '÷' + T.form + '）']
   ].forEach(function (x) {
-    var t = el('div', { class: 'tile' + (x[3] ? ' ' + x[3] : '') });
+    var t = el('div', { class: 'tile' });
     t.appendChild(el('small', null, x[0])); t.appendChild(el('b', null, x[1])); if (x[2]) t.appendChild(el('span', null, x[2]));
     tiles.appendChild(t);
   });
   app.appendChild(tiles);
+  app.appendChild(el('p', { class: 'lead' }, '広告費は各広告の管理画面、人数はGA4の数字です。見込みの人数＝予約フォームまで進んだ人×1＋お店の地図を開いた人×' + MAP_W + '（地図を開いた4人を、予約フォーム1人分と考えた目安）。'));
+
+  // わかったこと（自動）
+  (function () {
+    var li = [];
+    li.push(['お金', '使った広告費は ' + yen(T.spend) + '。' + d.through + 'までの予定（' + yen(d.budget_pace) + '）より ' + yen(Math.abs(SUM.gap)) + (SUM.gap >= 0 ? '少ない' : '多い') + '。今の1日の予算のまま12/27まで使うと約' + yen(FC.total) + 'で、予算' + yen(d.budget_limit) + 'より' + (FC.left >= 0 ? '約' + yen(FC.left) + '少ない' : '約' + yen(-FC.left) + '多い') + '。Google広告は日によって予算より多く使うので、数千円ふえることがある']);
+    if (SUM.best && SUM.worst) li.push(['媒体', '見込み1人あたり（広告費÷見込みの人数）は、' + d.channels.map(function (c) { var m = mikomi(c.form, c.map); return { n: c, p: m ? c.spend / m : null }; }).filter(function (x) { return x.p; }).sort(function (a, b) { return a.p - b.p; }).map(function (x) { return SUM.name({ c: x.n }) + ' ' + yen(Math.round(x.p)); }).join('・') + '。人数が少ないので、1〜2人で順番が入れかわることがある']);
+    var W = SUM.weeks;
+    if (W.length >= 2) {
+      var a = W[W.length - 2], b = W[W.length - 1];
+      var part = b.days < 7 ? '（今週はまだ' + b.days + '日分）' : '';
+      li.push(['週ごとの変化', '1日あたりの予約フォームは ' + a.f1.toFixed(1) + '人（' + SUM.md(a.st) + '〜' + SUM.md(a.en) + '）→ ' + b.f1.toFixed(1) + '人（' + SUM.md(b.st) + '〜）。見込み1人あたりは ' + yen(Math.round(a.per)) + ' → ' + yen(Math.round(b.per)) + (b.per > a.per ? 'で、高くなった' : 'で、安くなった') + part]);
+    }
+    li.push(['予約', '予約完了は' + T.done + '件。予約フォームの中では ' + (T.form_steps ? T.form_steps.map(function (x) { return x[0] + ' ' + x[1] + '人'; }).join(' → ') : '') + ' と、途中でやめる人が多い']);
+    li.push(['売上', T.sales == null ? '確認中' : yen(T.sales) + '（' + (T.sales_note || '') + '）']);
+    app.appendChild(el('h2', null, 'わかったこと'));
+    var ul = el('ul', { class: 'facts' });
+    li.forEach(function (x) { var it = el('li'); it.appendChild(el('b', null, x[0])); it.appendChild(el('span', null, x[1])); ul.appendChild(it); });
+    app.appendChild(ul);
+  })();
+
+  // 次にやること（data.next_actions を手で書く）
+  if (d.next_actions && d.next_actions.length) {
+    app.appendChild(el('h2', null, '次にやること' + (d.next_actions_date ? '（' + d.next_actions_date + '時点）' : '')));
+    var ol = el('ul', { class: 'facts next' });
+    d.next_actions.forEach(function (x) { var it = el('li'); it.appendChild(el('b', null, x[0])); it.appendChild(el('span', null, x[1])); ol.appendChild(it); });
+    app.appendChild(ol);
+  }
 
   // グラフ：広告費の積み上がりと予算（12/27までの見込みは点線）
   (function () {
@@ -430,6 +497,29 @@ ReportGate('data.enc').then(function (text) {
     box.appendChild(svg);
     app.appendChild(box);
   })();
+
+  // ここから下は「くわしく」（クリックで開く）
+  var more = el('details', { class: 'more' });
+  more.appendChild(el('summary', null, 'くわしく見る（そのほかの数字・媒体ごとの動き・LPに来た人・予約フォームの進み具合・日ごとの記録・入口ごとの合計・予約した人）'));
+  var moreBody = el('div'); more.appendChild(moreBody); app.appendChild(more);
+  try { if (sessionStorage.getItem('winterreport_more') === '1') more.open = true; } catch (e) {}
+  more.addEventListener('toggle', function () { try { sessionStorage.setItem('winterreport_more', more.open ? '1' : '0'); } catch (e) {} });
+  app = moreBody;
+  app.appendChild(el('h2', null, 'そのほかの数字（12/4〜' + d.through + '）'));
+  var tiles2 = el('div', { class: 'tiles' });
+  [
+    ['残りの予算', yen(d.budget_limit - T.spend), '全体' + yen(d.budget_limit) + 'のうち' + Math.round(T.spend / d.budget_limit * 100) + '%使用。' + (d.budget_note || '')],
+    ['LPに来た人', num(T.lp, '人'), '試算より ' + num(Math.abs(d.lp_pace - T.lp), '人') + (T.lp <= d.lp_pace ? '少ない' : '多い') + '（' + d.through + 'までの試算 ' + num(d.lp_pace, '人') + '）'],
+    ['予約フォームまで', num(T.form, '人'), 'LPに来た人の' + (T.form / T.lp * 100).toFixed(2) + '%' + (T.form ? '（' + Math.round(T.lp / T.form) + '人に1人）' : '')],
+    ['お店の地図を開いた', num(T.map, '人'), 'LPに来た人の' + (T.map / T.lp * 100).toFixed(2) + '%'],
+    ['電話予約ボタンを押した', num(T.tel, '人'), T.tel == null ? '' : 'LPに来た人の' + (T.tel / T.lp * 100).toFixed(2) + '%'],
+    ['売上', T.sales == null ? '確認中' : yen(T.sales), T.sales_note || '', 'wide']
+  ].forEach(function (x) {
+    var t = el('div', { class: 'tile' + (x[3] ? ' ' + x[3] : '') });
+    t.appendChild(el('small', null, x[0])); t.appendChild(el('b', null, x[1])); if (x[2]) t.appendChild(el('span', null, x[2]));
+    tiles2.appendChild(t);
+  });
+  app.appendChild(tiles2);
 
   // グラフ：媒体ごと（上＝広告費の積み上げと設定した予算、下＝予約フォームと地図）
   (function () {
