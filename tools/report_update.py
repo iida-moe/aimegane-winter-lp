@@ -266,26 +266,77 @@ def apply_lp_funnel(data, today):
 
     def ev(name):
         return ga_a.FunnelFilterExpression(funnel_event_filter=ga_a.FunnelEventFilter(event_name=name))
-    res = ga_a.AlphaAnalyticsDataClient().run_funnel_report(ga_a.RunFunnelReportRequest(
-        property=PROPERTY,
-        date_ranges=[ga_a.DateRange(start_date=START.isoformat(), end_date=last.isoformat())],
-        funnel=ga_a.Funnel(steps=[ga_a.FunnelStep(name='lp', filter_expression=lp),
-                                  ga_a.FunnelStep(name='form', filter_expression=ev('qualification_view')),
-                                  ga_a.FunnelStep(name='done', filter_expression=ev('booking_complete'))]),
-        funnel_breakdown=ga_a.FunnelBreakdown(
-            breakdown_dimension=ga_a.Dimension(name='sessionCampaignName'), limit=15)))
-    total, by = 0, {k: 0 for k in KEYS}
-    for r in res.funnel_table.rows:
-        st, camp = r.dimension_values[0].value, r.dimension_values[1].value
-        if st != '3. done':
-            continue
-        v = int(r.metric_values[0].value)
-        if camp == 'RESERVED_TOTAL':
-            total = v
-        else:
-            by[bucket(camp)] += v
+    client = ga_a.AlphaAnalyticsDataClient()
+
+    def done_rows(dim, extra=None):
+        """予約完了まで進んだ人数を、dim（LPを見た訪問の値）ごとに {値: 人数}。合計は 'RESERVED_TOTAL'"""
+        first = lp if extra is None else ga_a.FunnelFilterExpression(
+            and_group=ga_a.FunnelFilterExpressionList(expressions=[lp, extra]))
+        res = client.run_funnel_report(ga_a.RunFunnelReportRequest(
+            property=PROPERTY,
+            date_ranges=[ga_a.DateRange(start_date=START.isoformat(), end_date=last.isoformat())],
+            funnel=ga_a.Funnel(steps=[ga_a.FunnelStep(name='lp', filter_expression=first),
+                                      ga_a.FunnelStep(name='form', filter_expression=ev('qualification_view')),
+                                      ga_a.FunnelStep(name='done', filter_expression=ev('booking_complete'))]),
+            funnel_breakdown=ga_a.FunnelBreakdown(breakdown_dimension=ga_a.Dimension(name=dim), limit=15)))
+        out = {}
+        for r in res.funnel_table.rows:
+            if r.dimension_values[0].value == '3. done':
+                out[r.dimension_values[1].value] = int(r.metric_values[0].value)
+        return out
+
+    def dates(rows):
+        """{'20261211': 2} → ['12/11', '12/11']"""
+        out = []
+        for k, n in rows.items():
+            if k != 'RESERVED_TOTAL':
+                out += [label(dt.datetime.strptime(k, '%Y%m%d').date())] * n
+        return out
+
+    camp = done_rows('sessionCampaignName')
+    total, by = camp.get('RESERVED_TOTAL', 0), {k: 0 for k in KEYS}
+    for c, v in camp.items():
+        if c != 'RESERVED_TOTAL':
+            by[bucket(c)] += v
     by['free'] += max(0, total - sum(by.values()))
-    new = {'through': label(last), 'done': total, 'done_by': by}
+
+    # 後日の予約を1件ずつ：全体（ファネル）から「LPを見たその日の予約」（日ごとの行）を引いた残り
+    same = {k: [] for k in KEYS}
+    for r in data['daily']:
+        for k, v in (r.get('by') or {}).items():
+            if k in same and len(v) > 2:
+                same[k] += [r['date']] * v[2]
+    later = []
+    left = dates(done_rows('date'))
+    for d in sum(same.values(), []):
+        if d in left:
+            left.remove(d)
+    sf = {'pmax': ('sessionCampaignName', 'P-MAX'), 'gsearch': ('sessionCampaignName', 'アイメガネSEM'),
+          'ysearch': ('sessionSourceMedium', 'yahoo / cpc'), 'meta': ('sessionSourceMedium', 'meta / paid_social')}
+    for k in AD_KEYS:
+        n = by[k] - len(same[k])
+        if n <= 0:
+            continue
+        f, v = sf[k]
+        ds = dates(done_rows('date', ga_a.FunnelFilterExpression(funnel_field_filter=ga_a.FunnelFieldFilter(
+            field_name=f, string_filter=ga_a.StringFilter(match_type='CONTAINS', value=v)))))
+        for d in same[k]:
+            if d in ds:
+                ds.remove(d)
+        for d in ds[:n]:
+            later.append({'date': d, 'key': k})
+            if d in left:
+                left.remove(d)
+    n = by['free'] - len(same['free'])
+    if n > 0:  # 広告以外：LPに来た入口の名前（参照元）もそえる
+        ad_sm = {'google / cpc', 'yahoo / cpc', 'meta / paid_social'}
+        names = [s.split(' / ')[0] for s, v in done_rows('sessionSourceMedium').items()
+                 if s != 'RESERVED_TOTAL' and s not in ad_sm for _ in range(v)]
+        for i in range(n):
+            later.append({'date': left[i] if i < len(left) else '', 'key': 'free',
+                          'source': names[i] if i < len(names) else ''})
+    later.sort(key=lambda b: tuple(int(x) for x in b['date'].split('/')) if b['date'] else (99, 99))
+    new = {'through': label(last), 'done': total, 'done_by': by, 'later': later}
     print('ファネル（期間まとめ）', json.dumps(new, ensure_ascii=False))
     if data.get('lp_funnel') == new:
         return False
