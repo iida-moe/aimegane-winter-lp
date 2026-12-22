@@ -49,6 +49,10 @@
   ul.list li { padding: 12px 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 9em 1fr; gap: 12px; }
   ul.list li:last-child { border-bottom: 0; }
   ul.list b { color: var(--blue); font-size: 14px; }
+  ul.summary { border-top: 2px solid var(--ink); border-bottom: 1px solid var(--line); }
+  ul.summary li { padding: 14px 4px; grid-template-columns: 7em 1fr; }
+  ul.summary b { color: var(--ink); }
+  ul.summary p { margin: 0; }
   @media (max-width: 600px) { ul.list li { grid-template-columns: 1fr; gap: 2px; } }
   details { margin-top: 56px; border-top: 1px solid var(--line); padding-top: 16px; }
   summary { cursor: pointer; color: var(--blue); font-weight: 700; }
@@ -146,24 +150,26 @@ ReportGate('data.enc').then(function (text) {
   });
   var over = fc - d.budget_limit;
 
-  // ① ひとことで
-  section('1', 'ひとことで', '');
-  var box = el('div', { class: 'answer' });
-  box.appendChild(para(['広告費は', { hl: yen(T.spend) }, '（予算' + yen(d.budget_limit) + 'の' + Math.round(T.spend / d.budget_limit * 100) + '%）。今の設定のままだと12/27に約' + yen(Math.round(fc / 100) * 100) + 'で、',
-    over > 0 ? { hl: '予算を約' + yen(Math.round(over / 100) * 100) + 'こえる見込み' } : { hl: '予算の中におさまる見込み' }, 'です。']));
-  box.appendChild(para(['LPに来た人は', { hl: num(T.lp, '人') }, '（試算' + num(d.lp_pace, '人') + 'の' + Math.round(T.lp / d.lp_pace * 100) + '%）。そのうち予約フォームまで進んだ人は' + num(T.form, '人') + '、LPから予約した人は', { hl: num(T.done, '件') }, 'です。']));
-  if (best && worst) box.appendChild(para(['いちばん少ないお金で成果を出しているのは', { hl: best.name }, '、いちばんお金がかかっているのは', { hl: worst.name }, 'です（くわしくは③）。']));
-  if (T.slips) box.appendChild(para(['お店では、ウィンターのクーポンを使った伝票が', { hl: num(T.slips, '枚') }, '・売上' + yen(T.sales) + '。そのうち新規のお客さんは' + num(T.new, '人') + 'です。']));
-  app.appendChild(box);
+  // ① 概況（項目ごとに1行）
+  section('1', '概況（' + d.through + '時点）', '');
+  var sm = el('ul', { class: 'list summary' });
+  function srow(label, parts) { var li = el('li'); li.appendChild(el('b', null, label)); var p = para(parts); li.appendChild(p); sm.appendChild(li); }
+  srow('広告費', [{ hl: yen(T.spend) }, '（予算' + yen(d.budget_limit) + '・消化率' + Math.round(T.spend / d.budget_limit * 100) + '%）。現在の設定では12/27時点で約' + yen(Math.round(fc / 100) * 100) + '、',
+    over > 0 ? { hl: '約' + yen(Math.round(over / 100) * 100) + 'の超過見込み' } : { hl: '予算内に収まる見込み' }]);
+  srow('LP訪問数', [{ hl: num(T.lp, '人') }, '（計画' + num(d.lp_pace, '人') + '・達成率' + Math.round(T.lp / d.lp_pace * 100) + '%）']);
+  srow('予約', ['予約フォーム到達 ' + num(T.form, '人') + '、', { hl: '予約完了 ' + num(T.done, '件') }, '（完了率' + Math.round(T.done / T.form * 100) + '%）']);
+  if (best && worst) srow('媒体効率', ['最も効率が良いのは', { hl: best.name }, '（予約見込み1件あたり' + yen(best.per) + '）、最も費用がかかっているのは', { hl: worst.name }, '（同' + yen(worst.per) + '）']);
+  if (T.slips) srow('店舗実績', ['クーポン利用 ', { hl: num(T.slips, '件') }, '・売上 約' + Math.round(T.sales / 10000).toLocaleString('ja-JP') + '万円（うち新規' + num(T.new, '人') + '）']);
+  app.appendChild(sm);
 
   // ② 数字
-  section('2', '数字（12/4〜' + d.through + '）', '');
+  section('2', '主要指標（12/4〜' + d.through + '）', '');
   var tiles = el('div', { class: 'tiles' });
   [
-    ['使った広告費', yen(T.spend), ['予算 ' + yen(d.budget_limit), '残り ' + yen(d.budget_limit - T.spend)]],
-    ['LPに来た人', num(T.lp, '人'), ['試算 ' + num(d.lp_pace, '人') + '（' + d.through + 'まで）', '広告から ' + num(T.lp - (d.free_total ? d.free_total.lp : 0), '人')]],
-    ['予約フォームまで', num(T.form, '人'), ['LPに来た人の' + (T.form / T.lp * 100).toFixed(1) + '%', '（' + Math.round(T.lp / T.form) + '人に1人）']],
-    ['LPから予約', num(T.done, '件'), ['予約フォームに来た人の' + Math.round(T.done / T.form * 100) + '%', '（' + T.done + '÷' + T.form + '）']]
+    ['広告費', yen(T.spend), ['予算 ' + yen(d.budget_limit), '残額 ' + yen(d.budget_limit - T.spend)]],
+    ['LP訪問数', num(T.lp, '人'), ['計画 ' + num(d.lp_pace, '人') + '（' + d.through + '時点）', 'うち広告経由 ' + num(T.lp - (d.free_total ? d.free_total.lp : 0), '人')]],
+    ['予約フォーム到達', num(T.form, '人'), ['LP訪問数の' + (T.form / T.lp * 100).toFixed(1) + '%', '（' + Math.round(T.lp / T.form) + '人に1人）']],
+    ['予約完了', num(T.done, '件'), ['予約フォーム到達の' + Math.round(T.done / T.form * 100) + '%', '（' + T.done + '÷' + T.form + '）']]
   ].forEach(function (x) {
     var t = el('div', { class: 'tile' });
     t.appendChild(el('small', null, x[0])); t.appendChild(el('b', null, x[1]));
@@ -173,10 +179,10 @@ ReportGate('data.enc').then(function (text) {
   app.appendChild(tiles);
 
   // ③ 広告ごとの成績
-  section('3', '広告ごとの成績', 'どの広告が、少ないお金で予約につながる人を集めているか');
+  section('3', '媒体別の成績', '');
   if (best && worst) {
     var a3 = el('div', { class: 'answer' });
-    a3.appendChild(para([{ hl: best.name }, 'がいちばん安く、予約につながりそうな人1人あたり' + yen(best.per) + '。', { hl: worst.name }, 'はいちばん高く、1人あたり' + yen(worst.per) + '（' + best.name + 'の約' + (worst.per / best.per).toFixed(1) + '倍）です。']));
+    a3.appendChild(para(['予約見込み1件あたりの費用は', { hl: best.name }, 'が最も低く' + yen(best.per) + '。', { hl: worst.name }, 'が最も高く' + yen(worst.per) + '（' + best.name + 'の約' + (worst.per / best.per).toFixed(1) + '倍）です。']));
     app.appendChild(a3);
   }
   var minOf = function (k) { var m = null; rows.forEach(function (r) { if (r[k] != null && (m == null || r[k] < m)) m = r[k]; }); return m; };
@@ -198,33 +204,33 @@ ReportGate('data.enc').then(function (text) {
   tRows.push({ cls: 'total', cells: [
     { text: '合計' }, { text: yen(T.spend) }, { text: num(T.lp, '人') }, { text: num(T.form, '人') }, { text: num(T.map, '人') }, { text: num(T.done, '件') },
     { text: yen(T.spend / (sum.form + sum.map * MAP_W)) }, { text: yen(T.spend / sum.form) }, { text: yen(T.spend / sum.map) }] });
-  app.appendChild(table([['広告'], ['広告費'], ['LPに来た人'], ['予約フォーム'], ['地図'], ['予約'],
-    ['予約につながりそうな人', '1人あたり'], ['予約フォーム', '1人あたり'], ['地図', '1人あたり']], tRows));
+  app.appendChild(table([['媒体'], ['広告費'], ['LP訪問数'], ['予約フォーム'], ['地図'], ['予約完了'],
+    ['予約見込み', '1件あたり'], ['予約フォーム', '1人あたり'], ['地図', '1人あたり']], tRows));
   app.lastChild.classList.add('tight');
-  app.appendChild(el('p', { class: 'note' }, '青＝その列でいちばん安い広告。「予約につながりそうな人」＝予約フォームまで進んだ人＋地図を開いた人×0.25（地図を開いた4人を、予約フォーム1人分と考えた目安）。人数はGA4（LPに来た人だけ）、広告費は各広告の管理画面。予約は数が少ないので、1件で順番が入れかわることがあります。'));
+  app.appendChild(el('p', { class: 'note' }, '青字：各列で最も費用が低い媒体。予約見込み＝予約フォーム到達数＋地図の表示数×0.25（地図4件を予約フォーム1件相当とした目安）。人数はGA4（LP訪問者のみ）、広告費は各媒体の管理画面の数値。予約完了は件数が少ないため、1件で順位が変わる場合があります。'));
 
   // ④ 残りの予算
-  section('4', '残り' + left + '日の予算', '今の設定のままだと、12/27にいくらになるか');
+  section('4', '残り' + left + '日の予算', '');
   var a4 = el('div', { class: 'answer' });
-  a4.appendChild(para(['残り' + left + '日で使えるのは', { hl: yen(d.budget_limit - T.spend) }, '。今の設定だと' + yen(fc - T.spend) + '使う見込みで、',
-    over > 0 ? { hl: '約' + yen(over) + 'オーバー' } : { hl: '約' + yen(-over) + 'あまる' }, 'です。' + (over > 0 ? 'どこかの1日の予算を下げる必要があります。' : '')]));
+  a4.appendChild(para(['予算残額', { hl: yen(d.budget_limit - T.spend) }, 'に対し、現在の設定での消化見込みは' + yen(fc - T.spend) + '。',
+    over > 0 ? { hl: '約' + yen(over) + 'の超過見込み' } : { hl: '約' + yen(-over) + 'の残額見込み' }, 'のため、' + (over > 0 ? '日予算の調整が必要です。' : '現在の設定で継続します。')]));
   app.appendChild(a4);
   var fRows = fcRows.map(function (x) {
     return { cells: [{ text: SHORT[x.c.key] }, { text: x.c.key === 'meta' ? '通算の残り' : yen(x.daily) }, { text: yen(x.c.spend) }, { text: yen(x.add) }, { text: yen(x.end) }] };
   });
   fRows.push({ cls: 'total', cells: [{ text: '合計' }, { text: '' }, { text: yen(T.spend) }, { text: yen(fc - T.spend) }, { text: yen(fc) }] });
   fRows.push({ cls: 'dim', cells: [{ text: '予算' }, { text: '' }, { text: '' }, { text: yen(d.budget_limit - T.spend) }, { text: yen(d.budget_limit) }] });
-  app.appendChild(table([['広告'], ['今の1日の予算'], [d.through + 'までに使った'], ['残り' + left + '日の予定'], ['12/27までの見込み']], fRows));
-  app.appendChild(el('p', { class: 'note' }, '残りの予定＝今の1日の予算×' + left + '日（メタは通算の予算の残り）。Google広告（P-MAX・Google検索）は日によって予算より多く使うので、実際は数千円ふえることがあります。予算は当初319,200円＋週末用27,000円＝346,200円。'));
+  app.appendChild(table([['媒体'], ['日予算（現在）'], [d.through + 'までの実績'], ['残り' + left + '日の見込み'], ['12/27時点の見込み']], fRows));
+  app.appendChild(el('p', { class: 'note' }, '残りの見込み＝現在の日予算×' + left + '日（メタは通算予算の残額）。Google広告（P-MAX・Google検索）は日予算を上回って配信される日があるため、実績は数千円増える可能性があります。予算は当初319,200円＋週末追加分27,000円＝346,200円。'));
 
   // ⑤ お店の売上
   if (T.slips) {
-    section('5', 'お店の売上（全店）', 'ウィンターのクーポン（DM・チラシ・セール割引）を使った伝票');
+    section('5', '店舗売上（全店）', 'ウィンターセールのクーポン（DM・チラシ・セール割引）利用分');
     var t5 = el('div', { class: 'tiles' });
-    [['売上（税抜）', '約' + Math.round(T.sales / 10000).toLocaleString('ja-JP') + '万円', [yen(T.sales), '1枚あたり ' + yen(T.sales / T.slips)]],
-     ['伝票', num(T.slips, '枚'), ['1日あたり ' + (T.slips / T.sales_days).toFixed(1) + '枚']],
-     ['新規のお客さん', num(T.new, '人'), ['伝票の' + Math.round(T.new / T.slips * 100) + '%']],
-     ['40歳以上の新規', num(T.new40, '人'), ['新規の' + Math.round(T.new40 / T.new * 100) + '%']]
+    [['売上（税抜）', '約' + Math.round(T.sales / 10000).toLocaleString('ja-JP') + '万円', [yen(T.sales), '1件あたり ' + yen(T.sales / T.slips)]],
+     ['利用伝票数', num(T.slips, '件'), ['1日平均 ' + (T.slips / T.sales_days).toFixed(1) + '件']],
+     ['新規顧客', num(T.new, '人'), ['利用伝票の' + Math.round(T.new / T.slips * 100) + '%']],
+     ['新規顧客（40歳以上）', num(T.new40, '人'), ['新規顧客の' + Math.round(T.new40 / T.new * 100) + '%']]
     ].forEach(function (x) {
       var t = el('div', { class: 'tile' });
       t.appendChild(el('small', null, x[0])); t.appendChild(el('b', null, x[1]));
@@ -232,19 +238,19 @@ ReportGate('data.enc').then(function (text) {
       t5.appendChild(t);
     });
     app.appendChild(t5);
-    app.appendChild(el('p', { class: 'note' }, 'データライザーから毎朝自動で入れています（前の日の分まで）。LPを見て来た人だけの売上ではなく、全店の合計です。'));
+    app.appendChild(el('p', { class: 'note' }, 'データライザーより毎朝自動取得（前日分まで）。LP経由に限らない全店の合計です。'));
   }
 
   // ⑥ 次にやること
   if (d.next_actions && d.next_actions.length) {
-    section(T.slips ? '6' : '5', '次にやること', '');
+    section(T.slips ? '6' : '5', '今後の対応', '');
     var ul = el('ul', { class: 'list' });
     d.next_actions.forEach(function (x) { var li = el('li'); li.appendChild(el('b', null, x[0])); li.appendChild(el('span', null, x[1])); ul.appendChild(li); });
     app.appendChild(ul);
   }
 
   // くわしく
-  var det = el('details'); det.appendChild(el('summary', null, 'くわしく見る（日ごとの記録・LPから予約した人）'));
+  var det = el('details'); det.appendChild(el('summary', null, '詳細（日別の記録・LPからの予約）'));
   det.appendChild(el('h3', null, '日ごとの記録'));
   var dRows = d.daily.map(function (r) {
     var sp = 0; Object.keys(r.ads).forEach(function (k) { sp += r.ads[k] || 0; });
@@ -252,15 +258,15 @@ ReportGate('data.enc').then(function (text) {
     return { cells: [{ text: r.date + '（' + r.dow + '）' }, { text: yen(sp) }, { text: num(r.lp, '人') }, { text: num(r.form, '人') }, { text: num(r.map, '人') }, { text: num(r.done, '件') }, { text: s ? yen(s.sales) : '—' }] };
   });
   dRows.push({ cls: 'total', cells: [{ text: '合計' }, { text: yen(T.spend) }, { text: num(T.lp, '人') }, { text: num(T.form, '人') }, { text: num(T.map, '人') }, { text: num(T.done, '件') }, { text: T.sales ? yen(T.sales) : '—' }] });
-  det.appendChild(table([['日付'], ['広告費'], ['LPに来た人'], ['予約フォーム'], ['地図'], ['予約'], ['売上（全店）']], dRows));
+  det.appendChild(table([['日付'], ['広告費'], ['LP訪問数'], ['予約フォーム'], ['地図'], ['予約完了'], ['売上（全店）']], dRows));
   det.appendChild(el('h3', null, 'LPから予約した人'));
   var bRows = [];
   d.daily.forEach(function (r) {
     if (!r.by) return;
     Object.keys(r.by).forEach(function (k) { var v = r.by[k]; for (var i = 0; v && i < v[2]; i++) bRows.push({ cells: [{ text: r.date + '（' + r.dow + '）' }, { text: SHORT[k] || '広告以外', cls: 'left' }] }); });
   });
-  det.appendChild(table([['日付'], ['LPに来た入口']], bRows));
-  det.appendChild(el('p', { class: 'note' }, 'GA4で「予約完了の画面が表示された」数です。テストの予約などが入っていないかは、予約の管理画面で確かめます。'));
+  det.appendChild(table([['日付'], ['流入元']], bRows));
+  det.appendChild(el('p', { class: 'note' }, 'GA4の予約完了画面の表示数。テスト予約等の有無は予約管理画面で確認します。'));
   app.appendChild(det);
 }).catch(function (e) {
   var m = document.getElementById('app'); if (m) m.textContent = '読みこめませんでした：' + e.message;
