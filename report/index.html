@@ -60,6 +60,7 @@
   td.goal .cnt, td.goal .rate { display: block; font-size: 12px; color: var(--sub); }
   td.goal.ref .per { font-size: 14px; font-weight: 500; color: var(--sub); }
   th.ref { color: #9a9a9a; }
+  .bklist th, .bklist td { text-align: left; }
   .goaltable th, .goaltable td { padding: 9px 10px; }
   .dow { color: var(--sub); font-size: 12px; margin-left: 2px; }
   .sat { color: #2d5bd1; } .sun { color: var(--red); }
@@ -608,6 +609,7 @@ ReportGate('data.enc').then(function (text) {
       app.appendChild(el('p', { class: 'lead' }, 'GA4で「予約完了の画面が表示された」人を1件ずつならべています。テストの予約や二重予約が入っている可能性があるので、予約の管理画面と照らし合わせて確かめます。'));
       app.appendChild(table([{ label: '日付' }, { label: '広告' }, { label: '予約までの流れ' }, { label: '最初に見たページ' }],
         BK.list.map(function (x) { return { cells: [{ text: x.date }, { text: x.name }, { text: x.route }, { text: x.page }] }; })));
+      app.lastChild.classList.add('bklist');
     }
   })();
 
