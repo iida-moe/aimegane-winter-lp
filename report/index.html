@@ -203,7 +203,7 @@ ReportGate('data.enc').then(function (text) {
       if (!r.by) return;
       Object.keys(CH).forEach(function (k) { var v = r.by[k]; if (v && v[2]) for (var i = 0; i < v[2]; i++) list.push({ date: r.date, name: CH[k] }); });
     });
-    ((d.lp_funnel && d.lp_funnel.later) || []).forEach(function (x) { list.push({ date: x.date, name: (CH[x.key] || '広告以外') + (x.source ? '（' + x.source + '）' : '') + '・後日、別の訪問で予約' }); });
+    ((d.lp_funnel && d.lp_funnel.later) || []).forEach(function (x) { list.push({ date: x.date, name: (CH[x.key] || '広告以外') + (x.source ? '（' + x.source + '）' : '') }); });
     var md = function (s) { var p = (s || '99/99').split('/'); return +p[0] * 100 + +p[1]; };
     list.sort(function (a, b) { return md(a.date) - md(b.date); });
     return { list: list };

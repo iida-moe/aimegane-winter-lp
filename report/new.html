@@ -271,8 +271,8 @@ ReportGate('data.enc').then(function (text) {
   ((d.lp_funnel && d.lp_funnel.later) || []).forEach(function (x) { bk.push({ date: x.date, key: x.key, src: x.source, how: '後日、別の訪問で予約' }); });
   var md = function (s) { var p = (s || '99/99').split('/'); return +p[0] * 100 + +p[1]; };
   bk.sort(function (a, b) { return md(a.date) - md(b.date); });
-  var bRows = bk.map(function (x, i) { return { cells: [{ text: (i + 1) + '' }, { text: x.date || '—' }, { text: (SHORT[x.key] || '広告以外') + (x.src ? '（' + x.src + '）' : '') }, { text: x.how }] }; });
-  var bt = table([['No.'], ['LPを見た日'], ['LPに来た入口'], ['予約のしかた']], bRows); bt.classList.add('bk'); det.appendChild(bt);
+  var bRows = bk.map(function (x, i) { return { cells: [{ text: (i + 1) + '' }, { text: x.date || '—' }, { text: (SHORT[x.key] || '広告以外') + (x.src ? '（' + x.src + '）' : '') }] }; });
+  var bt = table([['No.'], ['LPを見た日'], ['LPに来た入口']], bRows); bt.classList.add('bk'); det.appendChild(bt);
   det.appendChild(el('p', { class: 'note' }, 'GA4の予約完了画面の表示数。テスト予約等の有無は予約管理画面で確認します。'));
   app.appendChild(det);
 }).catch(function (e) {
