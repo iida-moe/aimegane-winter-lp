@@ -251,9 +251,9 @@ ReportGate('data.enc').then(function (text) {
   // 数字（6つ）
   var tiles = el('div', { class: 'tiles six' });
   [
-    ['当初の全体の予算', yen(d.budget_original || d.budget_limit), d.budget_original && d.budget_limit !== d.budget_original ? ['＋週末用 ' + yen(d.budget_limit - d.budget_original), '＝今の予算 ' + yen(d.budget_limit)] : []],
+    ['全体の予算', yen(d.budget_limit), d.budget_original && d.budget_limit !== d.budget_original ? ['当初の予算 ' + yen(d.budget_original), '＋週末用 ' + yen(d.budget_limit - d.budget_original)] : []],
     ['使った広告費', yen(T.spend), ['予算の残り ' + yen(d.budget_limit - T.spend), '予定より ' + yen(Math.abs(SUM.gap)) + (SUM.gap >= 0 ? '少ない' : '多い'), d.through + 'までの予定 ' + yen(d.budget_pace) + (uptoAll ? '（' + uptoAll + '）' : '')]],
-    ['12/27までの見込み', '約' + yen(FC.total), ['今の予算より ' + (FC.left >= 0 ? '約' + yen(FC.left) + '少ない' : '約' + yen(-FC.left) + '多い')].concat(d.budget_original ? ['当初の予算より ' + (d.budget_original - FC.total >= 0 ? '約' + yen(d.budget_original - FC.total) + '少ない' : '約' + yen(FC.total - d.budget_original) + '多い')] : [])],
+    ['12/27までの見込み', '約' + yen(FC.total), ['予算より ' + (FC.left >= 0 ? '約' + yen(FC.left) + '少ない' : '約' + yen(-FC.left) + '多い'), '（今の1日の予算のまま使った場合）']],
     ['LPに来た人', num(T.lp, '人'), ['試算より ' + num(Math.abs(d.lp_pace - T.lp), '人') + (T.lp <= d.lp_pace ? '少ない' : '多い'), d.through + 'までの試算 ' + num(d.lp_pace, '人')]],
     ['予約につながりそうな人', '約' + num(Math.round(SUM.mkAll), '人'), ['予約フォーム ' + num(T.form, '人'), '＋地図 ' + num(T.map, '人') + '×' + MAP_W]],
     ['予約完了', num(T.done, '件'), ['予約フォームに来た人の' + (T.form ? Math.round(T.done / T.form * 100) : 0) + '%', '（' + T.done + '÷' + T.form + '）']]
