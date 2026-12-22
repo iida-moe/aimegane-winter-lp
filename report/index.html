@@ -54,6 +54,12 @@
   tr.total td { font-weight: 700; background: #eef3fc; border-top: 2px solid var(--accent); }
   tr.latest td { background: #fafaf8; }
   td.na { color: #b3b5bb; }
+  td.goal { vertical-align: top; }
+  td.goal .per { display: block; font-size: 16px; font-weight: 700; color: var(--dark); }
+  td.goal .per.best { color: var(--accent); }
+  td.goal .cnt, td.goal .rate { display: block; font-size: 12px; color: var(--sub); }
+  td.goal.ref .per { font-size: 14px; font-weight: 500; color: var(--sub); }
+  th.ref { color: #9a9a9a; }
   .dow { color: var(--sub); font-size: 12px; margin-left: 2px; }
   .sat { color: #2d5bd1; } .sun { color: var(--red); }
   ul.notes { margin: 8px 0 0; padding-left: 1.2em; color: var(--sub); font-size: 13px; }
@@ -528,6 +534,50 @@ ReportGate('data.enc').then(function (text) {
     app.appendChild(el('p', { class: 'lead' }, '1人あたりの費用＝広告費÷予約につながりそうな人の数（予約フォーム×1＋地図×' + MAP_W + '）。棒が短いほど、少ないお金で予約につながりそうな人を集められています（12/4〜' + d.through + '）。予約フォームの人数は媒体ごとに数人〜十数人と少ないので、1〜2人のちがいで順番が入れかわることがあります。'));
     box.appendChild(svg);
     app.appendChild(box);
+  })();
+
+  // 媒体ごと：ゴール1件あたりの費用（サイト全体）
+  if (d.goals && d.goals.by) (function () {
+    var G = d.goals.by;
+    var cols = [
+      { k: 'form', label: '予約フォーム', sub: '予約フォームを開いた人' },
+      { k: 'map', label: '地図', sub: '店舗カードの「地図」' },
+      { k: 'web', label: 'Web予約ボタン', sub: '店舗カードの「Web予約」' },
+      { k: 'shop', label: 'お店のページ', sub: 'お店のページを見た人' },
+      { k: 'done', label: '予約完了', sub: '参考（数が少ない）', ref: true },
+      { k: 'tel', label: '電話予約ボタン', sub: '参考（数が少ない）', ref: true }
+    ];
+    var chs = d.channels.filter(function (c) { return G[c.key]; });
+    var best = {};
+    cols.forEach(function (col) {
+      var m = null;
+      chs.forEach(function (c) { var n = G[c.key][col.k]; if (n) { var per = c.spend / n; if (m == null || per < m) m = per; } });
+      best[col.k] = m;
+    });
+    var rows = chs.map(function (c) {
+      var g = G[c.key];
+      var cells = [{ text: c.name }, { text: yen(c.spend) }, { text: num(g.visit, '人') }];
+      cols.forEach(function (col) {
+        var n = g[col.k], box = el('div');
+        if (n) {
+          var per = c.spend / n;
+          box.appendChild(el('span', { class: 'per' + (!col.ref && per === best[col.k] ? ' best' : '') }, yen(Math.round(per))));
+          box.appendChild(el('span', { class: 'cnt' }, num(n, '人')));
+          box.appendChild(el('span', { class: 'rate' }, (g.visit ? (n / g.visit * 100).toFixed(1) : '0') + '%'));
+        } else {
+          box.appendChild(el('span', { class: 'per' }, '—'));
+          box.appendChild(el('span', { class: 'cnt' }, '0人'));
+        }
+        cells.push({ node: box, cls: 'goal' + (col.ref ? ' ref' : '') });
+      });
+      return { cells: cells };
+    });
+    app.appendChild(el('h2', null, '媒体ごと：ゴール1件あたりの費用（サイト全体・12/4〜' + d.goals.through + '）'));
+    app.appendChild(el('p', { class: 'lead' }, '残りの予算をどこに回すかを決めるための表です。各マスの上が1件あたりの費用（広告費÷人数）、その下が人数と割合（人数÷広告から来た人）。青い数字がその列でいちばん安い媒体です。LPの外のページ（ブログ・お店のページなど）に来た人もふくめた、サイト全体の人数です。'));
+    app.appendChild(table([{ label: '媒体' }, { label: '広告費' }, { label: '広告から来た人', sub: 'サイト全体' }].concat(cols.map(function (col) {
+      return { label: col.label, sub: col.sub, cls: col.ref ? 'ref' : '' };
+    })), rows));
+    app.appendChild(el('p', { class: 'note' }, '※人数はGA4（そのゴールまで進んだ人の数）、広告費は各広告の管理画面。予約完了と電話予約ボタンは1〜3件しかないので、くらべる材料にはしていません。'));
   })();
 
   // ここから下は「くわしく」（クリックで開く）

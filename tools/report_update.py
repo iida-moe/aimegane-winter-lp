@@ -196,6 +196,46 @@ def apply_tel(data, today):
     return changed
 
 
+# ---------- 媒体ごとのゴール（サイト全体。LPの外のページに来た人もふくむ） ----------
+GOAL_EVENTS = {'qualification_view': 'form', 'booking_complete': 'done', '店舗ページ': 'shop'}
+GOAL_CTA = {'store_map': 'map', 'store_web': 'web', 'store_tel': 'tel'}
+
+
+def apply_goals(data, today):
+    """12/4〜昨日の、媒体ごとのゴールの人数（サイト全体）を data['goals'] に入れる"""
+    last = min(today - dt.timedelta(days=1), END)
+    client = ga.BetaAnalyticsDataClient()
+    rng = [ga.DateRange(start_date=START.isoformat(), end_date=last.isoformat())]
+    by = {k: {'visit': 0, 'form': 0, 'map': 0, 'web': 0, 'done': 0, 'tel': 0, 'shop': 0} for k in AD_KEYS}
+    res = client.run_report(ga.RunReportRequest(
+        property=PROPERTY, date_ranges=rng,
+        dimensions=[ga.Dimension(name='sessionCampaignName'), ga.Dimension(name='sessionSourceMedium')],
+        metrics=[ga.Metric(name='totalUsers')], limit=10000))
+    for r in res.rows:
+        k = bucket(r.dimension_values[0].value, r.dimension_values[1].value)
+        if k in by:
+            by[k]['visit'] += int(r.metric_values[0].value)
+    f = ga.FilterExpression(filter=ga.Filter(field_name='eventName', in_list_filter=ga.Filter.InListFilter(
+        values=list(GOAL_EVENTS) + ['lp_cta_click'])))
+    res = client.run_report(ga.RunReportRequest(
+        property=PROPERTY, date_ranges=rng,
+        dimensions=[ga.Dimension(name='sessionCampaignName'), ga.Dimension(name='sessionSourceMedium'),
+                    ga.Dimension(name='eventName'), ga.Dimension(name='customEvent:cta_location')],
+        metrics=[ga.Metric(name='totalUsers')], dimension_filter=f, limit=10000))
+    for r in res.rows:
+        camp, sm, ev, loc = (v.value for v in r.dimension_values)
+        k = bucket(camp, sm)
+        g = GOAL_EVENTS.get(ev) or (GOAL_CTA.get(loc) if ev == 'lp_cta_click' else None)
+        if k in by and g:
+            by[k][g] += int(r.metric_values[0].value)
+    new = {'through': label(last), 'by': by}
+    print('ゴール（サイト全体）', json.dumps(new, ensure_ascii=False))
+    if data.get('goals') == new:
+        return False
+    data['goals'] = new
+    return True
+
+
 # ---------- Google広告の費用（GA4とGoogle広告のリンクで、管理画面の費用がGA4に入っている） ----------
 # 12/4〜12/9 の手入力（管理画面の数字）と1円単位まで同じなのを確認ずみ（12/14）
 # キャンペーン名 → レポートの列
@@ -529,6 +569,8 @@ def update(data, today, dry=False):
     if apply_gads(data, today):
         changed = True
     if apply_tel(data, today):
+        changed = True
+    if apply_goals(data, today):
         changed = True
     if apply_meta(data, today):
         changed = True
