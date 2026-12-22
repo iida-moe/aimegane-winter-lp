@@ -19,6 +19,7 @@
 GA4へのつなぎ方：環境変数 GOOGLE_APPLICATION_CREDENTIALS（GitHubではロボット用アカウントの鍵）、手元ではgcloudのログイン。
 """
 import datetime as dt
+import itertools
 import json
 import os
 import sys
@@ -253,6 +254,25 @@ def apply_goals(data, today):
     return True
 
 
+def _route_cta(loc):
+    return lambda: ga_a.FunnelFilterExpression(funnel_event_filter=ga_a.FunnelEventFilter(
+        event_name='lp_cta_click',
+        funnel_parameter_filter_expression=ga_a.FunnelParameterFilterExpression(
+            funnel_parameter_filter=ga_a.FunnelParameterFilter(
+                event_parameter_name='cta_location', string_filter=ga_a.StringFilter(match_type='EXACT', value=loc)))))
+
+
+# LPの中のボタン（レポートに出す名前, ファネルの条件）。上から順に表示する
+ROUTES = [(name, _route_cta(loc)) for name, loc in [
+    ('いちばん上の「お近くの店舗を探す」', 'fv'), ('価格例のボタン', 'price_card'),
+    ('メガネ選びの説明の下のボタン', 'mieruka'), ('画面下の予約バー', 'floating'),
+    ('店舗検索（地域を選ぶ）', 'search_submit'), ('店舗検索（現在地）', 'search_geo'),
+    ('お店の地図', 'store_map'), ('お店の電話', 'store_tel')]] + [
+    ('お店のページ', lambda: ga_a.FunnelFilterExpression(
+        funnel_event_filter=ga_a.FunnelEventFilter(event_name='店舗ページ'))),
+    ('お店のWeb予約ボタン', _route_cta('store_web'))]
+
+
 def apply_lp_funnel(data, today):
     """12/4〜昨日をひとまとめにしたファネル（LP→予約フォーム→予約完了）。GA4の探索の画面と同じ数え方。
     LPを見たあと、後日あらためて予約した人も入る。予約完了の人数を data['lp_funnel'] に入れる"""
@@ -336,7 +356,60 @@ def apply_lp_funnel(data, today):
             later.append({'date': left[i] if i < len(left) else '', 'key': 'free',
                           'source': names[i] if i < len(names) else ''})
     later.sort(key=lambda b: tuple(int(x) for x in b['date'].split('/')) if b['date'] else (99, 99))
-    new = {'through': label(last), 'done': total, 'done_by': by, 'later': later}
+
+    # 予約1件ずつ：LPで押したボタン（LP→そのボタン→予約完了 の順に進んだ人を、日付と入口で照らし合わせる）
+    books = [{'date': d, 'key': k} for k in KEYS for d in same[k]] + [dict(b) for b in later]
+    books.sort(key=lambda b: tuple(int(x) for x in b['date'].split('/')) if b['date'] else (99, 99))
+    for b in books:
+        b['routes'] = []
+    for name, mid in ROUTES:
+        def run(dim, mid=mid):
+            res = client.run_funnel_report(ga_a.RunFunnelReportRequest(
+                property=PROPERTY,
+                date_ranges=[ga_a.DateRange(start_date=START.isoformat(), end_date=last.isoformat())],
+                funnel=ga_a.Funnel(steps=[ga_a.FunnelStep(name='lp', filter_expression=lp),
+                                          ga_a.FunnelStep(name='x', filter_expression=mid()),
+                                          ga_a.FunnelStep(name='done', filter_expression=ev('booking_complete'))]),
+                funnel_breakdown=ga_a.FunnelBreakdown(breakdown_dimension=ga_a.Dimension(name=dim), limit=15)))
+            return {r.dimension_values[1].value: int(r.metric_values[0].value)
+                    for r in res.funnel_table.rows if r.dimension_values[0].value == '3. done'}
+        ds = run('date')
+        if not ds.get('RESERVED_TOTAL'):
+            continue
+        want_d = sorted(dates(ds))
+        want_k = sorted(bucket(c) for c, v in run('sessionCampaignName').items() if c != 'RESERVED_TOTAL' for _ in range(v))
+        n = len(want_d)
+        for pick in itertools.combinations(range(len(books)), n):  # 日付と入口が両方そろう組み合わせを探す
+            if sorted(books[i]['date'] for i in pick) != want_d:
+                continue
+            if len(want_k) == n and sorted(books[i]['key'] for i in pick) != want_k:
+                continue
+            for i in pick:
+                books[i]['routes'].append(name)
+            break
+
+    # お店のページを見た人（LPのあとに見た人・媒体ごと）
+    res = client.run_funnel_report(ga_a.RunFunnelReportRequest(
+        property=PROPERTY,
+        date_ranges=[ga_a.DateRange(start_date=START.isoformat(), end_date=last.isoformat())],
+        funnel=ga_a.Funnel(steps=[ga_a.FunnelStep(name='lp', filter_expression=lp),
+                                  ga_a.FunnelStep(name='shop', filter_expression=ev('店舗ページ'))]),
+        funnel_breakdown=ga_a.FunnelBreakdown(
+            breakdown_dimension=ga_a.Dimension(name='sessionCampaignName'), limit=15)))
+    shop_total, shop_by = 0, {k: 0 for k in KEYS}
+    for r in res.funnel_table.rows:
+        st, c = r.dimension_values[0].value, r.dimension_values[1].value
+        if st != '2. shop':
+            continue
+        v = int(r.metric_values[0].value)
+        if c == 'RESERVED_TOTAL':
+            shop_total = v
+        else:
+            shop_by[bucket(c)] += v
+    shop_by['free'] += max(0, shop_total - sum(shop_by.values()))
+
+    new = {'through': label(last), 'done': total, 'done_by': by, 'later': later,
+           'bookings': books, 'shop': shop_total, 'shop_by': shop_by}
     print('ファネル（期間まとめ）', json.dumps(new, ensure_ascii=False))
     if data.get('lp_funnel') == new:
         return False
@@ -666,6 +739,11 @@ def recompute(data, today):
             c['done'] = lf['done_by'].get(c['key'], 0)
         F['done'] = lf['done_by'].get('free', 0)
         T['form_steps'][-1][1] = lf['done']
+        if 'shop_by' in lf:  # お店のページを見た人（LPのあと）
+            T['shop'] = lf['shop']
+            for c in data['channels']:
+                c['shop'] = lf['shop_by'].get(c['key'], 0)
+            F['shop'] = lf['shop_by'].get('free', 0)
 
 
 def update(data, today, dry=False):

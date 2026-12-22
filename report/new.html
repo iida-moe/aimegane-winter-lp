@@ -132,12 +132,12 @@ ReportGate('data.enc').then(function (text) {
   document.getElementById('meta').textContent = '期間 ' + d.period + '　｜　' + d.through + 'までの数字（あと' + left + '日）　｜　' + d.updated + ' 更新';
 
   var SHORT = { meta: 'メタ', pmax: 'P-MAX', gsearch: 'Google検索', ysearch: 'Yahoo!' };
-  // 予約につながりそうな人＝予約フォーム＋地図×0.25（地図を開いた4人を、予約フォーム1人分と考える）
-  var MAP_W = 0.25;
+  // 予約・来店の見込み＝予約完了×1＋地図×0.25＋お店のページ×0.1（社内で決めた目安）
+  var MAP_W = 0.25, SHOP_W = 0.1;
+  var mikomi = function (x) { return (x.done || 0) + (x.map || 0) * MAP_W + (x.shop || 0) * SHOP_W; };
   var rows = C.map(function (c) {
-    var mk = c.form + c.map * MAP_W;
-    return { c: c, name: SHORT[c.key], mk: mk, per: mk ? c.spend / mk : null,
-      perForm: c.form ? c.spend / c.form : null, perMap: c.map ? c.spend / c.map : null };
+    var mk = mikomi(c);
+    return { c: c, name: SHORT[c.key], mk: mk, per: mk ? c.spend / mk : null };
   });
   var ranked = rows.filter(function (r) { return r.per; }).sort(function (a, b) { return a.per - b.per; });
   var best = ranked[0], worst = ranked[ranked.length - 1];
@@ -159,7 +159,7 @@ ReportGate('data.enc').then(function (text) {
     over > 0 ? { hl: '約' + yen(Math.round(over / 100) * 100) + 'の超過見込み' } : { hl: '予算内に収まる見込み' }]);
   srow('LP訪問数', [{ hl: num(T.lp, '人') }, '（計画' + num(d.lp_pace, '人') + '・達成率' + Math.round(T.lp / d.lp_pace * 100) + '%）']);
   srow('予約', ['予約フォーム到達 ' + num(T.form, '人') + '、', { hl: '予約完了 ' + num(T.done, '件') }, '（完了率' + Math.round(T.done / T.form * 100) + '%）']);
-  if (best && worst) srow('媒体効率', ['最も効率が良いのは', { hl: best.name }, '（予約見込み1件あたり' + yen(best.per) + '）、最も費用がかかっているのは', { hl: worst.name }, '（同' + yen(worst.per) + '）']);
+  if (best && worst) srow('媒体効率', ['最も効率が良いのは', { hl: best.name }, '（予約・来店の見込み1件あたり' + yen(best.per) + '）、最も費用がかかっているのは', { hl: worst.name }, '（同' + yen(worst.per) + '）']);
   if (T.slips) srow('店舗実績', ['クーポン利用 ', { hl: num(T.slips, '件') }, '・売上 約' + Math.round(T.sales / 10000).toLocaleString('ja-JP') + '万円（うち新規' + num(T.new, '人') + '）']);
   app.appendChild(sm);
 
@@ -183,32 +183,39 @@ ReportGate('data.enc').then(function (text) {
   section('3', '媒体別の成績', '');
   if (best && worst) {
     var a3 = el('div', { class: 'answer' });
-    a3.appendChild(para(['予約見込み1件あたりの費用は', { hl: best.name }, 'が最も低く' + yen(best.per) + '。', { hl: worst.name }, 'が最も高く' + yen(worst.per) + '（' + best.name + 'の約' + (worst.per / best.per).toFixed(1) + '倍）です。']));
+    a3.appendChild(para(['予約・来店の見込み1件あたりの費用は', { hl: best.name }, 'が最も低く' + yen(best.per) + '。', { hl: worst.name }, 'が最も高く' + yen(worst.per) + '（' + best.name + 'の約' + (worst.per / best.per).toFixed(1) + '倍）です。']));
     app.appendChild(a3);
   }
-  var minOf = function (k) { var m = null; rows.forEach(function (r) { if (r[k] != null && (m == null || r[k] < m)) m = r[k]; }); return m; };
-  var mPer = minOf('per'), mForm = minOf('perForm'), mMap = minOf('perMap');
-  var sum = { spend: 0, lp: 0, form: 0, map: 0, done: 0 };
+  var mPer = null; rows.forEach(function (r) { if (r.per != null && (mPer == null || r.per < mPer)) mPer = r.per; });
+  var sum = { spend: 0, lp: 0, form: 0, done: 0, map: 0, shop: 0 };
+  var cellsOf = function (name, x, spend, per, cls) {
+    return [{ text: name }, { text: yen(spend) }, { text: num(x.lp, '人') }, { text: num(x.form, '人') }, { text: num(x.done, '件') },
+      { text: num(x.map, '人') }, { text: x.shop == null ? '—' : num(x.shop, '人') },
+      { text: (Math.round(mikomi(x) * 100) / 100).toLocaleString('ja-JP') + '件' },
+      { text: per ? yen(per) : '—', cls: cls || '' }];
+  };
   var tRows = rows.map(function (r) {
-    ['spend', 'lp', 'form', 'map', 'done'].forEach(function (k) { sum[k] += r.c[k]; });
-    return { cells: [
-      { text: r.name }, { text: yen(r.c.spend) }, { text: num(r.c.lp, '人') },
-      { text: num(r.c.form, '人') }, { text: num(r.c.map, '人') }, { text: num(r.c.done, '件') },
-      { text: r.per ? yen(r.per) : '—', cls: r.per === mPer ? 'best' : '' },
-      { text: r.perForm ? yen(r.perForm) : '—', cls: r.perForm === mForm ? 'best' : '' },
-      { text: r.perMap ? yen(r.perMap) : '—', cls: r.perMap === mMap ? 'best' : '' }
-    ] };
+    Object.keys(sum).forEach(function (k) { sum[k] += (k === 'spend' ? r.c.spend : r.c[k]) || 0; });
+    return { cells: cellsOf(r.name, r.c, r.c.spend, r.per, r.per === mPer ? 'best' : '') };
   });
-  if (d.free_total) tRows.push({ cls: 'dim', cells: [
-    { text: '広告以外' }, { text: '0円' }, { text: num(d.free_total.lp, '人') }, { text: num(d.free_total.form, '人') },
-    { text: num(d.free_total.map, '人') }, { text: num(d.free_total.done, '件') }, { text: '—' }, { text: '—' }, { text: '—' }] });
-  tRows.push({ cls: 'total', cells: [
-    { text: '合計' }, { text: yen(T.spend) }, { text: num(T.lp, '人') }, { text: num(T.form, '人') }, { text: num(T.map, '人') }, { text: num(T.done, '件') },
-    { text: yen(T.spend / (sum.form + sum.map * MAP_W)) }, { text: yen(T.spend / sum.form) }, { text: yen(T.spend / sum.map) }] });
-  app.appendChild(table([['媒体'], ['広告費'], ['LP訪問数'], ['予約フォーム'], ['地図'], ['予約完了'],
-    ['予約見込み', '1件あたり'], ['予約フォーム', '1人あたり'], ['地図', '1人あたり']], tRows));
+  if (d.free_total) tRows.push({ cls: 'dim', cells: cellsOf('広告以外', d.free_total, 0, null) });
+  tRows.push({ cls: 'total', cells: cellsOf('広告の合計', sum, sum.spend, mikomi(sum) ? sum.spend / mikomi(sum) : null) });
+  app.appendChild(table([['媒体'], ['広告費'], ['LP訪問数'], ['予約フォーム'], ['予約完了'], ['地図'], ['お店のページ'],
+    ['予約・来店の見込み'], ['見込み', '1件あたり']], tRows));
   app.lastChild.classList.add('tight');
-  app.appendChild(el('p', { class: 'note' }, '青字：各列で最も費用が低い媒体。予約見込み＝予約フォーム到達数＋地図の表示数×0.25（地図4件を予約フォーム1件相当とした目安）。人数はGA4（LP訪問者のみ）、広告費は各媒体の管理画面の数値。予約完了は件数が少ないため、1件で順位が変わる場合があります。'));
+  app.appendChild(el('p', { class: 'note' }, '青字：最も費用が低い媒体。予約・来店の見込み＝予約完了×1＋地図×0.25＋お店のページ×0.1（地図0.25・お店のページ0.1は社内で決めた目安）。見込み1件あたり＝広告費÷予約・来店の見込み。人数はGA4（LPを見た人のみ）、広告費は各媒体の管理画面の数値。'));
+
+  // 予約完了の内訳（1件ずつ）
+  var LB = (d.lp_funnel && d.lp_funnel.bookings) || [];
+  if (LB.length) {
+    app.appendChild(el('h3', null, '予約完了の内訳（' + LB.length + '件）'));
+    var bt = table([['No.'], ['LPを見た日'], ['LPに来た入口'], ['LPで押したボタン・見たページ']], LB.map(function (x, i) {
+      return { cells: [{ text: (i + 1) + '' }, { text: x.date || '—' }, { text: (SHORT[x.key] || '広告以外') + (x.source ? '（' + x.source + '）' : '') },
+        { text: (x.routes && x.routes.length) ? x.routes.join('・') : '—' }] };
+    }));
+    bt.classList.add('bk'); app.appendChild(bt);
+    app.appendChild(el('p', { class: 'note' }, 'GA4で「LPを見る → そのボタン → 予約完了」の順に進んだかで判定。押した順番ではなく、LPの上からの並びです。テスト予約等の有無は予約管理画面で確認します。'));
+  }
 
   // ④ 残りの予算
   section('4', '残り' + left + '日の予算', '');
@@ -251,7 +258,7 @@ ReportGate('data.enc').then(function (text) {
   }
 
   // くわしく
-  var det = el('details'); det.appendChild(el('summary', null, '詳細（日別の記録・LPからの予約）'));
+  var det = el('details'); det.appendChild(el('summary', null, '詳細（日別の記録）'));
   det.appendChild(el('h3', null, '日ごとの記録'));
   var dRows = d.daily.map(function (r) {
     var sp = 0; Object.keys(r.ads).forEach(function (k) { sp += r.ads[k] || 0; });
@@ -262,18 +269,6 @@ ReportGate('data.enc').then(function (text) {
   det.appendChild(table([['日付'], ['広告費'], ['LP訪問数'], ['予約フォーム'], ['地図'], ['予約完了'], ['売上（全店）']], dRows));
   var later = T.done_same_day != null ? T.done - T.done_same_day : 0;
   if (later > 0) det.appendChild(el('p', { class: 'note' }, '日ごとの予約完了は、LPを見たその日のうちの予約（計' + T.done_same_day + '件）。合計の' + T.done + '件には、LPを見たあと後日あらためて予約した' + later + '件も入っています（GA4の探索・ファネルと同じ数え方）。'));
-  det.appendChild(el('h3', null, 'LPから予約した人（' + T.done + '件）'));
-  var bk = [];
-  d.daily.forEach(function (r) {
-    if (!r.by) return;
-    Object.keys(r.by).forEach(function (k) { var v = r.by[k]; for (var i = 0; v && i < v[2]; i++) bk.push({ date: r.date, key: k, how: 'その流れで予約' }); });
-  });
-  ((d.lp_funnel && d.lp_funnel.later) || []).forEach(function (x) { bk.push({ date: x.date, key: x.key, src: x.source, how: '後日、別の訪問で予約' }); });
-  var md = function (s) { var p = (s || '99/99').split('/'); return +p[0] * 100 + +p[1]; };
-  bk.sort(function (a, b) { return md(a.date) - md(b.date); });
-  var bRows = bk.map(function (x, i) { return { cells: [{ text: (i + 1) + '' }, { text: x.date || '—' }, { text: (SHORT[x.key] || '広告以外') + (x.src ? '（' + x.src + '）' : '') }] }; });
-  var bt = table([['No.'], ['LPを見た日'], ['LPに来た入口']], bRows); bt.classList.add('bk'); det.appendChild(bt);
-  det.appendChild(el('p', { class: 'note' }, 'GA4の予約完了画面の表示数。テスト予約等の有無は予約管理画面で確認します。'));
   app.appendChild(det);
 }).catch(function (e) {
   var m = document.getElementById('app'); if (m) m.textContent = '読みこめませんでした：' + e.message;
