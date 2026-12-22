@@ -203,6 +203,8 @@ ReportGate('data.enc').then(function (text) {
       if (!r.by) return;
       Object.keys(CH).forEach(function (k) { var v = r.by[k]; if (v && v[2]) for (var i = 0; i < v[2]; i++) list.push({ date: r.date, name: CH[k] }); });
     });
+    var later = T.done_same_day != null ? T.done - T.done_same_day : 0;
+    if (later > 0) list.push({ date: '後日', name: 'LPを見たあと、別の日に予約 ' + later + '件' });
     return { list: list };
   })();
 

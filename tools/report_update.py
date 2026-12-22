@@ -253,6 +253,46 @@ def apply_goals(data, today):
     return True
 
 
+def apply_lp_funnel(data, today):
+    """12/4〜昨日をひとまとめにしたファネル（LP→予約フォーム→予約完了）。GA4の探索の画面と同じ数え方。
+    LPを見たあと、後日あらためて予約した人も入る。予約完了の人数を data['lp_funnel'] に入れる"""
+    last = min(today - dt.timedelta(days=1), END)
+    lp = ga_a.FunnelFilterExpression(funnel_event_filter=ga_a.FunnelEventFilter(
+        event_name='page_view',
+        funnel_parameter_filter_expression=ga_a.FunnelParameterFilterExpression(
+            funnel_parameter_filter=ga_a.FunnelParameterFilter(
+                event_parameter_name='page_location',
+                string_filter=ga_a.StringFilter(match_type='CONTAINS', value=LP_PATH)))))
+
+    def ev(name):
+        return ga_a.FunnelFilterExpression(funnel_event_filter=ga_a.FunnelEventFilter(event_name=name))
+    res = ga_a.AlphaAnalyticsDataClient().run_funnel_report(ga_a.RunFunnelReportRequest(
+        property=PROPERTY,
+        date_ranges=[ga_a.DateRange(start_date=START.isoformat(), end_date=last.isoformat())],
+        funnel=ga_a.Funnel(steps=[ga_a.FunnelStep(name='lp', filter_expression=lp),
+                                  ga_a.FunnelStep(name='form', filter_expression=ev('qualification_view')),
+                                  ga_a.FunnelStep(name='done', filter_expression=ev('booking_complete'))]),
+        funnel_breakdown=ga_a.FunnelBreakdown(
+            breakdown_dimension=ga_a.Dimension(name='sessionCampaignName'), limit=15)))
+    total, by = 0, {k: 0 for k in KEYS}
+    for r in res.funnel_table.rows:
+        st, camp = r.dimension_values[0].value, r.dimension_values[1].value
+        if st != '3. done':
+            continue
+        v = int(r.metric_values[0].value)
+        if camp == 'RESERVED_TOTAL':
+            total = v
+        else:
+            by[bucket(camp)] += v
+    by['free'] += max(0, total - sum(by.values()))
+    new = {'through': label(last), 'done': total, 'done_by': by}
+    print('ファネル（期間まとめ）', json.dumps(new, ensure_ascii=False))
+    if data.get('lp_funnel') == new:
+        return False
+    data['lp_funnel'] = new
+    return True
+
+
 # ---------- Google広告の費用（GA4とGoogle広告のリンクで、管理画面の費用がGA4に入っている） ----------
 # 12/4〜12/9 の手入力（管理画面の数字）と1円単位まで同じなのを確認ずみ（12/14）
 # キャンペーン名 → レポートの列
@@ -566,6 +606,16 @@ def recompute(data, today):
         parts = '・'.join(f'{k}{tot[k]}人' for k in order if tot.get(k))
         F['note'] = f"{nb['through']}まで：{nb['note']}／{auto[0]['date']}から：{parts or 'なし'}"
 
+    # 予約完了は、期間をまとめたファネル（GA4の探索の画面と同じ。後日の予約も入る）の数にする
+    lf = data.get('lp_funnel')
+    if lf:
+        T['done_same_day'] = T['done']
+        T['done'] = lf['done']
+        for c in data['channels']:
+            c['done'] = lf['done_by'].get(c['key'], 0)
+        F['done'] = lf['done_by'].get('free', 0)
+        T['form_steps'][-1][1] = lf['done']
+
 
 def update(data, today, dry=False):
     last = min(today - dt.timedelta(days=1), END)
@@ -588,6 +638,8 @@ def update(data, today, dry=False):
     if apply_tel(data, today):
         changed = True
     if apply_goals(data, today):
+        changed = True
+    if apply_lp_funnel(data, today):
         changed = True
     if apply_meta(data, today):
         changed = True

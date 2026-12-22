@@ -259,12 +259,15 @@ ReportGate('data.enc').then(function (text) {
   });
   dRows.push({ cls: 'total', cells: [{ text: '合計' }, { text: yen(T.spend) }, { text: num(T.lp, '人') }, { text: num(T.form, '人') }, { text: num(T.map, '人') }, { text: num(T.done, '件') }, { text: T.sales ? yen(T.sales) : '—' }] });
   det.appendChild(table([['日付'], ['広告費'], ['LP訪問数'], ['予約フォーム'], ['地図'], ['予約完了'], ['売上（全店）']], dRows));
+  var later = T.done_same_day != null ? T.done - T.done_same_day : 0;
+  if (later > 0) det.appendChild(el('p', { class: 'note' }, '日ごとの予約完了は、LPを見たその日のうちの予約（計' + T.done_same_day + '件）。合計の' + T.done + '件には、LPを見たあと後日あらためて予約した' + later + '件も入っています（GA4の探索・ファネルと同じ数え方）。'));
   det.appendChild(el('h3', null, 'LPから予約した人'));
   var bRows = [];
   d.daily.forEach(function (r) {
     if (!r.by) return;
     Object.keys(r.by).forEach(function (k) { var v = r.by[k]; for (var i = 0; v && i < v[2]; i++) bRows.push({ cells: [{ text: r.date + '（' + r.dow + '）' }, { text: SHORT[k] || '広告以外', cls: 'left' }] }); });
   });
+  if (later > 0) bRows.push({ cells: [{ text: '後日' }, { text: 'LPを見たあと、別の日に予約 ' + later + '件', cls: 'left' }] });
   det.appendChild(table([['日付'], ['流入元']], bRows));
   det.appendChild(el('p', { class: 'note' }, 'GA4の予約完了画面の表示数。テスト予約等の有無は予約管理画面で確認します。'));
   app.appendChild(det);
