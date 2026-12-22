@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ウィンターセール LPレポート</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root { --ink: #1f1f1f; --sub: #6b6b6b; --line: #e6e6e6; --soft: #f6f8fc; --blue: #2f6fde; --red: #c8102e; }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: var(--ink); font-family: "Noto Sans JP", sans-serif; font-size: 16px; line-height: 1.8; font-variant-numeric: tabular-nums; background: #fff; }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 0 20px 72px; }
+  header { padding: 40px 0 18px; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+  .eyebrow { font-size: 12px; color: var(--blue); letter-spacing: .14em; }
+  h1 { font-size: clamp(22px, 4vw, 28px); margin: 4px 0 6px; line-height: 1.4; }
+  .meta { color: var(--sub); font-size: 13px; margin: 0; }
+  h2 { font-size: 19px; margin: 48px 0 6px; line-height: 1.5; }
+  h2 .no { color: var(--blue); margin-right: 8px; }
+  .q { color: var(--sub); font-size: 14px; margin: 0 0 14px; }
+  .answer { background: var(--soft); border-radius: 12px; padding: 18px 22px; margin: 0 0 16px; }
+  .answer p { margin: 0 0 6px; }
+  .answer p:last-child { margin: 0; }
+  em { font-style: normal; color: var(--blue); font-weight: 700; }
+  /* 数字 */
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  @media (max-width: 760px) { .tiles { grid-template-columns: repeat(2, 1fr); } .tile b { font-size: 21px; } }
+  .tile { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .tile small { display: block; color: var(--sub); font-size: 13px; }
+  .tile b { display: block; font-size: 28px; line-height: 1.3; margin: 4px 0; }
+  .tile span { display: block; color: var(--sub); font-size: 12px; line-height: 1.6; }
+  /* 表 */
+  .tbl { border: 1px solid var(--line); border-radius: 12px; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; font-size: 14px; }
+  th { background: #fafafa; color: var(--sub); font-size: 12px; font-weight: 700; vertical-align: bottom; white-space: normal; min-width: 4.5em; }
+  .tbl.tight th, .tbl.tight td { padding: 10px 8px; }
+  th span { display: block; font-weight: 400; font-size: 11px; }
+  th:first-child, td:first-child { text-align: left; position: sticky; left: 0; background: inherit; }
+  tbody tr { background: #fff; }
+  tr:last-child td { border-bottom: 0; }
+  tr.total td { font-weight: 700; background: var(--soft); }
+  tr.dim td { color: var(--sub); }
+  td.best { color: var(--blue); font-weight: 700; }
+  td.left { text-align: left; }
+  .note { color: var(--sub); font-size: 12px; margin: 8px 0 0; line-height: 1.7; }
+  ul.list { margin: 0; padding: 0; list-style: none; }
+  ul.list li { padding: 12px 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 9em 1fr; gap: 12px; }
+  ul.list li:last-child { border-bottom: 0; }
+  ul.list b { color: var(--blue); font-size: 14px; }
+  @media (max-width: 600px) { ul.list li { grid-template-columns: 1fr; gap: 2px; } }
+  details { margin-top: 56px; border-top: 1px solid var(--line); padding-top: 16px; }
+  summary { cursor: pointer; color: var(--blue); font-weight: 700; }
+  details h3 { font-size: 16px; margin: 28px 0 10px; }
+  /* パスワード */
+  .gate { position: fixed; inset: 0; z-index: 99; background: #f3f3f3; display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .gate form { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 28px 24px; width: 100%; max-width: 320px; text-align: center; }
+  .gate p { margin: 0 0 12px; font-size: 14px; color: var(--sub); }
+  .gate p.t { font-weight: 700; font-size: 17px; color: var(--ink); margin-bottom: 6px; }
+  .gate input { width: 100%; font-size: 16px; padding: 10px 12px; border: 1px solid #ccc; border-radius: 8px; margin-bottom: 12px; }
+  .gate button { width: 100%; font-size: 15px; font-weight: 700; background: var(--blue); color: #fff; border: 0; border-radius: 8px; padding: 10px; cursor: pointer; }
+  .gate .e { color: var(--red); font-size: 13px; margin: 10px 0 0; display: none; }
+  body.locked main, body.locked header { display: none; }
+</style>
+</head>
+<body class="locked">
+<div class="gate" id="gate">
+  <form id="gateForm">
+    <p class="t">社内共有用レポート</p>
+    <p>パスワードを入力してください</p>
+    <input type="password" id="gateInput" autocomplete="off">
+    <button type="submit">開く</button>
+    <p class="e" id="gateErr">パスワードが違います</p>
+  </form>
+</div>
+
+<header>
+  <div class="wrap">
+    <span class="eyebrow">WINTER SALE 2026</span>
+    <h1>ウィンターセール LPレポート</h1>
+    <p class="meta" id="meta"></p>
+  </div>
+</header>
+
+<main class="wrap" id="app"></main>
+
+<script src="gate.js"></script>
+<script>
+function yen(n) { return n == null ? '—' : Math.round(n).toLocaleString('ja-JP') + '円'; }
+function num(n, u) { return n == null ? '—' : n.toLocaleString('ja-JP') + (u || ''); }
+function el(tag, attrs, text) {
+  var e = document.createElement(tag);
+  if (attrs) Object.keys(attrs).forEach(function (k) { e.setAttribute(k, attrs[k]); });
+  if (text != null) e.textContent = text;
+  return e;
+}
+// 文の中の { hl: '…' } を青い強調にする
+function para(parts) {
+  var p = el('p');
+  parts.forEach(function (x) { p.appendChild(typeof x === 'string' ? document.createTextNode(x) : el('em', null, x.hl)); });
+  return p;
+}
+function table(heads, rows) {
+  var box = el('div', { class: 'tbl' }), t = el('table'), tr = el('tr');
+  heads.forEach(function (h) { var th = el('th', null, h[0]); if (h[1]) th.appendChild(el('span', null, h[1])); tr.appendChild(th); });
+  var th = el('thead'); th.appendChild(tr); t.appendChild(th);
+  var tb = el('tbody');
+  rows.forEach(function (r) {
+    var row = el('tr', r.cls ? { class: r.cls } : null);
+    r.cells.forEach(function (c) { row.appendChild(el('td', c.cls ? { class: c.cls } : null, c.text)); });
+    tb.appendChild(row);
+  });
+  t.appendChild(tb); box.appendChild(t); return box;
+}
+function section(no, title, question) {
+  var h = el('h2'); h.appendChild(el('span', { class: 'no' }, no)); h.appendChild(document.createTextNode(title));
+  app.appendChild(h);
+  if (question) app.appendChild(el('p', { class: 'q' }, question));
+}
+var app;
+
+ReportGate('data.enc').then(function (text) {
+  var d = JSON.parse(text), T = d.totals, C = d.channels;
+  app = document.getElementById('app');
+  var left = d.days - d.days_done;
+  document.getElementById('meta').textContent = '期間 ' + d.period + '　｜　' + d.through + 'までの数字（あと' + left + '日）　｜　' + d.updated + ' 更新';
+
+  var SHORT = { meta: 'メタ', pmax: 'P-MAX', gsearch: 'Google検索', ysearch: 'Yahoo!' };
+  // 予約につながりそうな人＝予約フォーム＋地図×0.25（地図を開いた4人を、予約フォーム1人分と考える）
+  var MAP_W = 0.25;
+  var rows = C.map(function (c) {
+    var mk = c.form + c.map * MAP_W;
+    return { c: c, name: SHORT[c.key], mk: mk, per: mk ? c.spend / mk : null,
+      perForm: c.form ? c.spend / c.form : null, perMap: c.map ? c.spend / c.map : null };
+  });
+  var ranked = rows.filter(function (r) { return r.per; }).sort(function (a, b) { return a.per - b.per; });
+  var best = ranked[0], worst = ranked[ranked.length - 1];
+
+  // 12/27までの見込み：Google2つとYahoo!は今の1日の予算×残りの日数、メタは通算の予算で止まる
+  var fc = 0, fcRows = C.map(function (c) {
+    var add = c.key === 'meta' ? Math.max(0, (d.meta_cap || c.spend) - c.spend)
+      : (c.budget_days || []).slice(d.days_done).reduce(function (s, v) { return s + v; }, 0);
+    fc += c.spend + add;
+    return { c: c, add: add, end: c.spend + add, daily: (c.budget_days || [])[d.days - 1] };
+  });
+  var over = fc - d.budget_limit;
+
+  // ① ひとことで
+  section('1', 'ひとことで', '');
+  var box = el('div', { class: 'answer' });
+  box.appendChild(para(['広告費は', { hl: yen(T.spend) }, '（予算' + yen(d.budget_limit) + 'の' + Math.round(T.spend / d.budget_limit * 100) + '%）。今の設定のままだと12/27に約' + yen(Math.round(fc / 100) * 100) + 'で、',
+    over > 0 ? { hl: '予算を約' + yen(Math.round(over / 100) * 100) + 'こえる見込み' } : { hl: '予算の中におさまる見込み' }, 'です。']));
+  box.appendChild(para(['LPに来た人は', { hl: num(T.lp, '人') }, '（試算' + num(d.lp_pace, '人') + 'の' + Math.round(T.lp / d.lp_pace * 100) + '%）。そのうち予約フォームまで進んだ人は' + num(T.form, '人') + '、LPから予約した人は', { hl: num(T.done, '件') }, 'です。']));
+  if (best && worst) box.appendChild(para(['いちばん少ないお金で成果を出しているのは', { hl: best.name }, '、いちばんお金がかかっているのは', { hl: worst.name }, 'です（くわしくは③）。']));
+  if (T.slips) box.appendChild(para(['お店では、ウィンターのクーポンを使った伝票が', { hl: num(T.slips, '枚') }, '・売上' + yen(T.sales) + '。そのうち新規のお客さんは' + num(T.new, '人') + 'です。']));
+  app.appendChild(box);
+
+  // ② 数字
+  section('2', '数字（12/4〜' + d.through + '）', '');
+  var tiles = el('div', { class: 'tiles' });
+  [
+    ['使った広告費', yen(T.spend), ['予算 ' + yen(d.budget_limit), '残り ' + yen(d.budget_limit - T.spend)]],
+    ['LPに来た人', num(T.lp, '人'), ['試算 ' + num(d.lp_pace, '人') + '（' + d.through + 'まで）', '広告から ' + num(T.lp - (d.free_total ? d.free_total.lp : 0), '人')]],
+    ['予約フォームまで', num(T.form, '人'), ['LPに来た人の' + (T.form / T.lp * 100).toFixed(1) + '%', '（' + Math.round(T.lp / T.form) + '人に1人）']],
+    ['LPから予約', num(T.done, '件'), ['予約フォームに来た人の' + Math.round(T.done / T.form * 100) + '%', '（' + T.done + '÷' + T.form + '）']]
+  ].forEach(function (x) {
+    var t = el('div', { class: 'tile' });
+    t.appendChild(el('small', null, x[0])); t.appendChild(el('b', null, x[1]));
+    x[2].forEach(function (s) { t.appendChild(el('span', null, s)); });
+    tiles.appendChild(t);
+  });
+  app.appendChild(tiles);
+
+  // ③ 広告ごとの成績
+  section('3', '広告ごとの成績', 'どの広告が、少ないお金で予約につながる人を集めているか');
+  if (best && worst) {
+    var a3 = el('div', { class: 'answer' });
+    a3.appendChild(para([{ hl: best.name }, 'がいちばん安く、予約につながりそうな人1人あたり' + yen(best.per) + '。', { hl: worst.name }, 'はいちばん高く、1人あたり' + yen(worst.per) + '（' + best.name + 'の約' + (worst.per / best.per).toFixed(1) + '倍）です。']));
+    app.appendChild(a3);
+  }
+  var minOf = function (k) { var m = null; rows.forEach(function (r) { if (r[k] != null && (m == null || r[k] < m)) m = r[k]; }); return m; };
+  var mPer = minOf('per'), mForm = minOf('perForm'), mMap = minOf('perMap');
+  var sum = { spend: 0, lp: 0, form: 0, map: 0, done: 0 };
+  var tRows = rows.map(function (r) {
+    ['spend', 'lp', 'form', 'map', 'done'].forEach(function (k) { sum[k] += r.c[k]; });
+    return { cells: [
+      { text: r.name }, { text: yen(r.c.spend) }, { text: num(r.c.lp, '人') },
+      { text: num(r.c.form, '人') }, { text: num(r.c.map, '人') }, { text: num(r.c.done, '件') },
+      { text: r.per ? yen(r.per) : '—', cls: r.per === mPer ? 'best' : '' },
+      { text: r.perForm ? yen(r.perForm) : '—', cls: r.perForm === mForm ? 'best' : '' },
+      { text: r.perMap ? yen(r.perMap) : '—', cls: r.perMap === mMap ? 'best' : '' }
+    ] };
+  });
+  if (d.free_total) tRows.push({ cls: 'dim', cells: [
+    { text: '広告以外' }, { text: '0円' }, { text: num(d.free_total.lp, '人') }, { text: num(d.free_total.form, '人') },
+    { text: num(d.free_total.map, '人') }, { text: num(d.free_total.done, '件') }, { text: '—' }, { text: '—' }, { text: '—' }] });
+  tRows.push({ cls: 'total', cells: [
+    { text: '合計' }, { text: yen(T.spend) }, { text: num(T.lp, '人') }, { text: num(T.form, '人') }, { text: num(T.map, '人') }, { text: num(T.done, '件') },
+    { text: yen(T.spend / (sum.form + sum.map * MAP_W)) }, { text: yen(T.spend / sum.form) }, { text: yen(T.spend / sum.map) }] });
+  app.appendChild(table([['広告'], ['広告費'], ['LPに来た人'], ['予約フォーム'], ['地図'], ['予約'],
+    ['予約につながりそうな人', '1人あたり'], ['予約フォーム', '1人あたり'], ['地図', '1人あたり']], tRows));
+  app.lastChild.classList.add('tight');
+  app.appendChild(el('p', { class: 'note' }, '青＝その列でいちばん安い広告。「予約につながりそうな人」＝予約フォームまで進んだ人＋地図を開いた人×0.25（地図を開いた4人を、予約フォーム1人分と考えた目安）。人数はGA4（LPに来た人だけ）、広告費は各広告の管理画面。予約は数が少ないので、1件で順番が入れかわることがあります。'));
+
+  // ④ 残りの予算
+  section('4', '残り' + left + '日の予算', '今の設定のままだと、12/27にいくらになるか');
+  var a4 = el('div', { class: 'answer' });
+  a4.appendChild(para(['残り' + left + '日で使えるのは', { hl: yen(d.budget_limit - T.spend) }, '。今の設定だと' + yen(fc - T.spend) + '使う見込みで、',
+    over > 0 ? { hl: '約' + yen(over) + 'オーバー' } : { hl: '約' + yen(-over) + 'あまる' }, 'です。' + (over > 0 ? 'どこかの1日の予算を下げる必要があります。' : '')]));
+  app.appendChild(a4);
+  var fRows = fcRows.map(function (x) {
+    return { cells: [{ text: SHORT[x.c.key] }, { text: x.c.key === 'meta' ? '通算の残り' : yen(x.daily) }, { text: yen(x.c.spend) }, { text: yen(x.add) }, { text: yen(x.end) }] };
+  });
+  fRows.push({ cls: 'total', cells: [{ text: '合計' }, { text: '' }, { text: yen(T.spend) }, { text: yen(fc - T.spend) }, { text: yen(fc) }] });
+  fRows.push({ cls: 'dim', cells: [{ text: '予算' }, { text: '' }, { text: '' }, { text: yen(d.budget_limit - T.spend) }, { text: yen(d.budget_limit) }] });
+  app.appendChild(table([['広告'], ['今の1日の予算'], [d.through + 'までに使った'], ['残り' + left + '日の予定'], ['12/27までの見込み']], fRows));
+  app.appendChild(el('p', { class: 'note' }, '残りの予定＝今の1日の予算×' + left + '日（メタは通算の予算の残り）。Google広告（P-MAX・Google検索）は日によって予算より多く使うので、実際は数千円ふえることがあります。予算は当初319,200円＋週末用27,000円＝346,200円。'));
+
+  // ⑤ お店の売上
+  if (T.slips) {
+    section('5', 'お店の売上（全店）', 'ウィンターのクーポン（DM・チラシ・セール割引）を使った伝票');
+    var t5 = el('div', { class: 'tiles' });
+    [['売上（税抜）', '約' + Math.round(T.sales / 10000).toLocaleString('ja-JP') + '万円', [yen(T.sales), '1枚あたり ' + yen(T.sales / T.slips)]],
+     ['伝票', num(T.slips, '枚'), ['1日あたり ' + (T.slips / T.sales_days).toFixed(1) + '枚']],
+     ['新規のお客さん', num(T.new, '人'), ['伝票の' + Math.round(T.new / T.slips * 100) + '%']],
+     ['40歳以上の新規', num(T.new40, '人'), ['新規の' + Math.round(T.new40 / T.new * 100) + '%']]
+    ].forEach(function (x) {
+      var t = el('div', { class: 'tile' });
+      t.appendChild(el('small', null, x[0])); t.appendChild(el('b', null, x[1]));
+      x[2].forEach(function (s) { t.appendChild(el('span', null, s)); });
+      t5.appendChild(t);
+    });
+    app.appendChild(t5);
+    app.appendChild(el('p', { class: 'note' }, 'データライザーから毎朝自動で入れています（前の日の分まで）。LPを見て来た人だけの売上ではなく、全店の合計です。'));
+  }
+
+  // ⑥ 次にやること
+  if (d.next_actions && d.next_actions.length) {
+    section(T.slips ? '6' : '5', '次にやること', '');
+    var ul = el('ul', { class: 'list' });
+    d.next_actions.forEach(function (x) { var li = el('li'); li.appendChild(el('b', null, x[0])); li.appendChild(el('span', null, x[1])); ul.appendChild(li); });
+    app.appendChild(ul);
+  }
+
+  // くわしく
+  var det = el('details'); det.appendChild(el('summary', null, 'くわしく見る（日ごとの記録・LPから予約した人）'));
+  det.appendChild(el('h3', null, '日ごとの記録'));
+  var dRows = d.daily.map(function (r) {
+    var sp = 0; Object.keys(r.ads).forEach(function (k) { sp += r.ads[k] || 0; });
+    var s = d.sales_by_date && d.sales_by_date[r.date];
+    return { cells: [{ text: r.date + '（' + r.dow + '）' }, { text: yen(sp) }, { text: num(r.lp, '人') }, { text: num(r.form, '人') }, { text: num(r.map, '人') }, { text: num(r.done, '件') }, { text: s ? yen(s.sales) : '—' }] };
+  });
+  dRows.push({ cls: 'total', cells: [{ text: '合計' }, { text: yen(T.spend) }, { text: num(T.lp, '人') }, { text: num(T.form, '人') }, { text: num(T.map, '人') }, { text: num(T.done, '件') }, { text: T.sales ? yen(T.sales) : '—' }] });
+  det.appendChild(table([['日付'], ['広告費'], ['LPに来た人'], ['予約フォーム'], ['地図'], ['予約'], ['売上（全店）']], dRows));
+  det.appendChild(el('h3', null, 'LPから予約した人'));
+  var bRows = [];
+  d.daily.forEach(function (r) {
+    if (!r.by) return;
+    Object.keys(r.by).forEach(function (k) { var v = r.by[k]; for (var i = 0; v && i < v[2]; i++) bRows.push({ cells: [{ text: r.date + '（' + r.dow + '）' }, { text: SHORT[k] || '広告以外', cls: 'left' }] }); });
+  });
+  det.appendChild(table([['日付'], ['LPに来た入口']], bRows));
+  det.appendChild(el('p', { class: 'note' }, 'GA4で「予約完了の画面が表示された」数です。テストの予約などが入っていないかは、予約の管理画面で確かめます。'));
+  app.appendChild(det);
+}).catch(function (e) {
+  var m = document.getElementById('app'); if (m) m.textContent = '読みこめませんでした：' + e.message;
+});
+</script>
+</body>
+</html>
