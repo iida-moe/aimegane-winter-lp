@@ -195,6 +195,29 @@ ReportGate('data.enc').then(function (text) {
     return { node: w };
   }
 
+  // 予約完了（広告から来た人）の一覧
+  // ① サイト全体：広告から来た訪問で予約した人（最初に見たページがLPなら「LPから予約」）
+  // ② LPのファネル：広告からLPを見た人が、その日のうちに別の訪問で予約した分（①に入っていないもの）
+  var BK = (function () {
+    var list = [], CH = { meta: 'メタ', pmax: 'P-MAX', gsearch: 'Google検索', ysearch: 'Yahoo!検索' };
+    var site = (d.goals && d.goals.bookings) || [];
+    site.forEach(function (b) {
+      var isLp = b.landing.indexOf('/lp-winter2026') === 0;
+      list.push({ date: b.date, key: b.key, name: CH[b.key] || b.key, route: isLp ? 'LPから予約' : 'LPを見ずに予約', page: isLp ? 'LP' : b.landing, lp: isLp });
+    });
+    d.daily.forEach(function (r) {
+      if (!r.by) return;
+      Object.keys(CH).forEach(function (k) {
+        var v = r.by[k]; if (!v || !v[2]) return;
+        var s = site.filter(function (b) { return b.date === r.date && b.key === k && b.landing.indexOf('/lp-winter2026') === 0; }).length;
+        for (var i = s; i < v[2]; i++) list.push({ date: r.date, key: k, name: CH[k], route: 'LPを見たあと、別の訪問で予約', page: 'LP', lp: true });
+      });
+    });
+    var n = function (x) { return x.split('/').map(Number); };
+    list.sort(function (a, b) { var x = n(a.date), y = n(b.date); return x[0] - y[0] || x[1] - y[1]; });
+    return { list: list, lp: list.filter(function (x) { return x.lp; }).length, other: list.filter(function (x) { return !x.lp; }).length };
+  })();
+
   // 12/27までの広告費の見込み
   // P-MAX・Google検索・Yahoo!＝今設定している1日の予算（budget_days）× 残りの日数／メタ＝通算の上限（meta_cap）− 使った金額
   var FC = (function () {
@@ -263,7 +286,7 @@ ReportGate('data.enc').then(function (text) {
     ['12/27までの見込み', '約' + yen(FC.total), ['予算より ' + (FC.left >= 0 ? '約' + yen(FC.left) + '少ない' : '約' + yen(-FC.left) + '多い'), '（今の1日の予算のまま使った場合）']],
     ['LPに来た人', num(T.lp, '人'), ['試算より ' + num(Math.abs(d.lp_pace - T.lp), '人') + (T.lp <= d.lp_pace ? '少ない' : '多い'), d.through + 'までの試算 ' + num(d.lp_pace, '人')]],
     ['予約につながりそうな人', '約' + num(Math.round(SUM.mkAll), '人'), ['予約フォーム ' + num(T.form, '人'), '＋地図 ' + num(T.map, '人') + '×' + MAP_W]],
-    ['予約完了', num(T.done, '件'), ['予約フォームに来た人の' + (T.form ? Math.round(T.done / T.form * 100) : 0) + '%', '（' + T.done + '÷' + T.form + '）']]
+    ['予約完了（広告から）', num(BK.list.length, '件'), ['LPを見てから予約 ' + BK.lp + '件', 'LPを見ずに予約 ' + BK.other + '件']]
   ].forEach(function (x) {
     var t = el('div', { class: 'tile' });
     t.appendChild(el('small', null, x[0])); t.appendChild(el('b', null, x[1]));
@@ -284,7 +307,7 @@ ReportGate('data.enc').then(function (text) {
       var part = b.days < 7 ? '（今週はまだ' + b.days + '日分）' : '';
       li.push(['週ごとの変化', '1日あたりの予約フォームは ' + a.f1.toFixed(1) + '人（' + SUM.md(a.st) + '〜' + SUM.md(a.en) + '）→ ' + b.f1.toFixed(1) + '人（' + SUM.md(b.st) + '〜）。1人あたりの費用は ' + yen(Math.round(a.per)) + ' → ' + yen(Math.round(b.per)) + (b.per > a.per ? 'で、高くなった' : 'で、安くなった') + part]);
     }
-    li.push(['予約', '予約完了は' + T.done + '件。予約フォームの中では ' + (T.form_steps ? T.form_steps.map(function (x) { return x[0] + ' ' + x[1] + '人'; }).join(' → ') : '') + ' と、途中でやめる人が多い']);
+    li.push(['予約', '広告から来た人の予約完了は' + BK.list.length + '件（LPを見てから予約' + BK.lp + '件・LPを見ずにお店のページなどから予約' + BK.other + '件）。予約フォームの中では ' + (T.form_steps ? T.form_steps.map(function (x) { return x[0] + ' ' + x[1] + '人'; }).join(' → ') : '') + ' と、途中でやめる人が多い']);
     li.push(['売上', T.sales == null ? '確認中' : (T.slips ? yen(T.sales) + '。ウィンターのクーポンを使った伝票は' + num(T.slips, '枚') + '（1枚あたり' + yen(Math.round(T.sales / T.slips)) + '）で、そのうち新規のお客さんは' + num(T.new, '枚') + '（' + Math.round(T.new / T.slips * 100) + '%＝' + T.new + '÷' + T.slips + '）。全店の合計で、広告から来た人だけの売上ではない' + (T.new40 != null ? '。ねらったお客さん（40歳以上の新規）の伝票は' + num(T.new40, '枚') + '（新規の' + Math.round(T.new40 / T.new * 100) + '%＝' + T.new40 + '÷' + T.new + '）で、1日あたり' + (T.new40 / T.sales_days).toFixed(1) + '枚（' + T.new40 + '÷' + T.sales_days + '日）。ザセールは1日6.4枚、ブラックフライデーは1日3.6枚（くらべ方のちがいは「くわしく見る」の年代の表の下）' : '') : yen(T.sales) + '（' + (T.sales_note || '') + '）')]);
     app.appendChild(el('h2', null, 'わかったこと'));
     var ul = el('ul', { class: 'facts' });
@@ -580,6 +603,12 @@ ReportGate('data.enc').then(function (text) {
     })), rows);
     gt.classList.add('goaltable'); app.appendChild(gt);
     app.appendChild(el('p', { class: 'note' }, '※人数はGA4（そのゴールまで進んだ人の数）、広告費は各広告の管理画面。予約完了と電話予約ボタンは1〜3件しかないので、くらべる材料にはしていません。'));
+    if (BK.list.length) {
+      app.appendChild(el('h2', null, '予約完了の一覧（広告から来た人・12/4〜' + d.goals.through + '）'));
+      app.appendChild(el('p', { class: 'lead' }, 'GA4で「予約完了の画面が表示された」人を1件ずつならべています。テストの予約や二重予約が入っている可能性があるので、予約の管理画面と照らし合わせて確かめます。'));
+      app.appendChild(table([{ label: '日付' }, { label: '広告' }, { label: '予約までの流れ' }, { label: '最初に見たページ' }],
+        BK.list.map(function (x) { return { cells: [{ text: x.date }, { text: x.name }, { text: x.route }, { text: x.page }] }; })));
+    }
   })();
 
   // ここから下は「くわしく」（クリックで開く）

@@ -228,7 +228,24 @@ def apply_goals(data, today):
         g = GOAL_EVENTS.get(ev) or (GOAL_CTA.get(loc) if ev == 'lp_cta_click' else None)
         if k in by and g:
             by[k][g] += int(r.metric_values[0].value)
-    new = {'through': label(last), 'by': by}
+    # 予約完了の1件ずつ（広告から来た訪問で予約した人）。最初に見たページでLP経由かを見分ける
+    f = ga.FilterExpression(filter=ga.Filter(field_name='eventName', string_filter=ga.Filter.StringFilter(
+        match_type='EXACT', value='booking_complete')))
+    res = client.run_report(ga.RunReportRequest(
+        property=PROPERTY, date_ranges=rng,
+        dimensions=[ga.Dimension(name='date'), ga.Dimension(name='sessionCampaignName'),
+                    ga.Dimension(name='sessionSourceMedium'), ga.Dimension(name='landingPage')],
+        metrics=[ga.Metric(name='totalUsers')], dimension_filter=f, limit=10000))
+    bookings = []
+    for r in res.rows:
+        day, camp, sm, land = (v.value for v in r.dimension_values)
+        k = bucket(camp, sm)
+        if k in by:
+            day = dt.datetime.strptime(day, '%Y%m%d').date()
+            for _ in range(int(r.metric_values[0].value)):
+                bookings.append({'date': label(day), 'key': k, 'landing': land})
+    bookings.sort(key=lambda b: tuple(int(x) for x in b['date'].split('/')))
+    new = {'through': label(last), 'by': by, 'bookings': bookings}
     print('ゴール（サイト全体）', json.dumps(new, ensure_ascii=False))
     if data.get('goals') == new:
         return False
