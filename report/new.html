@@ -45,6 +45,8 @@
   td.best { color: var(--blue); font-weight: 700; }
   td.left { text-align: left; }
   .bk th, .bk td { text-align: left; }
+  .bk td:last-child { white-space: normal; min-width: 16em; line-height: 1.6; }
+  .bk th:nth-child(2), .bk td:nth-child(2) { white-space: nowrap; }
   .note { color: var(--sub); font-size: 12px; margin: 8px 0 0; line-height: 1.7; }
   ul.list { margin: 0; padding: 0; list-style: none; }
   ul.list li { padding: 12px 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 9em 1fr; gap: 12px; }
