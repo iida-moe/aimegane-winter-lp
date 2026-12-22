@@ -73,6 +73,15 @@
   ul.facts .ln + .ln { margin-top: 2px; }
   @media (max-width: 600px) { ul.facts li { grid-template-columns: 1fr; gap: 2px; } .sumlead { font-size: 17px; } .summary { padding: 18px 18px; } .tile { padding: 14px 14px 12px; } .tile b { font-size: 22px; white-space: nowrap; } .tile span { font-size: 12px; } }
   details.more { margin: 48px 0 0; border-top: 2px solid var(--line); }
+  /* 上部の目次ボタン */
+  .jump { margin: 0 0 28px; }
+  .jump small { display: block; font-size: 12px; color: #777; margin: 10px 0 6px; }
+  .jump .row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .jump a { display: inline-block; border: 1px solid #c9d6f2; border-radius: 999px; padding: 7px 14px; font-size: 14px; line-height: 1.3; color: var(--accent); background: #fff; text-decoration: none; }
+  .jump a:hover { background: #eef3fc; }
+  h2 { scroll-margin-top: 16px; }
+  .totop { position: fixed; right: 16px; bottom: 16px; z-index: 20; border: 1px solid #c9d6f2; border-radius: 999px; padding: 10px 16px; font-size: 14px; color: var(--accent); background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.12); text-decoration: none; display: none; }
+  .totop.show { display: block; }
   details.more > summary { cursor: pointer; list-style: none; padding: 16px 4px; font-weight: 700; color: var(--accent); font-size: 15px; }
   details.more > summary::-webkit-details-marker { display: none; }
   details.more > summary::before { content: '＋ '; }
@@ -906,6 +915,35 @@ ReportGate('data.enc').then(function (text) {
   ], d.bookings.map(function (b) {
     return { cells: [ { text: b.no + '人目' }, { text: b.channel, cls: 'memo' }, { text: b.booked }, { text: b.store }, { text: b.status, cls: 'memo' } ] };
   })));
+
+  // 上部の目次ボタン（見出しへとぶ。「くわしく見る」の中なら開いてからとぶ）
+  (function () {
+    var root = document.getElementById('app');
+    var nav = el('nav', { class: 'jump', 'aria-label': 'このレポートの目次' });
+    var rows = { top: el('div', { class: 'row' }), more: el('div', { class: 'row' }) };
+    function go(target, ev) {
+      ev.preventDefault();
+      var dt = target.closest('details'); if (dt && !dt.open) dt.open = true;
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    var sum = root.querySelector('.summary');
+    if (sum) { var a0 = el('a', { href: '#' }, 'ひとことで・数字'); a0.addEventListener('click', function (e) { go(sum, e); }); rows.top.appendChild(a0); }
+    root.querySelectorAll('h2').forEach(function (h, i) {
+      h.id = h.id || 'sec' + i;
+      var label = h.textContent.split('：')[0].split('（')[0];
+      var a = el('a', { href: '#' + h.id }, label);
+      a.addEventListener('click', function (e) { go(h, e); });
+      (h.closest('details') ? rows.more : rows.top).appendChild(a);
+    });
+    nav.appendChild(el('small', null, 'とびたいところを押してください'));
+    nav.appendChild(rows.top);
+    if (rows.more.children.length) { nav.appendChild(el('small', null, 'くわしく見る（押すと開きます）')); nav.appendChild(rows.more); }
+    root.insertBefore(nav, root.firstChild);
+    var up = el('a', { href: '#', class: 'totop' }, '↑ 目次へ');
+    up.addEventListener('click', function (e) { e.preventDefault(); nav.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    document.body.appendChild(up);
+    window.addEventListener('scroll', function () { up.classList.toggle('show', window.scrollY > nav.offsetTop + 600); }, { passive: true });
+  })();
 
   // 長い説明は1文ずつ改行する（かっこの中の「。」では切らない）
   document.getElementById('app').querySelectorAll('p.lead, ul.facts li > span').forEach(function (node) {
