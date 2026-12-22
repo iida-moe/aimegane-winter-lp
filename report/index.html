@@ -242,7 +242,7 @@ ReportGate('data.enc').then(function (text) {
   var tiles = el('div', { class: 'tiles' });
   [
     ['使った広告費', yen(T.spend), ['予定より ' + yen(Math.abs(SUM.gap)) + (SUM.gap >= 0 ? '少ない' : '多い'), d.through + 'までの予定 ' + yen(d.budget_pace) + (uptoAll ? '（' + uptoAll + '）' : '')]],
-    ['12/27までの見込み', '約' + yen(FC.total), ['予算より ' + (FC.left >= 0 ? '約' + yen(FC.left) + '少ない' : '約' + yen(-FC.left) + '多い'), '予算 ' + yen(d.budget_limit)]],
+    ['12/27までの見込み', '約' + yen(FC.total), ['予算より ' + (FC.left >= 0 ? '約' + yen(FC.left) + '少ない' : '約' + yen(-FC.left) + '多い'), '予算 ' + yen(d.budget_limit)].concat(d.budget_original ? ['当初の予算 ' + yen(d.budget_original) + 'より ' + (d.budget_original - FC.total >= 0 ? '約' + yen(d.budget_original - FC.total) + '少ない' : '約' + yen(FC.total - d.budget_original) + '多い')] : [])],
     ['予約につながりそうな人', '約' + num(Math.round(SUM.mkAll), '人'), ['予約フォーム ' + num(T.form, '人'), '＋地図 ' + num(T.map, '人') + '×' + MAP_W]],
     ['予約完了', num(T.done, '件'), ['予約フォームに来た人の' + (T.form ? Math.round(T.done / T.form * 100) : 0) + '%', '（' + T.done + '÷' + T.form + '）']]
   ].forEach(function (x) {
@@ -257,7 +257,7 @@ ReportGate('data.enc').then(function (text) {
   // わかったこと（自動）
   (function () {
     var li = [];
-    li.push(['お金', '使った広告費は ' + yen(T.spend) + '。' + d.through + 'までの予定（' + yen(d.budget_pace) + '）より ' + yen(Math.abs(SUM.gap)) + (SUM.gap >= 0 ? '少ない' : '多い') + '。今の1日の予算のまま12/27まで使うと約' + yen(FC.total) + 'で、予算' + yen(d.budget_limit) + 'より' + (FC.left >= 0 ? '約' + yen(FC.left) + '少ない' : '約' + yen(-FC.left) + '多い') + '。Google広告は日によって予算より多く使うので、数千円ふえることがある']);
+    li.push(['お金', '使った広告費は ' + yen(T.spend) + '。' + d.through + 'までの予定（' + yen(d.budget_pace) + '）より ' + yen(Math.abs(SUM.gap)) + (SUM.gap >= 0 ? '少ない' : '多い') + '。今の1日の予算のまま12/27まで使うと約' + yen(FC.total) + 'で、予算' + yen(d.budget_limit) + 'より' + (FC.left >= 0 ? '約' + yen(FC.left) + '少ない' : '約' + yen(-FC.left) + '多い') + '。' + (d.budget_original ? '当初の予算' + yen(d.budget_original) + '（週末用を足す前）とくらべると' + (d.budget_original - FC.total >= 0 ? '約' + yen(d.budget_original - FC.total) + '少ない' : '約' + yen(FC.total - d.budget_original) + '多い') + '。' : '') + 'Google広告は日によって予算より多く使うので、数千円ふえることがある']);
     if (SUM.best && SUM.worst) li.push(['媒体', '1人あたりの費用（広告費÷予約につながりそうな人の数）は、' + d.channels.map(function (c) { var m = mikomi(c.form, c.map); return { n: c, p: m ? c.spend / m : null }; }).filter(function (x) { return x.p; }).sort(function (a, b) { return a.p - b.p; }).map(function (x) { return SUM.name({ c: x.n }) + ' ' + yen(Math.round(x.p)); }).join('・') + '。人数が少ないので、1〜2人で順番が入れかわることがある']);
     var W = SUM.weeks;
     if (W.length >= 2) {
@@ -305,6 +305,11 @@ ReportGate('data.enc').then(function (text) {
     function planAt(i) { return d.budget_limit / N * (i + 1); }
     svg.appendChild(s('line', { x1: X(0), y1: Y(planAt(0)), x2: X(N - 1), y2: Y(d.budget_limit), stroke: GRAY, 'stroke-width': 1.5, 'stroke-dasharray': '6 4' }));
     var bl = s('text', { x: ml + pw + 8, y: Y(d.budget_limit) - 4, 'font-size': 12, fill: GRAY }); bl.textContent = '予算 ' + yen(d.budget_limit); svg.appendChild(bl);
+    // 当初の予算（週末用を足す前）の横線
+    if (d.budget_original) {
+      svg.appendChild(s('line', { x1: ml, x2: ml + pw, y1: Y(d.budget_original), y2: Y(d.budget_original), stroke: '#b0b0b0', 'stroke-width': 1 }));
+      var ol = s('text', { x: ml + pw + 8, y: Y(d.budget_original) + 22, 'font-size': 12, fill: GRAY }); ol.textContent = '当初の予算 ' + yen(d.budget_original); svg.appendChild(ol);
+    }
     // 見込み（点線）
     svg.appendChild(s('line', { x1: X(lastI), y1: Y(cum[lastI]), x2: X(N - 1), y2: Y(FC.total), stroke: BLUE, 'stroke-width': 2, 'stroke-dasharray': '2 5', 'stroke-linecap': 'round' }));
     // 実際（実線）
@@ -353,9 +358,9 @@ ReportGate('data.enc').then(function (text) {
     var P = FC.parts;
     app.appendChild(el('p', { class: 'lead' }, '青の実線が実際に使った広告費の合計、灰色の点線が予算の日割り（全体' + yen(d.budget_limit) + '÷' + N + '日を毎日積み上げた線）です。青い線が灰色の線より下なら、予定より少なく使っています。青の点々は12/27までの見込みで、' + fcText() + '。'
       + '見込みの出し方：P-MAX・Google検索・Yahoo!は今の1日の予算（P-MAX ' + yen(P.pmax.avg) + '・Google検索 ' + yen(P.gsearch.avg) + '・Yahoo! ' + yen(P.ysearch.avg) + '）× 残り' + FC.rest + '日、'
-      + 'メタは通算の上限まで（残り約' + yen(Math.round(P.meta.add / 100) * 100) + '）。Google広告は日によって予算より多く使うので、数千円多くなることがあります。12/27にGoogle検索とP-MAXを止めるのが遅れると、そのぶん増えます。'));
+      + 'メタは通算の上限まで（残り約' + yen(Math.round(P.meta.add / 100) * 100) + '）。' + (d.budget_original ? '細い灰色の横線は当初の予算' + yen(d.budget_original) + '（週末用の' + yen(d.budget_limit - d.budget_original) + 'を足す前）で、見込みは当初の予算より' + (d.budget_original - FC.total >= 0 ? '約' + yen(d.budget_original - FC.total) + '少ない' : '約' + yen(FC.total - d.budget_original) + '多い') + 'です。' : '') + 'Google広告は日によって予算より多く使うので、数千円多くなることがあります。12/27にGoogle検索とP-MAXを止めるのが遅れると、そのぶん増えます。'));
     var lg = el('div', { class: 'legend' });
-    [['実際の広告費（合計）', '2px solid ' + BLUE], ['12/27までの見込み', '2px dotted ' + BLUE], ['予算の日割り', '2px dashed ' + GRAY]].forEach(function (x) {
+    [['実際の広告費（合計）', '2px solid ' + BLUE], ['12/27までの見込み', '2px dotted ' + BLUE], ['予算の日割り', '2px dashed ' + GRAY]].concat(d.budget_original ? [['当初の予算', '1px solid #b0b0b0']] : []).forEach(function (x) {
       var it = el('span'), sw = el('i'); sw.style.cssText = 'width:18px;height:0;border-radius:0;border-top:' + x[1] + ';vertical-align:3px;';
       it.appendChild(sw); it.appendChild(document.createTextNode(x[0])); lg.appendChild(it);
     });
