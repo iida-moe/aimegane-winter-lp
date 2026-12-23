@@ -437,8 +437,29 @@ def apply_lp_funnel(data, today):
             act_by[bucket(c)] += v
     act_by['free'] += max(0, act_total - sum(act_by.values()))
 
+    # LPの店舗検索の「Web予約」ボタンを押した人（LPのあと・媒体ごと）。予約何件分（見込み）の計算に使う
+    res = client.run_funnel_report(ga_a.RunFunnelReportRequest(
+        property=PROPERTY,
+        date_ranges=[ga_a.DateRange(start_date=START.isoformat(), end_date=last.isoformat())],
+        funnel=ga_a.Funnel(steps=[ga_a.FunnelStep(name='lp', filter_expression=lp),
+                                  ga_a.FunnelStep(name='web', filter_expression=cta('store_web'))]),
+        funnel_breakdown=ga_a.FunnelBreakdown(
+            breakdown_dimension=ga_a.Dimension(name='sessionCampaignName'), limit=15)))
+    web_total, web_by = 0, {k: 0 for k in KEYS}
+    for r in res.funnel_table.rows:
+        st, c = r.dimension_values[0].value, r.dimension_values[1].value
+        if st != '2. web':
+            continue
+        v = int(r.metric_values[0].value)
+        if c == 'RESERVED_TOTAL':
+            web_total = v
+        else:
+            web_by[bucket(c)] += v
+    web_by['free'] += max(0, web_total - sum(web_by.values()))
+
     new = {'through': label(last), 'done': total, 'done_by': by, 'later': later,
-           'bookings': books, 'shop': shop_total, 'shop_by': shop_by, 'act': act_total, 'act_by': act_by}
+           'bookings': books, 'shop': shop_total, 'shop_by': shop_by, 'act': act_total, 'act_by': act_by,
+           'web': web_total, 'web_by': web_by}
     print('ファネル（期間まとめ）', json.dumps(new, ensure_ascii=False))
     if data.get('lp_funnel') == new:
         return False
@@ -778,6 +799,11 @@ def recompute(data, today):
             for c in data['channels']:
                 c['act'] = lf['act_by'].get(c['key'], 0)
             F['act'] = lf['act_by'].get('free', 0)
+        if 'web_by' in lf:  # LPの「Web予約」ボタンを押した人
+            T['web'] = lf['web']
+            for c in data['channels']:
+                c['web'] = lf['web_by'].get(c['key'], 0)
+            F['web'] = lf['web_by'].get('free', 0)
 
 
 def update(data, today, dry=False):
