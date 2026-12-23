@@ -45,6 +45,7 @@
   td.best { color: var(--blue); font-weight: 700; }
   td.left { text-align: left; }
   .bk th, .bk td { text-align: left; }
+  td.sub { color: #888; }
   .bk td:last-child { white-space: normal; min-width: 16em; line-height: 1.6; }
   .bk th:nth-child(2), .bk td:nth-child(2) { white-space: nowrap; }
   .note { color: var(--sub); font-size: 12px; margin: 8px 0 0; line-height: 1.7; }
@@ -134,9 +135,8 @@ ReportGate('data.enc').then(function (text) {
   document.getElementById('meta').textContent = '期間 ' + d.period + '　｜　' + d.through + 'までの数字（あと' + left + '日）　｜　' + d.updated + ' 更新';
 
   var SHORT = { meta: 'メタ', pmax: 'P-MAX', gsearch: 'Google検索', ysearch: 'Yahoo!' };
-  // 予約・来店の見込み＝予約完了×1＋地図×0.25＋お店のページ×0.1（社内で決めた目安）
-  var MAP_W = 0.25, SHOP_W = 0.1;
-  var mikomi = function (x) { return (x.done || 0) + (x.map || 0) * MAP_W + (x.shop || 0) * SHOP_W; };
+  // 来店につながる行動をした人＝LPのあとに、お店のページ・地図・予約フォーム（Web予約ボタン）のどれかをした人（重なりは1人）。予約完了とは別に見る
+  var mikomi = function (x) { return x.act || 0; };
   var rows = C.map(function (c) {
     var mk = mikomi(c);
     return { c: c, name: SHORT[c.key], mk: mk, per: mk ? c.spend / mk : null };
@@ -161,7 +161,7 @@ ReportGate('data.enc').then(function (text) {
     over > 0 ? { hl: '約' + yen(Math.round(over / 100) * 100) + 'の超過見込み' } : { hl: '予算内に収まる見込み' }]);
   srow('LP訪問数', [{ hl: num(T.lp, '人') }, '（計画' + num(d.lp_pace, '人') + '・達成率' + Math.round(T.lp / d.lp_pace * 100) + '%）']);
   srow('予約', ['予約フォーム到達 ' + num(T.form, '人') + '、', { hl: '予約完了 ' + num(T.done, '件') }, '（完了率' + Math.round(T.done / T.form * 100) + '%）']);
-  if (best && worst) srow('媒体効率', ['最も効率が良いのは', { hl: best.name }, '（予約・来店の見込み1件あたり' + yen(best.per) + '）、最も費用がかかっているのは', { hl: worst.name }, '（同' + yen(worst.per) + '）']);
+  if (best && worst) srow('媒体効率', ['最も効率が良いのは', { hl: best.name }, '（来店につながる行動 1人あたり' + yen(best.per) + '）、最も費用がかかっているのは', { hl: worst.name }, '（同' + yen(worst.per) + '）']);
   if (T.slips) srow('店舗実績', ['クーポン利用 ', { hl: num(T.slips, '件') }, '・売上 約' + Math.round(T.sales / 10000).toLocaleString('ja-JP') + '万円（うち新規' + num(T.new, '人') + '）']);
   app.appendChild(sm);
 
@@ -185,27 +185,32 @@ ReportGate('data.enc').then(function (text) {
   section('3', '媒体別の成績', '');
   if (best && worst) {
     var a3 = el('div', { class: 'answer' });
-    a3.appendChild(para(['予約・来店の見込み1件あたりの費用は', { hl: best.name }, 'が最も低く' + yen(best.per) + '。', { hl: worst.name }, 'が最も高く' + yen(worst.per) + '（' + best.name + 'の約' + (worst.per / best.per).toFixed(1) + '倍）です。']));
+    a3.appendChild(para(['来店につながる行動をした人 1人あたりの費用は', { hl: best.name }, 'が最も低く' + yen(best.per) + '。', { hl: worst.name }, 'が最も高く' + yen(worst.per) + '（' + best.name + 'の約' + (worst.per / best.per).toFixed(1) + '倍）です。']));
     app.appendChild(a3);
   }
-  var mPer = null; rows.forEach(function (r) { if (r.per != null && (mPer == null || r.per < mPer)) mPer = r.per; });
-  var sum = { spend: 0, lp: 0, form: 0, done: 0, map: 0, shop: 0 };
-  var cellsOf = function (name, x, spend, per, cls) {
-    return [{ text: name }, { text: yen(spend) }, { text: num(x.lp, '人') }, { text: num(x.form, '人') }, { text: num(x.done, '件') },
-      { text: num(x.map, '人') }, { text: x.shop == null ? '—' : num(x.shop, '人') },
-      { text: (Math.round(mikomi(x) * 100) / 100).toLocaleString('ja-JP') + '件' },
-      { text: per ? yen(per) : '—', cls: cls || '' }];
+  var mPer = null, mDone = null;
+  rows.forEach(function (r) {
+    r.perDone = r.c.done ? r.c.spend / r.c.done : null;
+    if (r.per != null && (mPer == null || r.per < mPer)) mPer = r.per;
+    if (r.perDone != null && (mDone == null || r.perDone < mDone)) mDone = r.perDone;
+  });
+  var sum = { spend: 0, lp: 0, form: 0, done: 0, map: 0, shop: 0, act: 0 };
+  var cellsOf = function (name, x, spend, per, cls, perDone, clsDone) {
+    return [{ text: name }, { text: yen(spend) }, { text: num(x.lp, '人') },
+      { text: num(x.done, '件') }, { text: perDone ? yen(perDone) : '—', cls: clsDone || '' },
+      { text: x.act == null ? '—' : num(x.act, '人') }, { text: per ? yen(per) : '—', cls: cls || '' },
+      { text: x.shop == null ? '—' : num(x.shop, '人'), cls: 'sub' }, { text: num(x.map, '人'), cls: 'sub' }, { text: num(x.form, '人'), cls: 'sub' }];
   };
   var tRows = rows.map(function (r) {
     Object.keys(sum).forEach(function (k) { sum[k] += (k === 'spend' ? r.c.spend : r.c[k]) || 0; });
-    return { cells: cellsOf(r.name, r.c, r.c.spend, r.per, r.per === mPer ? 'best' : '') };
+    return { cells: cellsOf(r.name, r.c, r.c.spend, r.per, r.per === mPer ? 'best' : '', r.perDone, r.perDone === mDone ? 'best' : '') };
   });
   if (d.free_total) tRows.push({ cls: 'dim', cells: cellsOf('広告以外', d.free_total, 0, null) });
-  tRows.push({ cls: 'total', cells: cellsOf('広告の合計', sum, sum.spend, mikomi(sum) ? sum.spend / mikomi(sum) : null) });
-  app.appendChild(table([['媒体'], ['広告費'], ['LP訪問数'], ['予約フォーム'], ['予約完了'], ['地図'], ['お店のページ'],
-    ['予約・来店の見込み'], ['見込み', '1件あたり']], tRows));
+  tRows.push({ cls: 'total', cells: cellsOf('広告の合計', sum, sum.spend, mikomi(sum) ? sum.spend / mikomi(sum) : null, '', sum.done ? sum.spend / sum.done : null) });
+  app.appendChild(table([['媒体'], ['広告費'], ['LP訪問数'], ['予約完了'], ['予約完了', '1件あたり'],
+    ['来店につながる行動'], ['行動', '1人あたり'], ['内訳', 'お店のページ'], ['内訳', '地図'], ['内訳', '予約フォーム']], tRows));
   app.lastChild.classList.add('tight');
-  app.appendChild(el('p', { class: 'note' }, '青字：最も費用が低い媒体。予約・来店の見込み＝予約完了×1＋地図×0.25＋お店のページ×0.1（地図0.25・お店のページ0.1は社内で決めた目安）。見込み1件あたり＝広告費÷予約・来店の見込み。人数はGA4（LPを見た人のみ）、広告費は各媒体の管理画面の数値。'));
+  app.appendChild(el('p', { class: 'note' }, '青字：各列で最も費用が低い媒体。予約完了と来店につながる行動は別々に見ています。来店につながる行動＝LPを見たあとに、お店のページ・地図・予約フォーム（Web予約ボタン）のどれかをした人（2つ以上した人も1人）。内訳はそれぞれの人数なので、足しても合計とは一致しません。1件・1人あたり＝広告費÷人数。人数はGA4（LPを見た人のみ）、広告費は各媒体の管理画面の数値。'));
 
   // 予約完了の内訳（1件ずつ）
   var LB = (d.lp_funnel && d.lp_funnel.bookings) || [];
@@ -256,13 +261,13 @@ ReportGate('data.enc').then(function (text) {
     app.appendChild(el('h3', null, '予算の見直し案（' + BP.from + 'から・' + BP.status + '）'));
     var ap = el('div', { class: 'answer' });
     ap.appendChild(para(['Google検索を下げ、Yahoo!に回す案。12/27時点の見込みは' + yen(pTot) + 'で、', pLeft >= 0 ? { hl: '約' + yen(pLeft) + 'の残額見込み' } : { hl: '約' + yen(-pLeft) + 'の超過見込み' },
-      '。予約・来店の見込みは約' + (gain >= 0 ? '＋' : '−') + Math.abs(gain).toFixed(1) + '件の見込みです。']));
+      '。来店につながる行動をした人は約' + (gain >= 0 ? '＋' : '−') + Math.abs(gain).toFixed(0) + '人の見込みです。']));
     app.appendChild(ap);
     app.appendChild(table([['媒体'], ['日予算（現在）'], ['日予算（案）'], ['残り' + left + '日の差'], ['残り' + left + '日の見込み（案）']], pRows));
     var ulp = el('ul', { class: 'list' });
     (BP.why || []).forEach(function (s) { var li = el('li'); li.appendChild(el('b', null, s[0])); li.appendChild(el('span', null, s[1])); ulp.appendChild(li); });
     app.appendChild(ulp);
-    app.appendChild(el('p', { class: 'note' }, '見込みの増減＝予算の差÷各媒体の見込み1件あたりの費用（12/4〜' + d.through + 'の実績）。Google広告は日予算より4〜5%多く使う日があるため、その場合の残額は数百円程度。Yahoo!は管理画面の「インプレッションシェア損失率（予算）」で、予算不足で表示されなかった分があるかを確認してから変更します。'));
+    app.appendChild(el('p', { class: 'note' }, '人数の増減＝予算の差÷各媒体の「来店につながる行動 1人あたり」の費用（12/4〜' + d.through + 'の実績）。Google広告は日予算より4〜5%多く使う日があるため、その場合の残額は数百円程度。Yahoo!は管理画面の「インプレッションシェア損失率（予算）」で、予算不足で表示されなかった分があるかを確認してから変更します。'));
   }
 
   // ⑤ お店の売上

@@ -408,8 +408,37 @@ def apply_lp_funnel(data, today):
             shop_by[bucket(c)] += v
     shop_by['free'] += max(0, shop_total - sum(shop_by.values()))
 
+    # 来店につながる行動をした人（LPのあとに、お店のページ・地図・予約フォーム／Web予約ボタンのどれかをした人。重なりは1人）
+    def cta(loc):
+        return ga_a.FunnelFilterExpression(funnel_event_filter=ga_a.FunnelEventFilter(
+            event_name='lp_cta_click',
+            funnel_parameter_filter_expression=ga_a.FunnelParameterFilterExpression(
+                funnel_parameter_filter=ga_a.FunnelParameterFilter(
+                    event_parameter_name='cta_location',
+                    string_filter=ga_a.StringFilter(match_type='EXACT', value=loc)))))
+    act_step = ga_a.FunnelFilterExpression(or_group=ga_a.FunnelFilterExpressionList(expressions=[
+        ev('店舗ページ'), ev('qualification_view'), cta('store_map'), cta('store_web')]))
+    res = client.run_funnel_report(ga_a.RunFunnelReportRequest(
+        property=PROPERTY,
+        date_ranges=[ga_a.DateRange(start_date=START.isoformat(), end_date=last.isoformat())],
+        funnel=ga_a.Funnel(steps=[ga_a.FunnelStep(name='lp', filter_expression=lp),
+                                  ga_a.FunnelStep(name='act', filter_expression=act_step)]),
+        funnel_breakdown=ga_a.FunnelBreakdown(
+            breakdown_dimension=ga_a.Dimension(name='sessionCampaignName'), limit=15)))
+    act_total, act_by = 0, {k: 0 for k in KEYS}
+    for r in res.funnel_table.rows:
+        st, c = r.dimension_values[0].value, r.dimension_values[1].value
+        if st != '2. act':
+            continue
+        v = int(r.metric_values[0].value)
+        if c == 'RESERVED_TOTAL':
+            act_total = v
+        else:
+            act_by[bucket(c)] += v
+    act_by['free'] += max(0, act_total - sum(act_by.values()))
+
     new = {'through': label(last), 'done': total, 'done_by': by, 'later': later,
-           'bookings': books, 'shop': shop_total, 'shop_by': shop_by}
+           'bookings': books, 'shop': shop_total, 'shop_by': shop_by, 'act': act_total, 'act_by': act_by}
     print('ファネル（期間まとめ）', json.dumps(new, ensure_ascii=False))
     if data.get('lp_funnel') == new:
         return False
@@ -744,6 +773,11 @@ def recompute(data, today):
             for c in data['channels']:
                 c['shop'] = lf['shop_by'].get(c['key'], 0)
             F['shop'] = lf['shop_by'].get('free', 0)
+        if 'act_by' in lf:  # 来店につながる行動をした人（お店のページ・地図・予約フォームのどれか）
+            T['act'] = lf['act']
+            for c in data['channels']:
+                c['act'] = lf['act_by'].get(c['key'], 0)
+            F['act'] = lf['act_by'].get('free', 0)
 
 
 def update(data, today, dry=False):
