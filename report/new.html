@@ -209,9 +209,9 @@ ReportGate('data.enc').then(function (text) {
   if (d.free_total) tRows.push({ cls: 'dim', cells: cellsOf('広告以外', d.free_total, 0, null) });
   tRows.push({ cls: 'total', cells: cellsOf('広告の合計', sum, sum.spend, mikomi(sum) ? sum.spend / mikomi(sum) : null, '', sum.done ? sum.spend / sum.done : null) });
   app.appendChild(table([['媒体'], ['広告費'], ['LP訪問数'], ['予約完了'], ['予約完了', '1件あたり'],
-    ['来店につながる行動'], ['行動', '1人あたり'], ['内訳', 'お店のページ'], ['内訳', '地図'], ['内訳', '予約フォーム']], tRows));
+    ['来店につながる行動'], ['行動', '1人あたり'], ['内訳', 'HPのお店のページ'], ['内訳', '地図'], ['内訳', '予約フォーム']], tRows));
   app.lastChild.classList.add('tight');
-  app.appendChild(el('p', { class: 'note' }, '青字：各列で最も費用が低い媒体。予約完了と来店につながる行動は別々に見ています。来店につながる行動＝LPを見たあとに、お店のページ・地図・予約フォーム（Web予約ボタン）のどれかをした人（2つ以上した人も1人）。内訳はそれぞれの人数なので、足しても合計とは一致しません。1件・1人あたり＝広告費÷人数。人数はGA4（LPを見た人のみ）、広告費は各媒体の管理画面の数値。'));
+  app.appendChild(el('p', { class: 'note' }, '青字：各列で最も費用が低い媒体。予約完了と来店につながる行動は別々に見ています。来店につながる行動＝LPを見たあとに、HPのお店のページ・地図・予約フォーム（Web予約ボタン）のどれかをした人（2つ以上した人も1人）。地図・Web予約ボタンはLPの店舗検索の中のボタン、HPのお店のページはLPを見たあとにホームページで見たページ（LPからのリンクはありません）。内訳はそれぞれの人数なので、足しても合計とは一致しません。1件・1人あたり＝広告費÷人数。人数はGA4（LPを見た人のみ）、広告費は各媒体の管理画面の数値。'));
 
   // 予約完了の内訳（1件ずつ）
   var LB = (d.lp_funnel && d.lp_funnel.bookings) || [];
@@ -227,7 +227,7 @@ ReportGate('data.enc').then(function (text) {
     var withQ = rowsB.filter(function (r) { return r.q; });
     var sameN = withQ.filter(function (r) { return r.q.same; }).length;
     if (withQ.length) app.appendChild(para(['LPを見たその訪問で予約した人 ', { hl: sameN + '件' }, '、いったん離れてから戻ってきて予約した人 ', { hl: (withQ.length - sameN) + '件' }, '。']));
-    var bt = table([['No.'], ['LPを見た日'], ['LPに来た入口'], ['予約した日'], ['予約したときの入口'], ['LPで押したボタン・見たページ']], rowsB.map(function (r, i) {
+    var bt = table([['No.'], ['LPを見た日'], ['LPに来た入口'], ['予約した日'], ['予約したときの入口'], ['LPのあとにしたこと']], rowsB.map(function (r, i) {
       var x = r.x, q = r.q;
       var bkIn = q ? q.bk_in + '\n' + (q.same ? 'LPを見たその訪問で予約' : q.visits + '回目の訪問で予約') : '—';
       return { cells: [{ text: (i + 1) + '' }, { text: q ? q.lp : (x.date || '—') },
@@ -236,7 +236,7 @@ ReportGate('data.enc').then(function (text) {
         { text: (x.routes && x.routes.length) ? x.routes.join('・') : '—' }] };
     }));
     bt.classList.add('bk'); app.appendChild(bt);
-    app.appendChild(el('p', { class: 'note' }, 'LPを見た日・入口・予約した日・予約したときの入口はBigQuery（GA4の元データ）で1人ずつ確認（' + ((d.bq_bookings && d.bq_bookings.until) || '') + 'まで。それ以降の予約は「—」）。「記録なし」はブックマーク・URLの直接入力など、入口の情報が残っていない訪問。押したボタンは、GA4で「LPを見る → そのボタン → 予約完了」の順に進んだかで判定し、押した順番ではなくLPの上からの並びで表示。テスト予約等の有無は予約管理画面で確認します。'));
+    app.appendChild(el('p', { class: 'note' }, 'LPを見た日・入口・予約した日・予約したときの入口はBigQuery（GA4の元データ）で1人ずつ確認（' + ((d.bq_bookings && d.bq_bookings.until) || '') + 'まで。それ以降の予約は「—」）。「記録なし」はブックマーク・URLの直接入力など、入口の情報が残っていない訪問。「LPのあとにしたこと」は、GA4で「LPを見る → その行動 → 予約完了」の順に進んだかで判定し、した順番ではなくLPの上からの並びで表示。HPのお店のページ＝ホームページ（aimegane.com）の店舗一覧・各お店のページ。LPにはお店のページへのリンクはなく、LPを見たあとに検索し直すなどしてホームページで見た人です。テスト予約等の有無は予約管理画面で確認します。'));
   }
 
   // ④ 残りの予算

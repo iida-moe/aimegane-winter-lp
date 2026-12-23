@@ -267,10 +267,10 @@ ROUTES = [(name, _route_cta(loc)) for name, loc in [
     ('いちばん上の「お近くの店舗を探す」', 'fv'), ('価格例のボタン', 'price_card'),
     ('メガネ選びの説明の下のボタン', 'mieruka'), ('画面下の予約バー', 'floating'),
     ('店舗検索（地域を選ぶ）', 'search_submit'), ('店舗検索（現在地）', 'search_geo'),
-    ('お店の地図', 'store_map'), ('お店の電話', 'store_tel')]] + [
-    ('お店のページ', lambda: ga_a.FunnelFilterExpression(
+    ('店舗検索の地図ボタン', 'store_map'), ('店舗検索の電話ボタン', 'store_tel')]] + [
+    ('HPのお店のページ（LPのあと）', lambda: ga_a.FunnelFilterExpression(
         funnel_event_filter=ga_a.FunnelEventFilter(event_name='店舗ページ'))),
-    ('お店のWeb予約ボタン', _route_cta('store_web'))]
+    ('店舗検索のWeb予約ボタン', _route_cta('store_web'))]
 
 
 def apply_lp_funnel(data, today):
