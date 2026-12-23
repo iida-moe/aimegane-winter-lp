@@ -47,7 +47,8 @@
   .bk th, .bk td { text-align: left; }
   td.sub { color: #888; }
   .bk td:last-child { white-space: normal; min-width: 16em; line-height: 1.6; }
-  .bk th:nth-child(2), .bk td:nth-child(2) { white-space: nowrap; }
+  .bk th:nth-child(2), .bk td:nth-child(2), .bk th:nth-child(4), .bk td:nth-child(4) { white-space: nowrap; }
+  .bk td:nth-child(5) { white-space: pre-line; min-width: 13em; line-height: 1.6; }
   .note { color: var(--sub); font-size: 12px; margin: 8px 0 0; line-height: 1.7; }
   ul.list { margin: 0; padding: 0; list-style: none; }
   ul.list li { padding: 12px 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 9em 1fr; gap: 12px; }
@@ -216,12 +217,26 @@ ReportGate('data.enc').then(function (text) {
   var LB = (d.lp_funnel && d.lp_funnel.bookings) || [];
   if (LB.length) {
     app.appendChild(el('h3', null, '予約完了の内訳（' + LB.length + '件）'));
-    var bt = table([['No.'], ['LPを見た日'], ['LPに来た入口'], ['LPで押したボタン・見たページ']], LB.map(function (x, i) {
-      return { cells: [{ text: (i + 1) + '' }, { text: x.date || '—' }, { text: (SHORT[x.key] || '広告以外') + (x.source ? '（' + x.source + '）' : '') },
+    // BigQueryで調べた1人ずつの入口（日付と媒体で対応づけ）
+    var BQ = ((d.bq_bookings && d.bq_bookings.list) || []).slice();
+    var bqOf = function (x) {
+      for (var j = 0; j < BQ.length; j++) if (BQ[j].m.date === x.date && BQ[j].m.key === x.key) return BQ.splice(j, 1)[0];
+      return null;
+    };
+    var rowsB = LB.map(function (x) { return { x: x, q: bqOf(x) }; });
+    var withQ = rowsB.filter(function (r) { return r.q; });
+    var sameN = withQ.filter(function (r) { return r.q.same; }).length;
+    if (withQ.length) app.appendChild(para(['LPを見たその訪問で予約した人 ', { hl: sameN + '件' }, '、いったん離れてから戻ってきて予約した人 ', { hl: (withQ.length - sameN) + '件' }, '。']));
+    var bt = table([['No.'], ['LPを見た日'], ['LPに来た入口'], ['予約した日'], ['予約したときの入口'], ['LPで押したボタン・見たページ']], rowsB.map(function (r, i) {
+      var x = r.x, q = r.q;
+      var bkIn = q ? q.bk_in + '\n' + (q.same ? 'LPを見たその訪問で予約' : q.visits + '回目の訪問で予約') : '—';
+      return { cells: [{ text: (i + 1) + '' }, { text: q ? q.lp : (x.date || '—') },
+        { text: q ? q.lp_in : ((SHORT[x.key] || '広告以外') + (x.source ? '（' + x.source + '）' : '')) },
+        { text: q ? q.bk : '—' }, { text: bkIn },
         { text: (x.routes && x.routes.length) ? x.routes.join('・') : '—' }] };
     }));
     bt.classList.add('bk'); app.appendChild(bt);
-    app.appendChild(el('p', { class: 'note' }, 'GA4で「LPを見る → そのボタン → 予約完了」の順に進んだかで判定。押した順番ではなく、LPの上からの並びです。テスト予約等の有無は予約管理画面で確認します。'));
+    app.appendChild(el('p', { class: 'note' }, 'LPを見た日・入口・予約した日・予約したときの入口はBigQuery（GA4の元データ）で1人ずつ確認（' + ((d.bq_bookings && d.bq_bookings.until) || '') + 'まで。それ以降の予約は「—」）。「記録なし」はブックマーク・URLの直接入力など、入口の情報が残っていない訪問。押したボタンは、GA4で「LPを見る → そのボタン → 予約完了」の順に進んだかで判定し、押した順番ではなくLPの上からの並びで表示。テスト予約等の有無は予約管理画面で確認します。'));
   }
 
   // ④ 残りの予算
