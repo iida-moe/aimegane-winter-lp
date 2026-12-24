@@ -76,6 +76,16 @@
   }
   summary { cursor: pointer; color: var(--blue); font-weight: 700; }
   details h3 { font-size: 16px; margin: 28px 0 10px; }
+  /* メモ（ツールの比較） */
+  .memo table { table-layout: fixed; }
+  .memo th, .memo td, .memo th:first-child, .memo td:first-child { position: static; text-align: left; white-space: normal; min-width: 0; vertical-align: top; line-height: 1.65; }
+  .memo.cmp th:first-child { width: 40%; }
+  .memo.cmp th:not(:first-child), .memo.cmp td:not(:first-child) { text-align: center; }
+  .memo td.no { color: #888; } .memo th:first-child { background: #fafafa; } .memo + .note { margin-bottom: 16px; }
+  details details { padding: 12px 0; }
+  details[open] > details:not([open]) summary { margin-bottom: 0; }
+  details details[open] { padding-bottom: 18px; }
+  @media (max-width: 600px) { .memo th, .memo td { padding: 9px 8px; font-size: 12px; } .memo.cmp th { font-size: 11px; padding: 9px 3px; } }
   /* パスワード */
   .gate { position: fixed; inset: 0; z-index: 99; background: #f3f3f3; display: flex; align-items: center; justify-content: center; padding: 16px; }
   .gate form { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 28px 24px; width: 100%; max-width: 320px; text-align: center; }
@@ -357,6 +367,50 @@ ReportGate('data.enc').then(function (text) {
    ['売上', 'データライザー（' + sTo + 'まで）']
   ].forEach(function (s) { var li = el('li'); li.appendChild(el('b', null, s[0])); li.appendChild(el('span', null, s[1])); src.appendChild(li); });
   d6.appendChild(src);
+
+  // メモ：GA4・クラリティ・BigQueryの比較（固定の文章。12/24作成）
+  var d7 = fold('メモ：GA4・クラリティ・BigQueryでできること、できないこと');
+  var memo = function (cls, heads, rows) { var b = table(heads, rows); b.className += ' memo ' + cls; return b; };
+  d7.appendChild(para([{ hl: '人数はGA4' }, '、', { hl: '画面の中の動きはクラリティ' }, '、', { hl: '1人ずつの順番はBigQuery' }, 'で見ます。']));
+  d7.appendChild(memo('cmp', [['知りたいこと'], ['GA4'], ['クラリティ'], ['BigQuery']], [
+    ['LPに来た人数', '◎', '△', '○'],
+    ['どの広告から来たか', '◎', '△', '○'],
+    ['ボタンを押した人数、予約完了の人数', '◎', '△', '○'],
+    ['ページのどこまで読まれたか', '△', '◎', '△'],
+    ['画面での実際の動き（録画）', '×', '◎', '×'],
+    ['予約の直前に使ったもの', '△', '△', '◎'],
+    ['重複なしで1人を1つに分ける', '×', '×', '◎'],
+    ['お店に来たか、買ったか', '×', '×', '×']
+  ].map(function (r) { return { cells: r.map(function (x) { return { text: x, cls: x === '◎' ? 'best' : x === '×' ? 'no' : '' }; }) }; })));
+  note(d7, '◎：いちばん向いている　○：できる　△：一部だけ、または手間がかかる　×：できない');
+  [['GA4', '人数を数える', [
+     ['LPに来た人数、日ごとの変化を見る', '画面の中での実際の動きを映像で見る'],
+     ['広告ごとに人数をくらべる', '「予約の直前に使ったもの」で全員を自動で分ける'],
+     ['ボタン、地図、予約完了の人数を数える（計測の設定をしたものだけ）', '計測の設定をする前のボタンの数を、あとから出す'],
+     ['LP→ボタン→予約完了と、進んだ人数を順番に見る', '「探索」で古いデータを見る（保存は最長14か月）']]],
+   ['クラリティ', '画面の中の動きを見る', [
+     ['1回の訪問を録画で見る', '30日より前の録画を見る（お気に入りなどを除く）'],
+     ['どこが押され、どこまで読まれたかを色で見る（ヒートマップ）', '9か月より前のヒートマップを見る'],
+     ['何度も連打された場所、押しても反応しない場所を見つける', 'なぜそうしたか、理由を知る（録画から考えるしかない）'],
+     ['スマホとPCで動きをくらべる', '広告費や予約1件あたりの金額を出す']]],
+   ['BigQuery', '1人ずつの順番を調べる', [
+     ['GA4の元データを、1人ずつ時間順にならべる', '画面の中での実際の動きを映像で見る'],
+     ['1人を1つだけに分けて、重複なしで数える', 'GA4とつなぐ前のデータを見る（今あるのは5/11以降）'],
+     ['数え方の条件を自分で決める', '今日の動きをすぐ見る（前日分が翌日の昼ごろに届く）'],
+     ['ちがうLPや長い期間をまとめて調べる', 'ボタン操作だけで調べる（SQLという命令文が必要）']]]
+  ].forEach(function (x) {
+    var s = el('details'); s.appendChild(el('summary', null, x[0] + '：' + x[1]));
+    s.appendChild(memo('', [['できること'], ['できないこと']], x[2].map(function (r) { return { cells: [{ text: r[0] }, { text: r[1] }] }; })));
+    d7.appendChild(s);
+  });
+  var s4 = el('details'); s4.appendChild(el('summary', null, '3つともできないこと'));
+  s4.appendChild(memo('', [['できないこと'], ['代わりに見るもの']], [
+    ['お店に来たか、何を買ったか', 'データライザー（売上）、予約管理画面'],
+    ['Googleマップを開いたあと、マップの中で何をしたか', 'Googleビジネスプロフィールの管理画面（全体の数だけ）'],
+    ['スマホで見てPCで予約した人を、同じ1人と数える', 'なし。別の人として数える'],
+    ['予約した人の名前', '予約管理画面']
+  ].map(function (r) { return { cells: [{ text: r[0] }, { text: r[1] }] }; })));
+  d7.appendChild(s4);
 }).catch(function (e) {
   var m = document.getElementById('app'); if (m) m.textContent = '読みこめませんでした：' + e.message;
 });
