@@ -334,9 +334,11 @@ ReportGate('data.enc').then(function (text) {
     var s = d.sales_by_date && d.sales_by_date[r.date];
     return { cells: [{ text: r.date + '（' + r.dow + '）' }, { text: yen(sp) }, { text: num(r.lp, '人') }, { text: num(r.form, '人') }, { text: num(r.map, '人') }, { text: num(r.done, '件') }, { text: s ? yen(s.sales) : '—' }] };
   });
-  dRows.push({ cls: 'total', cells: [{ text: '合計' }, { text: yen(T.spend) }, { text: num(T.lp, '人') }, { text: num(T.form, '人') }, { text: num(T.map, '人') }, { text: num(T.done, '件') }, { text: T.sales ? yen(T.sales) : '—' }] });
+  var DS = T.daysum || T;
+  dRows.push({ cls: 'total', cells: [{ text: T.daysum ? '合計（日ごとの足し算）' : '合計' }, { text: yen(T.spend) }, { text: num(DS.lp, '人') }, { text: num(DS.form, '人') }, { text: num(DS.map, '人') }, { text: num(T.done, '件') }, { text: T.sales ? yen(T.sales) : '—' }] });
   det.appendChild(table([['日付'], ['広告費'], ['LP訪問数'], ['予約フォーム'], ['地図'], ['予約完了'], ['売上（全店）']], dRows));
   var later = T.done_same_day != null ? T.done - T.done_same_day : 0;
+  if (T.daysum) det.appendChild(el('p', { class: 'note' }, '人数の合計行は、日ごとの人数をそのまま足したものです（同じ人が2日来ると2人）。上の表やタイルの人数は、期間をまとめて同じ人を1人と数えた数（GA4の探索と同じ）なので、こちらより少なくなります。LP訪問数 ' + num(T.lp, '人') + '・予約フォーム ' + num(T.form, '人') + '・地図 ' + num(T.map, '人') + '。'));
   if (later > 0) det.appendChild(el('p', { class: 'note' }, '日ごとの予約完了は、LPを見たその日のうちの予約（計' + T.done_same_day + '件）。合計の' + T.done + '件には、LPを見たあと後日あらためて予約した' + later + '件も入っています（GA4の探索・ファネルと同じ数え方）。'));
   app.appendChild(det);
 }).catch(function (e) {

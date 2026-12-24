@@ -6,7 +6,9 @@
 決まり
 - 12/4〜12/9 の手入力の行は書きかえない。自動で足した行（"auto": true）だけ、GA4の数字が固まるまで2日間取り直す
 - 人数の数え方は手入力のときと同じ：
-    LPに来た人 … LPを見た合計ユーザー数（totalUsers）を媒体ごとに足す（日ごとの足し算）
+    LPに来た人 … 日ごとの行は、その日にLPを見た合計ユーザー数（totalUsers）
+                 合計・媒体ごとの人数は、期間をまとめたファネルで同じ人を1人と数える（GA4の探索と同じ・12/24から）
+                 予約フォーム・地図・予約完了・Web予約ボタン・お店のページも同じ
     媒体       … セッションのキャンペーン名で分ける（P-MAX／②−2 アイメガネSEM／winter2026_meta／winter2026_search／それ以外は広告以外）
     予約フォーム … 「LPを見た → qualification_view → メニュー → 日時 → booking_complete」のファネル
     地図       … lp_cta_click のうち cta_location = store_map
@@ -457,9 +459,38 @@ def apply_lp_funnel(data, today):
             web_by[bucket(c)] += v
     web_by['free'] += max(0, web_total - sum(web_by.values()))
 
+    # LP訪問数・予約フォーム到達・地図ボタン：期間をまとめて同じ人は1人（GA4の探索の画面と同じ数え方）
+    def users_by(second=None, step_name='x'):
+        steps = [ga_a.FunnelStep(name='lp', filter_expression=lp)]
+        if second is not None:
+            steps.append(ga_a.FunnelStep(name=step_name, filter_expression=second))
+        res = client.run_funnel_report(ga_a.RunFunnelReportRequest(
+            property=PROPERTY,
+            date_ranges=[ga_a.DateRange(start_date=START.isoformat(), end_date=last.isoformat())],
+            funnel=ga_a.Funnel(steps=steps),
+            funnel_breakdown=ga_a.FunnelBreakdown(
+                breakdown_dimension=ga_a.Dimension(name='sessionCampaignName'), limit=15)))
+        want = '%d. %s' % (len(steps), steps[-1].name)
+        tot, out = 0, {k: 0 for k in KEYS}
+        for r in res.funnel_table.rows:
+            st, c = r.dimension_values[0].value, r.dimension_values[1].value
+            if st != want:
+                continue
+            v = int(r.metric_values[0].value)
+            if c == 'RESERVED_TOTAL':
+                tot = v
+            else:
+                out[bucket(c)] += v
+        out['free'] += max(0, tot - sum(out.values()))
+        return tot, out
+    lp_total, lp_by = users_by()
+    form_total, form_by = users_by(ev('qualification_view'), 'form')
+    map_total, map_by = users_by(cta('store_map'), 'map')
+
     new = {'through': label(last), 'done': total, 'done_by': by, 'later': later,
            'bookings': books, 'shop': shop_total, 'shop_by': shop_by, 'act': act_total, 'act_by': act_by,
-           'web': web_total, 'web_by': web_by}
+           'web': web_total, 'web_by': web_by, 'lp': lp_total, 'lp_by': lp_by,
+           'form': form_total, 'form_by': form_by, 'map': map_total, 'map_by': map_by}
     print('ファネル（期間まとめ）', json.dumps(new, ensure_ascii=False))
     if data.get('lp_funnel') == new:
         return False
@@ -799,6 +830,14 @@ def recompute(data, today):
             for c in data['channels']:
                 c['act'] = lf['act_by'].get(c['key'], 0)
             F['act'] = lf['act_by'].get('free', 0)
+        if 'lp_by' in lf:  # LP訪問数・予約フォーム到達・地図：日ごとの足し算をやめて、期間まとめの人数にする
+            T['daysum'] = {'lp': T['lp'], 'form': T['form'], 'map': T['map']}
+            for x in ('lp', 'form', 'map'):
+                T[x] = lf[x]
+                for c in data['channels']:
+                    c[x] = lf[x + '_by'].get(c['key'], 0)
+                F[x] = lf[x + '_by'].get('free', 0)
+            T['form_steps'][0][1] = lf['form']
         if 'web_by' in lf:  # LPの「Web予約」ボタンを押した人
             T['web'] = lf['web']
             for c in data['channels']:
