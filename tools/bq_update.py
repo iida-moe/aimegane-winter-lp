@@ -1,4 +1,4 @@
-"""BigQuery（GA4の元データ）から、1人ずつの動きを data.enc に入れる（このPCで手で動かす）
+"""BigQuery（GA4の元データ）から、1人ずつの動きを data.enc に入れる（毎日は BigQuery自動/run_bq.py が動かす。手でも動かせる）
 
   python tools/bq_update.py            … BigQueryで数える → data.enc に入れる（pushは自分で）
   python tools/bq_update.py --dry-run  … 書きこまずに表示だけ
@@ -53,11 +53,11 @@ LAST = """CASE WHEN e.event_name='lp_cta_click' AND e.cta='store_web' THEN 'web'
 
 def bq(sql):
     r = subprocess.run(f'bq query --use_legacy_sql=false --format=json --max_rows=1000 --project_id={PROJECT}',
-                       input=sql, capture_output=True, text=True, encoding='utf-8', shell=True)
+                       input=sql, capture_output=True, text=True, encoding='utf-8', shell=True,
+                       creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
     out = r.stdout.strip()
     if r.returncode != 0 or not out.startswith('['):
-        print(r.stdout, r.stderr)
-        raise SystemExit('BigQueryでエラーになりました（上のメッセージをそのまま見てください）')
+        raise SystemExit('BigQueryでエラーになりました：' + (r.stdout + r.stderr).strip()[-600:])
     return json.loads(out)
 
 
@@ -159,35 +159,34 @@ ORDER BY bk.b.ts"""
     return out
 
 
-def main():
-    dry = '--dry-run' in sys.argv
-    until = last_day()
-    d_until = dt.datetime.strptime(until, '%Y%m%d').date()
-    label = f'{d_until.month}/{d_until.day}'
+def collect(until):
+    """BigQueryで数えて、data.enc に入れる3つ（bq_groups・bq_bookings・weights）を返す"""
+    d = dt.datetime.strptime(until, '%Y%m%d').date()
+    label = f'{d.month}/{d.day}'
     with ThreadPoolExecutor(2) as ex:  # 2つの集計を同時に
         fg, fb = ex.submit(groups, until), ex.submit(bookings, until)
         g, books = fg.result(), fb.result()
     tot = {x: [sum(g[k][x][i] for k in g) for i in (0, 1)] for x in ('web', 'shop', 'map', 'none')}
     weights = dict(WEIGHTS)
-    weights['basis'] = {'period': f'12/4〜{label}', 'source': 'BigQuery',
-                        'web': [tot['web'][1], tot['web'][0]], 'shop': [tot['shop'][1], tot['shop'][0]],
-                        'map': [tot['map'][1], tot['map'][0]], 'none': [tot['none'][1], tot['none'][0]]}
-    print('BigQuery', label, 'まで')
-    print('グループ（人数, 予約した人）', json.dumps(tot, ensure_ascii=False))
-    for k, v in g.items():
+    weights['basis'] = {'period': f'12/4〜{label}', 'source': 'BigQuery', **{x: [v[1], v[0]] for x, v in tot.items()}}
+    return {'bq_groups': {'through': label, 'by': g}, 'bq_bookings': {'until': label, 'list': books}, 'weights': weights}
+
+
+def main():
+    res = collect(last_day())
+    print('BigQuery', res['bq_groups']['through'], 'まで')
+    print('グループ（予約した人, 人数）', json.dumps(res['weights']['basis'], ensure_ascii=False))
+    for k, v in res['bq_groups']['by'].items():
         print(' ', k, json.dumps(v))
-    for b in books:
+    for b in res['bq_bookings']['list']:
         print(' 予約', json.dumps(b, ensure_ascii=False))
-    if dry:
+    if '--dry-run' in sys.argv:
         return
     pw = rc.password()
     data = json.loads(rc.decrypt(ENC.read_text(encoding='utf-8'), pw))
-    data['bq_groups'] = {'through': label, 'by': g}
-    data['bq_bookings'] = {'until': label, 'list': books}
-    data['weights'] = weights
-    text = json.dumps(data, ensure_ascii=False, indent=1)
+    data.update(res)
     with open(ENC, 'w', encoding='utf-8', newline='\n') as f:
-        f.write(rc.encrypt(text.encode('utf-8'), pw))
+        f.write(rc.encrypt(json.dumps(data, ensure_ascii=False, indent=1).encode('utf-8'), pw))
     print('data.enc に入れました（pushは git で）')
 
 
