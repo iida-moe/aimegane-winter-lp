@@ -64,6 +64,7 @@
   details { border-top: 1px solid var(--line); padding: 14px 0; }
   details[open] { padding-bottom: 28px; }
   details[open] summary { margin-bottom: 14px; }
+  .note.gap { margin-bottom: 18px; }
   .calc { background: var(--soft); border-radius: 10px; padding: 12px 16px; margin: 0 0 14px; font-size: 14px; }
   @media (max-width: 600px) {
     .tile { padding: 12px; }
@@ -225,7 +226,40 @@ ReportGate('data.enc').then(function (text) {
   mRows.push({ cls: 'total', cells: [{ text: '広告の合計' }, { text: yen(sum.spend) }, { text: num(sum.done, '件') }, { text: f1(sumMk) + '件' }, { text: sumMk ? yen(sum.spend / sumMk) : '—' }] });
   var fit = function (t) { t.classList.add('fit'); return t; };
   app.appendChild(fit(table([['媒体'], ['広告費'], ['予約完了'], ['予約の', '見込み'], ['見込み', '1件あたり']], mRows)));
-  app.appendChild(el('p', { class: 'note' }, '予約の見込み＝実際の予約完了に、「Web予約ボタンを押した」など予約に近い行動をした人の分を足した数。計算方法は下の「詳細」にあります。'));
+  app.appendChild(el('p', { class: 'note gap' }, '予約の見込み＝実際の予約完了に、「Web予約ボタンを押した」など予約に近い行動をした人の分を足した数。くわしくは下を押すと開きます。'));
+
+  var fold = function (title) { var x = el('details'); x.appendChild(el('summary', null, title)); app.appendChild(x); return x; };
+  var note = function (box, s) { box.appendChild(el('p', { class: 'note' }, s)); };
+  var bqTo = (d.bq_groups && d.bq_groups.through) || '';
+
+  var d1 = fold('媒体別のくわしい数字');
+  var cellsOf = function (name, x, perDone) {
+    return [{ text: name }, { text: num(x.lp, '人') }, { text: num(x.form, '人') }, { text: num(x.bw, '人') }, { text: num(x.bs, '人') }, { text: num(x.bm, '人') }, { text: num(x.done, '件') }, { text: yen(perDone) }];
+  };
+  var tRows = rows.map(function (r) { return { cells: cellsOf(r.name, r.c, r.perDone) }; });
+  if (d.free_total) tRows.push({ cls: 'dim', cells: cellsOf('広告以外', d.free_total, null) });
+  tRows.push({ cls: 'total', cells: cellsOf('広告の合計', sum, sum.done ? sum.spend / sum.done : null) });
+  d1.appendChild(table([['媒体'], ['LPの', 'ユーザー数'], ['予約フォーム', '到達'], ['Web予約', 'ボタン※'], ['お店の', 'ページ※'], ['地図', 'ボタン※'], ['予約完了'], ['予約完了', '1件あたり']], tRows));
+  note(d1, '※予約していない人だけを、1人1つに分けた人数（BigQuery・' + bqTo + 'まで）。ほかの人数と予約完了はGA4（' + d.through + 'まで）。');
+
+  var B = d.weights && d.weights.basis;
+  if (B) {
+    var d2 = fold('「予約の見込み」の計算方法');
+    d2.appendChild(el('p', { class: 'calc' }, '予約の見込み＝予約完了＋Web予約ボタン×' + W.web + '＋お店のページ×' + W.shop + '＋地図ボタン×' + W.map));
+    var wr = [['web', 'Web予約ボタンを押した'], ['shop', 'HPのお店のページを見た'], ['map', '地図ボタンを押した']].map(function (z) {
+      var b = B[z[0]];
+      return { cells: [{ text: z[1] }, { text: num(b[1], '人') }, { text: num(b[0], '人') }, { text: b[0] + '÷' + b[1] + '＝' + (b[0] / b[1] * 100).toFixed(1) + '%' },
+        { text: '×' + W[z[0]] + (z[0] === 'map' && d.weights.map_tentative ? '（仮）' : ''), cls: 'best' }] };
+    });
+    if (B.none) {
+      wr.push({ cls: 'dim', cells: [{ text: 'どれもしていない' }, { text: num(B.none[1], '人') }, { text: num(B.none[0], '人') }, { text: '—' }, { text: '—' }] });
+      wr.push({ cls: 'total', cells: [{ text: '合計' }, { text: num(B.web[1] + B.shop[1] + B.map[1] + B.none[1], '人') }, { text: num(B.web[0] + B.shop[0] + B.map[0] + B.none[0], '人') }, { text: '' }, { text: '' }] });
+    }
+    var wt = table([['LPのあとの行動'], ['ユーザー数'], ['予約完了'], ['割合'], ['掛け率']], wr);
+    wt.classList.add('bk'); d2.appendChild(wt);
+    note(d2, B.period + 'の実績。1人を1つの行動だけに数え、2つ以上した人は表の上の行を優先しています。掛け率は、割合を切りのいい数字にしたものです。');
+    note(d2, '地図ボタンは、押したあとお店へ直接行く人がWebに記録されないため、仮の数字です。予約の件数が少ないので、見込みは目安として見てください。');
+  }
 
   // ---- 3 残りの予算 ----
   var BD = d.budget_decision;
@@ -266,39 +300,6 @@ ReportGate('data.enc').then(function (text) {
 
   // ---- 詳細（押すと開く） ----
   app.appendChild(el('h2', { class: 'more' }, '詳細（押すと開きます）'));
-  var fold = function (title) { var x = el('details'); x.appendChild(el('summary', null, title)); app.appendChild(x); return x; };
-  var note = function (box, s) { box.appendChild(el('p', { class: 'note' }, s)); };
-  var bqTo = (d.bq_groups && d.bq_groups.through) || '';
-
-  var d1 = fold('媒体別のくわしい数字');
-  var cellsOf = function (name, x, perDone) {
-    return [{ text: name }, { text: num(x.lp, '人') }, { text: num(x.form, '人') }, { text: num(x.bw, '人') }, { text: num(x.bs, '人') }, { text: num(x.bm, '人') }, { text: num(x.done, '件') }, { text: yen(perDone) }];
-  };
-  var tRows = rows.map(function (r) { return { cells: cellsOf(r.name, r.c, r.perDone) }; });
-  if (d.free_total) tRows.push({ cls: 'dim', cells: cellsOf('広告以外', d.free_total, null) });
-  tRows.push({ cls: 'total', cells: cellsOf('広告の合計', sum, sum.done ? sum.spend / sum.done : null) });
-  d1.appendChild(table([['媒体'], ['LPの', 'ユーザー数'], ['予約フォーム', '到達'], ['Web予約', 'ボタン※'], ['お店の', 'ページ※'], ['地図', 'ボタン※'], ['予約完了'], ['予約完了', '1件あたり']], tRows));
-  note(d1, '※予約していない人だけを、1人1つに分けた人数（' + bqTo + 'まで）。ほかの人数は' + d.through + 'まで。');
-
-  var B = d.weights && d.weights.basis;
-  if (B) {
-    var d2 = fold('「予約の見込み」の計算方法');
-    d2.appendChild(el('p', { class: 'calc' }, '予約の見込み＝予約完了＋Web予約ボタン×' + W.web + '＋お店のページ×' + W.shop + '＋地図ボタン×' + W.map));
-    var wr = [['web', 'Web予約ボタンを押した'], ['shop', 'HPのお店のページを見た'], ['map', '地図ボタンを押した']].map(function (z) {
-      var b = B[z[0]];
-      return { cells: [{ text: z[1] }, { text: num(b[1], '人') }, { text: num(b[0], '人') }, { text: b[0] + '÷' + b[1] + '＝' + (b[0] / b[1] * 100).toFixed(1) + '%' },
-        { text: '×' + W[z[0]] + (z[0] === 'map' && d.weights.map_tentative ? '（仮）' : ''), cls: 'best' }] };
-    });
-    if (B.none) {
-      wr.push({ cls: 'dim', cells: [{ text: 'どれもしていない' }, { text: num(B.none[1], '人') }, { text: num(B.none[0], '人') }, { text: '—' }, { text: '—' }] });
-      wr.push({ cls: 'total', cells: [{ text: '合計' }, { text: num(B.web[1] + B.shop[1] + B.map[1] + B.none[1], '人') }, { text: num(B.web[0] + B.shop[0] + B.map[0] + B.none[0], '人') }, { text: '' }, { text: '' }] });
-    }
-    var wt = table([['LPのあとの行動'], ['ユーザー数'], ['予約完了'], ['割合'], ['掛け率']], wr);
-    wt.classList.add('bk'); d2.appendChild(wt);
-    note(d2, B.period + 'の実績。1人を1つの行動だけに数え、2つ以上した人は表の上の行を優先しています。掛け率は、割合を切りのいい数字にしたものです。');
-    note(d2, '地図ボタンは、押したあとお店へ直接行く人がWebに記録されないため、仮の数字です。予約の件数が少ないので、見込みは目安として見てください。');
-  }
-
   var BL = (d.bq_bookings && d.bq_bookings.list) || [];
   if (BL.length) {
     var d3 = fold('予約完了' + BL.length + '件の内訳');
