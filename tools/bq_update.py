@@ -5,10 +5,10 @@
 
 入れるもの
 - bq_groups   … LPを見た人を1人1つのグループに分けた人数（重複なし）。
-                予約完了の手前の行動を優先：Web予約ボタン → HPのお店のページ → 地図ボタン → どれもなし。
-                予約した人は、予約する前にした行動で分ける。媒体はLPを最初に見た訪問の入口
+                Web予約ボタン・HPのお店のページ・地図ボタンのうち、予約の直前に実際に使ったもの（12/24 Iさんと決定）。
+                予約していない人は、最後に使ったもの。どれも使っていなければ none。媒体はLPを最初に見た訪問の入口
 - bq_bookings … LPを見たあとに予約した人1人ずつ（LPを見た日・入口・予約した日・入口・何回目の訪問か・LPのあとにしたこと）
-- weights     … 掛け率（Web予約ボタン×0.1・HPのお店のページ×0.02・地図×0.02（仮））と、その根拠の人数
+- weights     … 掛け率（Web予約ボタン×0.13・HPのお店のページ×0.03・地図×0.03（仮））と、その根拠の人数
 
 決まり
 - 「何人・何件」はGA4（report_update.py）、「1人ずつの動き」と「重複なしの掛け率」はBigQuery（ここ）
@@ -34,7 +34,8 @@ ROOT = Path(__file__).resolve().parent.parent
 ENC = ROOT / 'report' / 'data.enc'
 
 # 掛け率（12/24 Iさんと決定：切りのいい数字・地図はお店のデータで確かめるまでHPのお店のページと同じ）
-WEIGHTS = {'web': 0.1, 'shop': 0.02, 'map': 0.02, 'map_tentative': True}
+# 「予約の直前に使ったもの」で分け直した 12/23 までの割合を小数2けたに：3÷23＝13.0%、3÷114＝2.6%
+WEIGHTS = {'web': 0.13, 'shop': 0.03, 'map': 0.03, 'map_tentative': True}
 
 # LPのあとにした行動の名前（LPの上からの並び）
 ACTS = [('fv', 'いちばん上の「お近くの店舗を探す」'), ('price_card', '価格例のボタン'),
@@ -42,6 +43,12 @@ ACTS = [('fv', 'いちばん上の「お近くの店舗を探す」'), ('price_c
         ('search_submit', '店舗検索（地域を選ぶ）'), ('search_geo', '店舗検索（現在地）'),
         ('store_map', '店舗検索の地図ボタン'), ('store_tel', '店舗検索の電話ボタン'),
         ('shop', 'HPのお店のページ（LPのあと）'), ('store_web', '店舗検索のWeb予約ボタン')]
+
+
+# 3つの行動（これ以外は NULL）。いちばん最後に使ったものを取る
+LAST = """CASE WHEN e.event_name='lp_cta_click' AND e.cta='store_web' THEN 'web'
+      WHEN e.event_name='店舗ページ' THEN 'shop'
+      WHEN e.event_name='lp_cta_click' AND e.cta='store_map' THEN 'map' END"""
 
 
 def bq(sql):
@@ -104,15 +111,13 @@ def groups(until):
     sql = base(until) + """,
 u AS (
   SELECT lp.user_pseudo_id, IFNULL(l.k, 'free') k, bk.b.ts IS NOT NULL booked,
-    LOGICAL_OR(e.event_name='lp_cta_click' AND e.cta='store_web') web,
-    LOGICAL_OR(e.event_name='店舗ページ') shop,
-    LOGICAL_OR(e.event_name='lp_cta_click' AND e.cta='store_map') mp
+    ARRAY_AGG(""" + LAST + """ IGNORE NULLS ORDER BY e.ts DESC LIMIT 1)[SAFE_OFFSET(0)] g
   FROM lp LEFT JOIN bk ON bk.user_pseudo_id=lp.user_pseudo_id
   LEFT JOIN lab l ON l.user_pseudo_id=lp.user_pseudo_id AND l.sid=lp.f.sid
   LEFT JOIN ev e ON e.user_pseudo_id=lp.user_pseudo_id AND e.ts > lp.f.ts AND (bk.b.ts IS NULL OR e.ts < bk.b.ts)
   GROUP BY 1,2,3
 )
-SELECT k, CASE WHEN web THEN 'web' WHEN shop THEN 'shop' WHEN mp THEN 'map' ELSE 'none' END g,
+SELECT k, IFNULL(g, 'none') g,
   COUNT(*) n, COUNTIF(booked) b
 FROM u GROUP BY 1,2"""
     out = {k: {g: [0, 0] for g in ('web', 'shop', 'map', 'none')} for k in ('meta', 'pmax', 'gsearch', 'ysearch', 'free')}
@@ -127,7 +132,8 @@ def bookings(until):
     sql = base(until) + f""",
 acts AS (
   SELECT bk.user_pseudo_id,
-    ARRAY_AGG(DISTINCT CASE {cases} WHEN e.event_name='店舗ページ' THEN {shop_i} END IGNORE NULLS) a
+    ARRAY_AGG(DISTINCT CASE {cases} WHEN e.event_name='店舗ページ' THEN {shop_i} END IGNORE NULLS) a,
+    ARRAY_AGG({LAST} IGNORE NULLS ORDER BY e.ts DESC LIMIT 1)[SAFE_OFFSET(0)] g
   FROM bk JOIN lp ON lp.user_pseudo_id=bk.user_pseudo_id
   JOIN ev e ON e.user_pseudo_id=bk.user_pseudo_id AND e.ts > lp.f.ts AND e.ts < bk.b.ts
   GROUP BY 1
@@ -137,7 +143,7 @@ SELECT
   FORMAT_TIMESTAMP('%m/%d', TIMESTAMP_MICROS(bk.b.ts), 'Asia/Tokyo') bk_d, l2.name bk_in,
   lp.f.sid = bk.b.sid same,
   (SELECT COUNT(DISTINCT sid) FROM ev x WHERE x.user_pseudo_id=lp.user_pseudo_id AND x.ts BETWEEN lp.f.ts AND bk.b.ts) visits,
-  ARRAY_TO_STRING(ARRAY(SELECT CAST(v AS STRING) FROM UNNEST(acts.a) v ORDER BY v), ',') a
+  ARRAY_TO_STRING(ARRAY(SELECT CAST(v AS STRING) FROM UNNEST(acts.a) v ORDER BY v), ',') a, acts.g last
 FROM bk JOIN lp ON lp.user_pseudo_id=bk.user_pseudo_id
 LEFT JOIN lab l1 ON l1.user_pseudo_id=lp.user_pseudo_id AND l1.sid=lp.f.sid
 LEFT JOIN lab l2 ON l2.user_pseudo_id=bk.user_pseudo_id AND l2.sid=bk.b.sid
@@ -149,7 +155,7 @@ ORDER BY bk.b.ts"""
         a = [ACTS[int(i)][1] for i in r['a'].split(',')] if r.get('a') else []
         out.append({'lp': md(r['lp_d']), 'key': r['lp_k'] or 'free', 'lp_in': r['lp_in'] or '記録なし',
                     'bk': md(r['bk_d']), 'bk_in': r['bk_in'] or '記録なし',
-                    'same': r['same'] == 'true', 'visits': int(r['visits']), 'acts': a})
+                    'same': r['same'] == 'true', 'visits': int(r['visits']), 'acts': a, 'last': r.get('last') or 'none'})
     return out
 
 

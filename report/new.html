@@ -48,7 +48,7 @@
   td.left { text-align: left; }
   .bk th, .bk td { text-align: left; }
   td.sub { color: #888; }
-  .bk td:last-child { white-space: normal; min-width: 16em; line-height: 1.6; }
+  .bk td:last-child { white-space: pre-line; min-width: 16em; line-height: 1.6; }
   .bk th:nth-child(2), .bk td:nth-child(2), .bk th:nth-child(4), .bk td:nth-child(4) { white-space: nowrap; }
   .bk td:nth-child(5) { white-space: pre-line; min-width: 13em; line-height: 1.6; }
   .note { color: var(--sub); font-size: 12px; margin: 8px 0 0; line-height: 1.7; }
@@ -254,7 +254,7 @@ ReportGate('data.enc').then(function (text) {
   }
   tRows.unshift(srcRow([G4, G4, BQ, BQ, BQ, G4, '広告費÷\n予約完了']));
   d1.appendChild(table([['媒体'], ['LPの', 'ユーザー数'], ['予約フォーム', '到達'], ['Web予約', 'ボタン※'], ['お店の', 'ページ※'], ['地図', 'ボタン※'], ['予約完了'], ['予約完了', '1件あたり']], tRows));
-  note(d1, '※1人を1つの行動だけに分けた人数。予約した人も含む。');
+  note(d1, '※1人を1つの行動だけに分けた人数。予約した人は予約の直前に使ったもの、予約していない人は最後に使ったものに入れています。');
 
   var B = d.weights && d.weights.basis;
   if (B) {
@@ -272,7 +272,7 @@ ReportGate('data.enc').then(function (text) {
     }
     var wt = table([['LPのあとの行動'], ['ユーザー数'], ['予約完了'], ['割合'], ['掛け率']], wr);
     wt.classList.add('bk'); d2.appendChild(wt);
-    note(d2, B.period + 'の実績。1人を1つの行動だけに数え、2つ以上した人は表の上の行を優先しています。掛け率は、割合を切りのいい数字にしたものです。');
+    note(d2, B.period + 'の実績。1人を1つの行動だけに数えています。2つ以上使った人は、予約の直前に使ったもの（予約していない人は最後に使ったもの）に入れています。掛け率は、割合を小数2けたに丸めたものです。');
     note(d2, '地図ボタンは、押したあとお店へ直接行く人がWebに記録されないため、仮の数字です。予約の件数が少ないので、見込みは目安として見てください。');
   }
 
@@ -320,12 +320,13 @@ ReportGate('data.enc').then(function (text) {
   var BL = (d.bq_bookings && d.bq_bookings.list) || [];
   if (BL.length) {
     var d3 = fold('予約完了' + BL.length + '件の内訳');
+    var LASTN = { web: 'Web予約ボタン', shop: 'お店のページ', map: '地図ボタン' };
     var sameN = BL.filter(function (q) { return q.same; }).length;
     d3.appendChild(para(['LPを見たその訪問で予約した人 ', { hl: sameN + '件' }, '、いったん離れてから戻ってきて予約した人 ', { hl: (BL.length - sameN) + '件' }, '。']));
     var bt = table([['No.'], ['LPを見た日'], ['LPに来た入口'], ['予約した日'], ['予約したときの入口'], ['LPのあとにしたこと']], BL.map(function (q, i) {
       return { cells: [{ text: (i + 1) + '' }, { text: q.lp }, { text: q.lp_in }, { text: q.bk },
         { text: q.bk_in + '\n' + (q.same ? 'LPを見たその訪問で予約' : q.visits + '回目の訪問で予約') },
-        { text: q.acts && q.acts.length ? q.acts.join('・') : '—' }] };
+        { text: (q.acts && q.acts.length ? q.acts.join('・') : '—') + (LASTN[q.last] ? '\n（予約の直前：' + LASTN[q.last] + '）' : '') }] };
     }));
     bt.classList.add('bk'); d3.appendChild(bt);
     var lagN = T.done - BL.length;
