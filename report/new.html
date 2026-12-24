@@ -271,36 +271,13 @@ ReportGate('data.enc').then(function (text) {
   app.appendChild(table([['媒体'], ['日予算（現在）'], [d.through + 'までの実績'], ['残り' + left + '日の見込み'], ['12/27時点の見込み']], fRows));
   app.appendChild(el('p', { class: 'note' }, '残りの見込み＝現在の日予算×' + left + '日（メタは通算予算の残額）。Google広告（P-MAX・Google検索）は日予算を上回って配信される日があるため、実績は数千円増える可能性があります。予算は当初319,200円＋週末追加分27,000円＝346,200円。'));
 
-  // 予算の見直し案（d.budget_plan があるとき）
-  var BP = d.budget_plan;
-  if (BP) {
-    var md = function (s) { var p = s.split('/'); return +p[0] * 100 + +p[1]; };
-    var start = new Date(2026, 11, 4), dayLabel = function (i) { var x = new Date(start.getTime() + i * 86400000); return (x.getMonth() + 1) + '/' + x.getDate(); };
-    var pTot = 0, pRows = [], gain = 0, saved = 0;
-    fcRows.forEach(function (x) {
-      var k = x.c.key, bd = x.c.budget_days || [], add = x.add, now = x.daily, nd = now;
-      if (k !== 'meta' && BP.daily[k] != null) {
-        nd = BP.daily[k]; add = 0;
-        for (var i = d.days_done; i < d.days; i++) add += md(dayLabel(i)) >= md(BP.from) ? nd : (bd[i] || 0);
-      }
-      var diff = add - x.add, r = rows.filter(function (y) { return y.c.key === k; })[0];
-      if (diff && r && r.per) gain += diff / r.per;
-      saved -= diff; pTot += x.c.spend + add;
-      pRows.push({ cells: [{ text: SHORT[k] }, { text: k === 'meta' ? '通算の残り' : yen(now) }, { text: k === 'meta' ? '—' : yen(nd), cls: nd !== now ? 'best' : '' },
-        { text: diff ? (diff > 0 ? '＋' : '−') + yen(Math.abs(diff)) : '±0円' }, { text: yen(add) }] });
-    });
-    var pLeft = d.budget_limit - pTot;
-    pRows.push({ cls: 'total', cells: [{ text: '合計' }, { text: '' }, { text: '' }, { text: (saved > 0 ? '−' : '＋') + yen(Math.abs(saved)) }, { text: yen(pTot - T.spend) }] });
-    app.appendChild(el('h3', null, '予算の見直し案（' + BP.from + 'から・' + BP.status + '）'));
-    var ap = el('div', { class: 'answer' });
-    ap.appendChild(para(['Google検索を下げ、Yahoo!に回す案。12/27時点の見込みは' + yen(pTot) + 'で、', pLeft >= 0 ? { hl: '約' + yen(pLeft) + 'の残額見込み' } : { hl: '約' + yen(-pLeft) + 'の超過見込み' },
-      '。予約は約' + (gain >= 0 ? '＋' : '−') + f1(Math.abs(gain)) + '件分の見込みです。']));
-    app.appendChild(ap);
-    app.appendChild(table([['媒体'], ['日予算（現在）'], ['日予算（案）'], ['残り' + left + '日の差'], ['残り' + left + '日の見込み（案）']], pRows));
+  // 予算の方針（決まったこと。d.budget_decision があるとき）
+  var BD = d.budget_decision;
+  if (BD) {
+    app.appendChild(el('h3', null, '予算の方針（' + BD.date + '決定：' + BD.result + '）'));
     var ulp = el('ul', { class: 'list' });
-    (BP.why || []).forEach(function (s) { var li = el('li'); li.appendChild(el('b', null, s[0])); li.appendChild(el('span', null, s[1])); ulp.appendChild(li); });
+    BD.why.forEach(function (s) { var li = el('li'); li.appendChild(el('b', null, s[0])); li.appendChild(el('span', null, s[1])); ulp.appendChild(li); });
     app.appendChild(ulp);
-    app.appendChild(el('p', { class: 'note' }, '予約何件分の増減＝予算の差÷各媒体の「予約1件分あたり」の費用（12/4〜' + d.through + 'の実績）。Google広告は日予算より4〜5%多く使う日があるため、その場合の残額は数百円程度。Yahoo!は管理画面の「インプレッションシェア損失率（予算）」で、予算不足で表示されなかった分があるかを確認してから変更します。'));
   }
 
   // ⑤ お店の売上
