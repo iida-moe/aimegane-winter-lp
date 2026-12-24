@@ -12,6 +12,8 @@
 
 決まり
 - 「何人・何件」はGA4（report_update.py）、「1人ずつの動き」と「重複なしの掛け率」はBigQuery（ここ）
+- 人数は「アクティブユーザー」で数える（is_active_user）。GA4の探索・ファネルと同じ数え方。
+  しぼらないと「総ユーザー数」になり、探索より多く出る（12/4〜12/22：総2,860人／アクティブ2,673人・12/24に確認）
 - 個人がわかる情報（user_pseudo_id など）は data.enc に入れない
 - BigQueryへは、このPCの gcloud のログインでつなぐ（見るだけ）
 """
@@ -19,6 +21,7 @@ import json
 import subprocess
 import sys
 import datetime as dt
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -60,7 +63,7 @@ def base(until):
     """共通の部分：イベント・LPを最初に見たとき・予約したとき・訪問の入口"""
     return f"""
 WITH ev AS (
-  SELECT user_pseudo_id, event_name, event_timestamp ts,
+  SELECT user_pseudo_id, event_name, event_timestamp ts, is_active_user act,
     (SELECT value.int_value FROM UNNEST(event_params) WHERE key='ga_session_id') sid,
     (SELECT value.string_value FROM UNNEST(event_params) WHERE key='page_location') loc,
     (SELECT value.string_value FROM UNNEST(event_params) WHERE key='cta_location') cta,
@@ -70,7 +73,7 @@ WITH ev AS (
   WHERE _TABLE_SUFFIX BETWEEN '{START}' AND '{until}'
 ),
 lp AS (SELECT user_pseudo_id, ARRAY_AGG(STRUCT(ts, sid) ORDER BY ts LIMIT 1)[OFFSET(0)] f
-       FROM ev WHERE event_name='page_view' AND loc LIKE '%lp-winter2026%' GROUP BY 1),
+       FROM ev WHERE event_name='page_view' AND act AND loc LIKE '%lp-winter2026%' GROUP BY 1),
 bk AS (SELECT e.user_pseudo_id, ARRAY_AGG(STRUCT(e.ts, e.sid) ORDER BY e.ts LIMIT 1)[OFFSET(0)] b
        FROM ev e JOIN lp ON lp.user_pseudo_id=e.user_pseudo_id
        WHERE e.event_name='booking_complete' AND e.ts > lp.f.ts GROUP BY 1),
@@ -155,8 +158,9 @@ def main():
     until = last_day()
     d_until = dt.datetime.strptime(until, '%Y%m%d').date()
     label = f'{d_until.month}/{d_until.day}'
-    g = groups(until)
-    books = bookings(until)
+    with ThreadPoolExecutor(2) as ex:  # 2つの集計を同時に
+        fg, fb = ex.submit(groups, until), ex.submit(bookings, until)
+        g, books = fg.result(), fb.result()
     tot = {x: [sum(g[k][x][i] for k in g) for i in (0, 1)] for x in ('web', 'shop', 'map', 'none')}
     weights = dict(WEIGHTS)
     weights['basis'] = {'period': f'12/4〜{label}', 'source': 'BigQuery',
