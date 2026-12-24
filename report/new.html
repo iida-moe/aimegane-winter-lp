@@ -219,14 +219,14 @@ ReportGate('data.enc').then(function (text) {
   if (d.free_total) tRows.push({ cls: 'dim', cells: cellsOf('広告以外', d.free_total, 0, null) });
   tRows.push({ cls: 'total', cells: cellsOf('広告の合計', sum, sum.spend, mikomi(sum) ? sum.spend / mikomi(sum) : null, '', sum.done ? sum.spend / sum.done : null) });
   app.appendChild(table([['媒体'], ['広告費'], ['LP訪問数'], ['予約完了'], ['予約完了', '1件あたり'],
-    ['予約何件分', '（見込み）'], ['1件分あたり', ''], ['予約していない人', 'Web予約ボタン'], ['予約していない人', 'HPのお店のページ'], ['予約していない人', '地図']], tRows));
+    ['予約何件分', '（見込み）'], ['1件分あたり', ''], ['Web予約', 'ボタン※'], ['お店の', 'ページ※'], ['地図', 'ボタン※']], tRows));
   app.lastChild.classList.add('tight');
-  app.appendChild(el('p', { class: 'note' }, '青字：各列で最も費用が低い媒体。予約何件分（見込み）＝予約完了＋予約していない人のうち Web予約ボタン×' + W.web + '＋HPのお店のページ×' + W.shop + '＋地図×' + W.map + '（全媒体共通の掛け率）。右の3列は1人1つに分けた人数（重複なし）：Web予約ボタンを押した人 → それ以外でHPのお店のページを見た人 → それ以外で地図ボタンを押した人。予約した人は予約完了だけに数えるので、同じ人を2回数えません。Web予約ボタン・地図はLPの店舗検索の中のボタン、HPのお店のページはLPを見たあとにホームページで見たページ（LPからのリンクはありません）。1件・1件分あたり＝広告費÷件数。LP訪問数・予約完了はGA4（' + d.through + 'まで）、右の3列はBigQuery（' + ((d.bq_groups && d.bq_groups.through) || '') + 'まで）、広告費は各媒体の管理画面の数値。'));
+  app.appendChild(el('p', { class: 'note' }, '※予約していない人だけの人数。青字：各列で最も費用が低い媒体。予約何件分（見込み）＝予約完了＋予約していない人のうち Web予約ボタン×' + W.web + '＋HPのお店のページ×' + W.shop + '＋地図×' + W.map + '（全媒体共通の掛け率）。右の3列は1人1つに分けた人数（重複なし）：Web予約ボタンを押した人 → それ以外でHPのお店のページを見た人 → それ以外で地図ボタンを押した人。予約した人は予約完了だけに数えるので、同じ人を2回数えません。Web予約ボタン・地図はLPの店舗検索の中のボタン、HPのお店のページはLPを見たあとにホームページで見たページ（LPからのリンクはありません）。1件・1件分あたり＝広告費÷件数。LP訪問数・予約完了はGA4（' + d.through + 'まで）、右の3列はBigQuery（' + ((d.bq_groups && d.bq_groups.through) || '') + 'まで）、広告費は各媒体の管理画面の数値。'));
   // 掛け率と根拠
   if (d.weights && d.weights.basis) {
     var B = d.weights.basis;
     app.appendChild(el('h3', null, '掛け率の根拠（' + B.period + '・ウィンターLP）'));
-    var wr = [['web', 'Web予約ボタンを押した'], ['shop', 'HPのお店のページを見た（Web予約ボタンは押していない）'], ['map', '地図ボタンを押した（上の2つはしていない）']].map(function (z) {
+    var wr = [['web', 'Web予約ボタンを押した'], ['shop', 'HPのお店のページを見た※'], ['map', '地図ボタンを押した※']].map(function (z) {
       var b = B[z[0]];
       return { cells: [{ text: z[1] }, { text: num(b[1], '人') }, { text: num(b[0], '人') }, { text: b[0] + '÷' + b[1] + '＝' + (b[0] / b[1] * 100).toFixed(1) + '%' },
         { text: '×' + W[z[0]] + (z[0] === 'map' && d.weights.map_tentative ? '（仮）' : ''), cls: 'best' }] };
@@ -236,9 +236,9 @@ ReportGate('data.enc').then(function (text) {
       var bt0 = B.web[1] + B.shop[1] + B.map[1] + B.none[1], bk0 = B.web[0] + B.shop[0] + B.map[0] + B.none[0];
       wr.push({ cls: 'total', cells: [{ text: '合計' }, { text: num(bt0, '人') }, { text: num(bk0, '人') }, { text: '' }, { text: '' }] });
     }
-    var wt = table([['LPのあとの行動（1人1つ）'], ['ユーザー数'], ['そのあと予約完了'], ['割合'], ['掛け率']], wr);
+    var wt = table([['LPのあとの行動（1人1つ）'], ['ユーザー数'], ['予約完了'], ['割合'], ['掛け率']], wr);
     wt.classList.add('bk'); app.appendChild(wt);
-    app.appendChild(el('p', { class: 'note' }, 'BigQuery（GA4の元データ）で、LPを見た人を1人1つのグループに分けて数えています（重複なし）。予約完了の手前の行動を優先し、Web予約ボタン → HPのお店のページ → 地図ボタン の順で、先に当てはまるグループに入れます。予約した人は、予約する前にした行動で分けます。掛け率＝そのグループのうち予約完了した人の割合を、切りのいい数字にしたもの。地図ボタンのあとに予約した人は0人ですが、地図を押した人はWeb予約をせずにお店へ直接行くことが多く、来店はWebに記録されないため、仮にHPのお店のページと同じ×' + W.map + 'にしています（お店のデータで見直す予定）。BigQueryのユーザー数はGA4の画面と少しずれるため、この表はBigQueryの数字だけで作っています。'));
+    app.appendChild(el('p', { class: 'note' }, '※上の行の行動をしていない人だけ。BigQuery（GA4の元データ）で、LPを見た人を1人1つのグループに分けて数えています（重複なし）。予約完了の手前の行動を優先し、Web予約ボタン → HPのお店のページ → 地図ボタン の順で、先に当てはまるグループに入れます。予約した人は、予約する前にした行動で分けます。掛け率＝そのグループのうち予約完了した人の割合を、切りのいい数字にしたもの。地図ボタンのあとに予約した人は0人ですが、地図を押した人はWeb予約をせずにお店へ直接行くことが多く、来店はWebに記録されないため、仮にHPのお店のページと同じ×' + W.map + 'にしています（お店のデータで見直す予定）。BigQueryのユーザー数はGA4の画面と少しずれるため、この表はBigQueryの数字だけで作っています。'));
   }
 
   // 予約完了の内訳（1件ずつ）
