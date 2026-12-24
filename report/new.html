@@ -42,6 +42,7 @@
   tbody tr { background: #fff; }
   tr:last-child td { border-bottom: 0; }
   tr.total td { font-weight: 700; background: var(--soft); }
+  .tbl tr.src td, .tbl tr.src td:last-child { color: #888; font-size: 11px; line-height: 1.5; white-space: pre; min-width: 0; padding-top: 7px; padding-bottom: 7px; background: #fcfcfc; }
   tr.dim td { color: var(--sub); }
   td.best { color: var(--blue); font-weight: 700; }
   td.left { text-align: left; }
@@ -71,6 +72,7 @@
     .tile b { font-size: 21px; }
     .tbl.fit th, .tbl.fit td { padding: 10px 5px; font-size: 12px; min-width: 0; }
     .tbl.fit th, .tbl.fit th span { font-size: 11px; }
+    .tbl.fit tr.src td { font-size: 10px; }
   }
   summary { cursor: pointer; color: var(--blue); font-weight: 700; }
   details h3 { font-size: 16px; margin: 28px 0 10px; }
@@ -177,6 +179,10 @@ ReportGate('data.enc').then(function (text) {
   });
   var over = fc - d.budget_limit;
 
+  // 出どころと、いつまでの数字か（表のいちばん上の行に出す）
+  var bqTo = (d.bq_groups && d.bq_groups.through) || '', G4 = 'GA4\n' + d.through + 'まで', BQ = 'BigQuery\n' + bqTo + 'まで', AD = '広告の管理画面\n' + d.through + 'まで';
+  var srcRow = function (list) { return { cls: 'src', cells: ['出どころ'].concat(list).map(function (s) { return { text: s }; }) }; };
+
   // ---- 1 結論 ----
   var pl = d.plan || {}, lpRate = Math.round(T.lp / d.lp_pace * 100), man = function (v) { return '約' + Math.round(v / 10000).toLocaleString('ja-JP') + '万円'; };
   section('1', '結論');
@@ -201,6 +207,7 @@ ReportGate('data.enc').then(function (text) {
     ['LPのユーザー数', num(T.lp, '人'), ['計画' + num(d.lp_pace, '人') + 'の' + lpRate + '%']],
     ['予約フォーム到達', num(T.form, '人'), ['LPのユーザーの' + (T.form / T.lp * 100).toFixed(1) + '%']]
   ]));
+  app.appendChild(el('p', { class: 'note' }, '出どころ：予約完了・LPのユーザー数・予約フォーム到達はGA4、広告費は各広告の管理画面（すべて' + d.through + 'まで）。'));
   var pm = C.filter(function (c) { return c.key === 'pmax'; })[0];
   if (pl.lp_pmax && T.lp < d.lp_pace) {
     var pmPlan = Math.round(pl.lp_pmax / d.days * d.days_done);
@@ -225,13 +232,13 @@ ReportGate('data.enc').then(function (text) {
   });
   if (d.free_total) mRows.push({ cls: 'dim', cells: [{ text: '広告以外' }, { text: '—' }, { text: num(d.free_total.done, '件') }, { text: f1(mikomi(d.free_total)) + '件' }, { text: '—' }] });
   mRows.push({ cls: 'total', cells: [{ text: '広告の合計' }, { text: yen(sum.spend) }, { text: num(sum.done, '件') }, { text: f1(sumMk) + '件' }, { text: sumMk ? yen(sum.spend / sumMk) : '—' }] });
+  mRows.unshift(srcRow([AD, G4, 'GA4＋\nBigQuery', '広告費÷\n見込み']));
   var fit = function (t) { t.classList.add('fit'); return t; };
   app.appendChild(fit(table([['媒体'], ['広告費'], ['予約完了'], ['予約の', '見込み'], ['見込み', '1件あたり']], mRows)));
   app.appendChild(el('p', { class: 'note gap' }, '予約の見込み＝実際の予約完了に、「Web予約ボタンを押した」など予約に近い行動をした人の分を足した数。くわしくは下を押すと開きます。'));
 
   var fold = function (title) { var x = el('details'); x.appendChild(el('summary', null, title)); app.appendChild(x); return x; };
   var note = function (box, s) { box.appendChild(el('p', { class: 'note' }, s)); };
-  var bqTo = (d.bq_groups && d.bq_groups.through) || '';
 
   var d1 = fold('媒体別のくわしい数字');
   var cellsOf = function (name, x, perDone) {
@@ -245,8 +252,9 @@ ReportGate('data.enc').then(function (text) {
     tRows.push({ cells: cellsOf('広告以外', F, null) });
     tRows.push({ cls: 'total', cells: cellsOf('全体', all, null) });
   }
+  tRows.unshift(srcRow([G4, G4, BQ, BQ, BQ, G4, '広告費÷\n予約完了']));
   d1.appendChild(table([['媒体'], ['LPの', 'ユーザー数'], ['予約フォーム', '到達'], ['Web予約', 'ボタン※'], ['お店の', 'ページ※'], ['地図', 'ボタン※'], ['予約完了'], ['予約完了', '1件あたり']], tRows));
-  note(d1, '※1人を1つの行動だけに分けた人数。予約した人も含む（BigQuery・' + bqTo + 'まで）。ほかの人数と予約完了はGA4（' + d.through + 'まで）。');
+  note(d1, '※1人を1つの行動だけに分けた人数。予約した人も含む。');
 
   var B = d.weights && d.weights.basis;
   if (B) {
@@ -257,6 +265,7 @@ ReportGate('data.enc').then(function (text) {
       return { cells: [{ text: z[1] }, { text: num(b[1], '人') }, { text: num(b[0], '人') }, { text: b[0] + '÷' + b[1] + '＝' + (b[0] / b[1] * 100).toFixed(1) + '%' },
         { text: '×' + W[z[0]] + (z[0] === 'map' && d.weights.map_tentative ? '（仮）' : ''), cls: 'best' }] };
     });
+    wr.unshift(srcRow([BQ, BQ, '計算', '決めた数字']));
     if (B.none) {
       wr.push({ cls: 'dim', cells: [{ text: 'どれもしていない' }, { text: num(B.none[1], '人') }, { text: num(B.none[0], '人') }, { text: '—' }, { text: '—' }] });
       wr.push({ cls: 'total', cells: [{ text: '合計' }, { text: num(B.web[1] + B.shop[1] + B.map[1] + B.none[1], '人') }, { text: num(B.web[0] + B.shop[0] + B.map[0] + B.none[0], '人') }, { text: '' }, { text: '' }] });
@@ -278,6 +287,7 @@ ReportGate('data.enc').then(function (text) {
     var fRows = fcRows.map(function (x) {
       return { cells: [{ text: SHORT[x.c.key] }, { text: x.c.key === 'meta' ? '通算の残り' : yen(x.daily) }, { text: yen(x.add) }, { text: yen(x.end) }] };
     });
+    fRows.unshift(srcRow(['12/22に確認\nした設定', '日予算×\n' + left + '日', d.through + 'までの\n実績＋見込み']));
     fRows.push({ cls: 'total', cells: [{ text: '合計' }, { text: '' }, { text: yen(fc - T.spend) }, { text: yen(fc) }] });
     fRows.push({ cls: 'dim', cells: [{ text: '予算' }, { text: '' }, { text: yen(d.budget_limit - T.spend) }, { text: yen(d.budget_limit) }] });
     app.appendChild(fit(table([['媒体'], ['日予算'], ['残り' + left + '日の', '見込み'], ['12/27時点の', '見込み']], fRows)));
@@ -286,8 +296,9 @@ ReportGate('data.enc').then(function (text) {
 
   // ---- 4 売上 ----
   var no = left > 0 ? 4 : 3;
+  var sTo = d.daily.map(function (r) { return r.date; }).filter(function (x) { return d.sales_by_date && d.sales_by_date[x]; }).pop() || '';
   if (T.slips) {
-    section(String(no++), '店舗売上（全店）', 'ウィンターセールのクーポンを使った会計の合計（LPを見ていない人も含む）');
+    section(String(no++), '店舗売上（全店）', 'ウィンターセールのクーポンを使った会計の合計（LPを見ていない人も含む）。出どころ：データライザー（' + sTo + 'まで）');
     app.appendChild(tilesOf([
       ['売上（税抜）', man(T.sales), ['1件あたり ' + yen(T.sales / T.slips)]],
       ['利用伝票数', num(T.slips, '件'), ['1日平均 ' + (T.slips / T.sales_days).toFixed(1) + '件']],
@@ -318,7 +329,7 @@ ReportGate('data.enc').then(function (text) {
     }));
     bt.classList.add('bk'); d3.appendChild(bt);
     var lagN = T.done - BL.length;
-    note(d3, d.bq_bookings.until + 'まで。' + (lagN > 0 ? '残りの' + lagN + '件は、データが届きしだい追加します。' : '') + '「記録なし」は、ブックマークなど入口の情報が残っていない訪問です。');
+    note(d3, '出どころ：BigQuery（' + d.bq_bookings.until + 'まで）。' + (lagN > 0 ? '残りの' + lagN + '件は、データが届きしだい追加します。' : '') + '「記録なし」は、ブックマークなど入口の情報が残っていない訪問です。');
   }
 
   if (BD) {
@@ -335,14 +346,14 @@ ReportGate('data.enc').then(function (text) {
     return { cells: [{ text: r.date + '（' + r.dow + '）' }, { text: yen(sp) }, { text: num(r.lp, '人') }, { text: num(r.form, '人') }, { text: num(r.map, '人') }, { text: num(r.done, '件') }, { text: s ? yen(s.sales) : '—' }] };
   });
   d5.appendChild(table([['日付'], ['広告費'], ['LP'], ['予約フォーム'], ['地図'], ['予約完了'], ['売上（全店）']], dRows));
-  note(d5, '日ごとの人数は、別の日にまた来た人をその日も数え、アクティブ以外のユーザーも含むため、足しても上の人数とは合いません。予約完了は、LPを見たその日のうちの予約だけです。');
+  note(d5, '出どころ：人数と予約完了はGA4、広告費は各広告の管理画面、売上はデータライザー。日ごとの人数は、別の日にまた来た人をその日も数え、アクティブ以外のユーザーも含むため、足しても上の人数とは合いません。予約完了は、LPを見たその日のうちの予約だけです。');
 
   var d6 = fold('数字の出どころと数え方');
   var src = el('ul', { class: 'list' });
   [['人数・予約', 'GA4。期間中に何度来ても1人と数える「アクティブユーザー」の人数（GA4の探索と同じ）'],
    ['1人ずつの動き', 'BigQuery（GA4の元データ）。1日遅れで届くため' + bqTo + 'まで。数え方はGA4の探索とそろえているが、数人の差が出ることがある'],
    ['広告費', '各広告の管理画面と同じ金額。予算は当初319,200円＋週末の追加27,000円＝346,200円'],
-   ['売上', 'データライザー（前日分まで）']
+   ['売上', 'データライザー（' + sTo + 'まで）']
   ].forEach(function (s) { var li = el('li'); li.appendChild(el('b', null, s[0])); li.appendChild(el('span', null, s[1])); src.appendChild(li); });
   d6.appendChild(src);
 }).catch(function (e) {
