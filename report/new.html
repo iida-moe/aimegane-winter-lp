@@ -155,6 +155,7 @@ ReportGate('data.enc').then(function (text) {
   var nb = function (x, key) {
     var g = BG[key]; if (!g) return;
     x.bw = g.web[0] - g.web[1]; x.bs = g.shop[0] - g.shop[1]; x.bm = g.map[0] - g.map[1];
+    x.aw = g.web[0]; x.as = g.shop[0]; x.am = g.map[0]; // 予約した人も含めた人数（くわしい表で使う）
   };
   C.forEach(function (c) { nb(c, c.key); });
   if (d.free_total) nb(d.free_total, 'free');
@@ -213,7 +214,7 @@ ReportGate('data.enc').then(function (text) {
     a2.appendChild(para(['見込み1件あたりの広告費は、', { hl: best.name + 'が最も安く' + yen(best.per) }, '、' + worst.name + 'が最も高く' + yen(worst.per) + 'です。']));
     app.appendChild(a2);
   }
-  var sum = { spend: 0, lp: 0, form: 0, done: 0, bw: 0, bs: 0, bm: 0 };
+  var sum = { spend: 0, lp: 0, form: 0, done: 0, bw: 0, bs: 0, bm: 0, aw: 0, as: 0, am: 0 };
   rows.forEach(function (r) {
     Object.keys(sum).forEach(function (k) { sum[k] += r.c[k] || 0; });
     r.perDone = r.c.done ? r.c.spend / r.c.done : null;
@@ -234,18 +235,23 @@ ReportGate('data.enc').then(function (text) {
 
   var d1 = fold('媒体別のくわしい数字');
   var cellsOf = function (name, x, perDone) {
-    return [{ text: name }, { text: num(x.lp, '人') }, { text: num(x.form, '人') }, { text: num(x.bw, '人') }, { text: num(x.bs, '人') }, { text: num(x.bm, '人') }, { text: num(x.done, '件') }, { text: yen(perDone) }];
+    return [{ text: name }, { text: num(x.lp, '人') }, { text: num(x.form, '人') }, { text: num(x.aw, '人') }, { text: num(x.as, '人') }, { text: num(x.am, '人') }, { text: num(x.done, '件') }, { text: yen(perDone) }];
   };
   var tRows = rows.map(function (r) { return { cells: cellsOf(r.name, r.c, r.perDone) }; });
-  if (d.free_total) tRows.push({ cls: 'dim', cells: cellsOf('広告以外', d.free_total, null) });
   tRows.push({ cls: 'total', cells: cellsOf('広告の合計', sum, sum.done ? sum.spend / sum.done : null) });
+  if (d.free_total) {
+    var F = d.free_total, all = {};
+    ['lp', 'form', 'done', 'aw', 'as', 'am'].forEach(function (k) { all[k] = sum[k] + (F[k] || 0); });
+    tRows.push({ cells: cellsOf('広告以外', F, null) });
+    tRows.push({ cls: 'total', cells: cellsOf('全体', all, null) });
+  }
   d1.appendChild(table([['媒体'], ['LPの', 'ユーザー数'], ['予約フォーム', '到達'], ['Web予約', 'ボタン※'], ['お店の', 'ページ※'], ['地図', 'ボタン※'], ['予約完了'], ['予約完了', '1件あたり']], tRows));
-  note(d1, '※予約していない人だけを、1人1つに分けた人数（BigQuery・' + bqTo + 'まで）。ほかの人数と予約完了はGA4（' + d.through + 'まで）。');
+  note(d1, '※1人を1つの行動だけに分けた人数。予約した人も含む（BigQuery・' + bqTo + 'まで）。ほかの人数と予約完了はGA4（' + d.through + 'まで）。');
 
   var B = d.weights && d.weights.basis;
   if (B) {
     var d2 = fold('「予約の見込み」の計算方法');
-    d2.appendChild(el('p', { class: 'calc' }, '予約の見込み＝予約完了＋Web予約ボタン×' + W.web + '＋お店のページ×' + W.shop + '＋地図ボタン×' + W.map));
+    d2.appendChild(el('p', { class: 'calc' }, '予約の見込み＝予約完了＋Web予約ボタン×' + W.web + '＋お店のページ×' + W.shop + '＋地図ボタン×' + W.map + '（行動の人数は、予約した人を除いて計算）'));
     var wr = [['web', 'Web予約ボタンを押した'], ['shop', 'HPのお店のページを見た'], ['map', '地図ボタンを押した']].map(function (z) {
       var b = B[z[0]];
       return { cells: [{ text: z[1] }, { text: num(b[1], '人') }, { text: num(b[0], '人') }, { text: b[0] + '÷' + b[1] + '＝' + (b[0] / b[1] * 100).toFixed(1) + '%' },
