@@ -206,7 +206,7 @@ ReportGate('data.enc').then(function (text) {
   section('1', '結論');
   var a1 = el('div', { class: 'answer' });
   a1.appendChild(para(['LPからの予約完了は', { hl: T.done + '件' }, pl.done ? 'で、計画（約' + pl.done + '件）の' + f1(T.done / pl.done) + '倍でした。' : 'でした。']));
-  a1.appendChild(para(['広告費は', { hl: yen(T.spend) }, left > 0 ? '（' + d.through + 'まで）。予算の残りは' + yen(d.budget_limit - T.spend) + 'です。'
+  a1.appendChild(para(['広告費は', { hl: yen(T.spend) }, left > 0 ? '（' + d.through + 'まで）。' + ((d.final && d.final.spend_note) || '予算の残りは' + yen(d.budget_limit - T.spend) + 'です。')
     : T.spend <= d.budget_limit ? 'で、予算' + yen(d.budget_limit) + 'に収まりました。' : 'で、予算' + yen(d.budget_limit) + 'を' + yen(T.spend - d.budget_limit) + '超えました。']));
   a1.appendChild(para(['LPのユーザー数は' + num(T.lp, '人') + 'で、', { hl: '計画の' + lpRate + '%' }, lpRate < 100 ? 'にとどまりました。' : 'でした。']));
   app.appendChild(a1);
