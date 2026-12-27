@@ -18,6 +18,7 @@
 - BigQueryへは、このPCの gcloud のログインでつなぐ（見るだけ）
 """
 import json
+import os
 import subprocess
 import sys
 import datetime as dt
@@ -54,6 +55,7 @@ LAST = """CASE WHEN e.event_name='lp_cta_click' AND e.cta='store_web' THEN 'web'
 def bq(sql):
     r = subprocess.run(f'bq query --use_legacy_sql=false --format=json --max_rows=1000 --project_id={PROJECT}',
                        input=sql, capture_output=True, text=True, encoding='utf-8', shell=True,
+                       env={**os.environ, 'PYTHONIOENCODING': 'utf-8'},  # ないと自動実行のとき日本語が読めない（12/27）
                        creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
     out = r.stdout.strip()
     if r.returncode != 0 or not out.startswith('['):
