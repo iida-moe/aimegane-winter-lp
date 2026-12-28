@@ -110,6 +110,8 @@
   .gate button { width: 100%; font-size: 15px; font-weight: 700; background: var(--blue); color: #fff; border: 0; border-radius: 8px; padding: 10px; cursor: pointer; }
   .gate .e { color: var(--red); font-size: 13px; margin: 10px 0 0; display: none; }
   body.locked main, body.locked header { display: none; }
+  .route td, .route th { white-space: normal !important; text-align: left !important; }
+  @media (max-width: 600px) { .route td, .route th { padding: 9px 5px !important; font-size: 12px !important; min-width: 0 !important; } }
 </style>
 </head>
 <body class="locked">
@@ -208,6 +210,15 @@ ReportGate('newyear.enc').then(function (text) {
   rows.push([['開始前（LINE）', '—', '—', '—', '—', '—', num(PRE, '件')], 'dim']);
   add(table(['媒体', '広告費', 'クリック', ['LPの', 'ユーザー数'], ['1人', 'あたり'], ['予約フォーム', 'を開いた'], '予約完了'], rows));
   note('1人あたり＝広告費÷LPのユーザー数。P-MAXは、地図など、LP以外に進むクリックも入ります。' + missNote);
+
+  if (d.routes) {
+    var RT = d.routes.rows, own = RT.filter(function (r) { return r[4]; }), line = own.filter(function (r) { return r[1] === 'LINE'; });
+    add(el('h3', 'sub', '予約した人は、最後にどこから来たか'));
+    add(el('p', 'q', '予約' + own.length + '件のうち' + line.length + '件が、LINEからLPに来て予約'));
+    var rt = table(['予約した日時', '最後の入口', '予約した店舗', 'その前に来た入口'], RT.map(function (r) { return [r.slice(0, 4), r[4] ? '' : 'dim']; }));
+    rt.classList.add('route'); add(rt);
+    note(d.routes.note);
+  }
 
   section('ニューイヤーフェア：広告以外の来かた', 'HPを通った人は、HPの手前でどこを踏んできたかで分けています');
   add(table(['来かた', 'LPのユーザー数'], Object.keys(N.free_kinds).sort(function (x, y) { return N.free_kinds[y] - N.free_kinds[x]; }).map(function (k) { return [[k, num(N.free_kinds[k], '人')]]; })));
