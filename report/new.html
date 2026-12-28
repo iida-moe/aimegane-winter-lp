@@ -110,6 +110,13 @@
   .gate button { width: 100%; font-size: 15px; font-weight: 700; background: var(--blue); color: #fff; border: 0; border-radius: 8px; padding: 10px; cursor: pointer; }
   .gate .e { color: var(--red); font-size: 13px; margin: 10px 0 0; display: none; }
   body.locked main, body.locked header { display: none; }
+  .ppl { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 10px; }
+  .ppl th, .ppl td { padding: 11px 8px; text-align: left; vertical-align: top; border-bottom: 1px solid #e6e8ee; }
+  .ppl th { font-size: 12px; font-weight: 700; color: #6b7280; }
+  .ppl th:last-child, .ppl td:last-child { text-align: right; white-space: nowrap; }
+  .ppl .two small { display: block; font-size: 12px; color: #6b7280; }
+  .ppl .dim { color: #8a8f98; }
+  @media (max-width: 600px) { .ppl { font-size: 13px; } .ppl th, .ppl td { padding: 10px 4px; white-space: normal; } .ppl .two small { font-size: 11px; } .ppl td:nth-child(2), .ppl th:nth-child(2) { white-space: nowrap; } }
 </style>
 </head>
 <body class="locked">
@@ -279,6 +286,21 @@ ReportGate('data.enc').then(function (text) {
     yr.push({ cls: 'total', cells: [{ text: '合計' }, { text: bs(1) + '件' }, { text: bs(2) + '件' }, { text: yen(bs(3)) }] });
     app.appendChild(fit(table([['LPに来た入口'], ['予約完了'], ['購入'], ['売上（税抜き）']], yr)));
     app.appendChild(el('p', { class: 'note' }, BY.note));
+    if (BY.people) {
+      var got = BY.people.filter(function (x) { return x[6] != null; }), fresh = got.filter(function (x) { return x[2] === '新規'; });
+      var two = function (a, b) { var s = el('span', { class: 'two' }, a); if (b) s.appendChild(el('small', null, b)); return s; };
+      app.appendChild(el('h3', { class: 'sub' }, '予約1件ごとの内訳'));
+      var pt = el('table', { class: 'ppl' }), ph = el('tr');
+      ['LPに来た入口', 'お客様', '買ったもの', '売上'].forEach(function (x) { ph.appendChild(el('th', null, x)); });
+      pt.appendChild(ph);
+      BY.people.forEach(function (x) {
+        var tr = el('tr', { class: x[6] == null ? 'dim' : '' });
+        [two(x[0], x[1]), two(x[2], x[3]), two(x[4], x[5]), two(x[6] == null ? '—' : yen(x[6]))].forEach(function (y) { var td = el('td'); td.appendChild(y); tr.appendChild(td); });
+        pt.appendChild(tr);
+      });
+      app.appendChild(pt);
+      app.appendChild(el('p', { class: 'note' }, '購入した' + got.length + '人のうち、' + fresh.length + '人が新規です。1人あたりの売上は' + yen(Math.round(bs(3) / got.length)) + '（' + yen(bs(3)) + '÷' + got.length + '人）。売上は税抜きで、割引を引いて、レンズの追加料金を足した金額です。セットの金額は税込みの値札です。'));
+    }
   }
 
   // ---- 5 媒体別 ----
