@@ -174,8 +174,8 @@ ReportGate('newyear.enc').then(function (text) {
   var until = d.partial ? md(d.through) + 'の途中・' + d.updated.slice(11) + '時点' : md(d.through) + 'まで';
   document.getElementById('meta').textContent = '広告の期間 ニューイヤー 12/28〜1/24　｜　下取り 12/28〜2/19　｜　' + until + 'の数字';
 
-  // 開始前（12/27の夜）にLINEからLPに来て予約した人。GA4で5件、うち19:16の1件はウィンターセールの9件に入れたので4件。自動更新では変わらない
-  var PRE = 4, ALL = T.done + PRE;
+  // 開始前（12/27の夜）にLINEからLPに来て予約した人。GA4で5件（19:16の1件は、ウィンターLPも見ていたのでウィンターの9件にも入っている）。自動更新では変わらない
+  var PRE = 5, ALL = T.done + PRE;
 
   // 試算とくらべる数＝28日間の試算÷28×経った日数。初日の途中はくらべない
   var pace = function (v) { return v / N.days * N.done_days; };
@@ -197,7 +197,7 @@ ReportGate('newyear.enc').then(function (text) {
     ['広告費' + (miss.length ? '（' + miss.join('・') + 'をのぞく）' : ''), yen(spend), d.partial ? ['1日の予算', yen(budget)] : ['予算 ' + yen(budget * N.done_days), '（1日' + yen(budget) + '×' + N.done_days + '日）']]
   ]));
   note('出どころ：人数と予約はGA4、広告費は各広告の管理画面と同じ金額。' + missNote);
-  note('開始前の予約＝12/27の夜に、LINEからLPを見て予約した人。ウィンターセールの予約に入れた1件はのぞく。人数・フォーム・広告費と試算は12/28からの数字です。');
+  note('開始前の予約＝12/27の夜に、LINEからLPを見て予約した人。うち1件は、前にウィンターセールのLPも見ていたため、ウィンターのレポートにも入っています。人数・フォーム・広告費と試算は12/28からの数字です。');
 
   section('ニューイヤーフェア：媒体ごと', 'どの広告から何人来て、何件予約になったか（' + until + '）');
   var sum = { spend: spend, clicks: 0, lp: 0, form: 0, done: 0 };
