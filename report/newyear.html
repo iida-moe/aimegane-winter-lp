@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ニューイヤーフェア・下取り供養祭 レポート</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root { --ink: #1f1f1f; --sub: #6b6b6b; --line: #e6e6e6; --soft: #f6f8fc; --blue: #2f6fde; --red: #c8102e; }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: var(--ink); font-family: "Noto Sans JP", sans-serif; font-size: 16px; line-height: 1.8; font-variant-numeric: tabular-nums; background: #fff; }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 0 20px 72px; }
+  header { padding: 40px 0 18px; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+  .eyebrow { font-size: 12px; color: var(--blue); letter-spacing: .14em; }
+  h1 { font-size: clamp(22px, 4vw, 28px); margin: 4px 0 6px; line-height: 1.4; }
+  .meta { color: var(--sub); font-size: 13px; margin: 0; }
+  h2 { font-size: 19px; margin: 48px 0 6px; line-height: 1.5; }
+  h2 .no { color: var(--blue); margin-right: 8px; }
+  .q { color: var(--sub); font-size: 14px; margin: 0 0 14px; }
+  .answer { background: var(--soft); border-radius: 12px; padding: 18px 22px; margin: 0 0 16px; }
+  .answer p { margin: 0 0 6px; }
+  .answer p:last-child { margin: 0; }
+  em { font-style: normal; color: var(--blue); font-weight: 700; }
+  /* 数字 */
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  @media (max-width: 760px) { .tiles { grid-template-columns: repeat(2, 1fr); } .tile b { font-size: 21px; } }
+  .tile { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .tile small { display: block; color: var(--sub); font-size: 13px; }
+  .tile b { display: block; font-size: 28px; line-height: 1.3; margin: 4px 0; }
+  .tile span { display: block; color: var(--sub); font-size: 12px; line-height: 1.6; }
+  /* 表 */
+  .tbl { border: 1px solid var(--line); border-radius: 12px; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; font-size: 14px; }
+  th { background: #fafafa; color: var(--sub); font-size: 12px; font-weight: 700; vertical-align: bottom; white-space: normal; min-width: 4.5em; }
+  .tbl.fit th, .tbl.fit th span { white-space: nowrap; font-size: 12px; font-weight: 700; }
+  header .wrap { padding-bottom: 8px; }
+  th span { display: block; font-weight: 400; font-size: 11px; }
+  th:first-child, td:first-child { text-align: left; position: sticky; left: 0; background: inherit; }
+  tbody tr { background: #fff; }
+  tr:last-child td { border-bottom: 0; }
+  tr.total td { font-weight: 700; background: var(--soft); }
+  .tbl tr.src td, .tbl tr.src td:last-child { color: #888; font-size: 11px; line-height: 1.5; white-space: pre; min-width: 0; padding-top: 7px; padding-bottom: 7px; background: #fcfcfc; }
+  tr.dim td { color: var(--sub); }
+  td.best { color: var(--blue); font-weight: 700; }
+  td.left { text-align: left; }
+  .bk th, .bk td { text-align: left; }
+  td.sub { color: #888; }
+  .bk td:last-child { white-space: pre-line; min-width: 16em; line-height: 1.6; }
+  .bk th:nth-child(2), .bk td:nth-child(2), .bk th:nth-child(4), .bk td:nth-child(4) { white-space: nowrap; }
+  .bk td:nth-child(5) { white-space: pre-line; min-width: 13em; line-height: 1.6; }
+  .note { color: var(--sub); font-size: 12px; margin: 8px 0 0; line-height: 1.7; }
+  ul.list { margin: 0; padding: 0; list-style: none; }
+  ul.list li { padding: 12px 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 9em 1fr; gap: 12px; }
+  ul.list li:last-child { border-bottom: 0; }
+  ul.list b { color: var(--blue); font-size: 14px; }
+  ul.summary { border-top: 2px solid var(--ink); border-bottom: 1px solid var(--line); }
+  ul.summary li { padding: 14px 4px; grid-template-columns: 7em 1fr; }
+  ul.summary b { color: var(--ink); }
+  ul.summary p { margin: 0; }
+  @media (max-width: 600px) { ul.list li { grid-template-columns: 1fr; gap: 2px; } }
+  h2.more { font-size: 16px; color: var(--sub); margin-top: 64px; }
+  details { border-top: 1px solid var(--line); padding: 14px 0; }
+  details[open] { padding-bottom: 28px; }
+  details[open] summary { margin-bottom: 14px; }
+  .note.gap { margin-bottom: 18px; }
+  .calc { background: var(--soft); border-radius: 10px; padding: 12px 16px; margin: 0 0 14px; font-size: 14px; }
+  @media (max-width: 600px) {
+    .tile { padding: 12px; }
+    .tile b { font-size: 21px; }
+    .tbl.fit th, .tbl.fit td { padding: 10px 5px; font-size: 12px; min-width: 0; }
+    .tbl.fit th, .tbl.fit th span { font-size: 11px; }
+    .tbl.fit tr.src td { font-size: 10px; }
+  }
+  summary { cursor: pointer; color: var(--blue); font-weight: 700; }
+  details h3 { font-size: 16px; margin: 28px 0 10px; }
+  /* 横棒 */
+  .bars { display: grid; gap: 10px; margin: 0 0 8px; }
+  .bar { display: grid; grid-template-columns: 9.5em 1fr; gap: 12px; align-items: center; font-size: 14px; }
+  .bar .tr { display: flex; align-items: center; gap: 8px; }
+  .bar i { display: block; height: 18px; background: var(--blue); border-radius: 0 4px 4px 0; min-width: 2px; }
+  .bar b { white-space: nowrap; } .bar small { color: var(--sub); white-space: nowrap; font-size: 12px; }
+  h3.sub { font-size: 15px; margin: 28px 0 12px; }
+  /* 日ごとの縦棒 */
+  .days { display: flex; align-items: flex-end; gap: 2px; height: 170px; border-bottom: 1px solid #bbb; margin-top: 8px; }
+  .days div { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; text-align: center; font-size: 10px; color: var(--sub); }
+  .days i { display: block; background: #b9cdf3; border-radius: 4px 4px 0 0; }
+  .days .on i { background: var(--blue); } .days .on { color: var(--ink); font-weight: 700; }
+  .dx { display: flex; gap: 2px; font-size: 11px; color: var(--sub); } .dx span { flex: 1; text-align: center; white-space: nowrap; }
+  .key { font-size: 12px; color: var(--sub); margin: 0; } .key i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; background: var(--blue); margin: 0 5px 0 0; } .key i.l { background: #b9cdf3; margin-left: 14px; }
+  @media (max-width: 600px) { .bar { grid-template-columns: 8.5em 1fr; gap: 8px; font-size: 13px; } .days div { font-size: 0; } .days .on { font-size: 9px; } .dx { font-size: 9px; } .dx span:nth-child(even) { visibility: hidden; } }
+  /* メモ（ツールの比較） */
+  .memo table { table-layout: fixed; }
+  .memo th, .memo td, .memo th:first-child, .memo td:first-child { position: static; text-align: left; white-space: normal; min-width: 0; vertical-align: top; line-height: 1.65; }
+  .memo.cmp th:first-child { width: 40%; }
+  .memo.cmp th:not(:first-child), .memo.cmp td:not(:first-child) { text-align: center; }
+  .memo td.no { color: #888; } .memo th:first-child { background: #fafafa; } .memo + .note { margin-bottom: 16px; }
+  details details { padding: 12px 0; }
+  details[open] > details:not([open]) summary { margin-bottom: 0; }
+  details details[open] { padding-bottom: 18px; }
+  @media (max-width: 600px) { .memo th, .memo td { padding: 9px 8px; font-size: 12px; } .memo.cmp th { font-size: 11px; padding: 9px 3px; } }
+  /* パスワード */
+  .gate { position: fixed; inset: 0; z-index: 99; background: #f3f3f3; display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .gate form { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 28px 24px; width: 100%; max-width: 320px; text-align: center; }
+  .gate p { margin: 0 0 12px; font-size: 14px; color: var(--sub); }
+  .gate p.t { font-weight: 700; font-size: 17px; color: var(--ink); margin-bottom: 6px; }
+  .gate input { width: 100%; font-size: 16px; padding: 10px 12px; border: 1px solid #ccc; border-radius: 8px; margin-bottom: 12px; }
+  .gate button { width: 100%; font-size: 15px; font-weight: 700; background: var(--blue); color: #fff; border: 0; border-radius: 8px; padding: 10px; cursor: pointer; }
+  .gate .e { color: var(--red); font-size: 13px; margin: 10px 0 0; display: none; }
+  body.locked main, body.locked header { display: none; }
+</style>
+</head>
+<body class="locked">
+<div class="gate" id="gate">
+  <form id="gateForm">
+    <p class="t">社内共有用レポート</p>
+    <p>パスワードを入力してください</p>
+    <input type="password" id="gateInput" autocomplete="off">
+    <button type="submit">開く</button>
+    <p class="e" id="gateErr">パスワードが違います</p>
+  </form>
+</div>
+
+<header>
+  <div class="wrap">
+    <span class="eyebrow">NEW YEAR FAIR 2027</span>
+    <h1>ニューイヤーフェア・下取り供養祭 レポート</h1>
+    <p class="meta" id="meta"></p>
+  </div>
+</header>
+
+<main class="wrap" id="app"></main>
+
+<script src="gate.js"></script>
+<script>
+var yen = function (n) { return n == null ? '—' : Math.round(n).toLocaleString('ja-JP') + '円'; };
+var num = function (n, u) { return n == null ? '—' : Math.round(n).toLocaleString('ja-JP') + (u || ''); };
+var f1 = function (v) { return (Math.round(v * 10) / 10).toFixed(1); };
+var per = function (a, b) { return a == null || !b ? null : a / b; };
+var pct = function (a, b) { return a == null || !b ? '—' : f1(a / b * 100) + '%'; };
+var md = function (s) { var x = s.split('-'); return +x[1] + '/' + +x[2]; };
+var dow = function (s) { return '日月火水木金土'[new Date(s + 'T00:00:00').getDay()]; };
+function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function para(parts) {
+  var p = el('p');
+  parts.forEach(function (x) { p.appendChild(typeof x === 'string' ? document.createTextNode(x) : el('em', '', x.hl)); });
+  return p;
+}
+function table(heads, rows) { // rows = [[セル...], 行のクラス]
+  var box = el('div', 'tbl'), t = el('table'), th = el('thead'), tr = el('tr'), tb = el('tbody');
+  heads.forEach(function (h) { var x = [].concat(h), c = el('th', '', x[0]); if (x[1]) c.appendChild(el('span', '', x[1])); tr.appendChild(c); });
+  th.appendChild(tr); t.appendChild(th);
+  rows.forEach(function (r) { var row = el('tr', r[1]); r[0].forEach(function (c) { row.appendChild(el('td', '', c)); }); tb.appendChild(row); });
+  t.appendChild(tb); box.appendChild(t); return box;
+}
+function tiles(list) {
+  var box = el('div', 'tiles');
+  list.forEach(function (x) {
+    var t = el('div', 'tile'); t.appendChild(el('small', '', x[0])); t.appendChild(el('b', '', x[1]));
+    x[2].forEach(function (s) { t.appendChild(el('span', '', s)); }); box.appendChild(t);
+  });
+  return box;
+}
+
+ReportGate('newyear.enc').then(function (text) {
+  var d = JSON.parse(text), N = d.newyear, S = d.shitadori, T = N.total, P = N.plan, app = document.getElementById('app');
+  var add = function (x) { app.appendChild(x); }, note = function (s) { add(el('p', 'note', s)); }, no = 0;
+  var section = function (title, q) { var h = el('h2'); h.appendChild(el('span', 'no', ++no)); h.appendChild(document.createTextNode(title)); add(h); if (q) add(el('p', 'q', q)); };
+  var AD = [['meta', 'メタ'], ['pmax', 'P-MAX'], ['gsearch', 'Google検索'], ['ysearch', 'Yahoo!検索']];
+  var until = d.partial ? md(d.through) + 'の途中・' + d.updated.slice(11) + '時点' : md(d.through) + 'まで';
+  document.getElementById('meta').textContent = '広告の期間 ニューイヤー 12/28〜1/24　｜　下取り 12/28〜2/19　｜　' + until + 'の数字';
+
+  // 試算とくらべる数＝28日間の試算÷28×経った日数。初日の途中はくらべない
+  var pace = function (v) { return v / N.days * N.done_days; };
+  var spend = 0, miss = [], budget = 0;
+  AD.forEach(function (a) { var v = N.by[a[0]].spend; budget += N.budget[a[0]]; if (v == null) miss.push(a[1]); else spend += v; });
+  var missNote = miss.length ? miss.join('・') + 'の広告費はまだ入っていません（前の日の分が、毎日自動で届きます）。' : '';
+
+  section('ニューイヤーフェア：いまの状況');
+  var a = el('div', 'answer');
+  a.appendChild(para(['LPからの予約完了は', { hl: num(T.done, '件') }, '、LPのユーザー数は', { hl: num(T.lp, '人') }, 'です（' + until + '）。']));
+  if (d.partial) a.appendChild(para(['初日の途中の数字です。試算とのくらべは、1日分がそろう12/29から出ます。']));
+  else a.appendChild(para(['LPのユーザー数は、試算の' + num(pace(P.lp), '人') + '（' + N.done_days + '日分）に対して', { hl: Math.round(T.lp / pace(P.lp) * 100) + '%' }, 'です。']));
+  add(a);
+  var vs = function (v, u, dec) { return d.partial ? ['28日間の試算', (dec ? '約' + v : num(v)) + u] : ['試算 ' + (dec ? f1(pace(v)) : num(pace(v))) + u, '（' + N.done_days + '日分）']; };
+  add(tiles([
+    ['予約完了', num(T.done, '件'), vs(P.done, '件', 1)],
+    ['LPのユーザー数', num(T.lp, '人'), vs(P.lp, '人')],
+    ['予約フォームを開いた人', num(T.form, '人'), vs(P.form, '人')],
+    ['広告費' + (miss.length ? '（' + miss.join('・') + 'をのぞく）' : ''), yen(spend), d.partial ? ['1日の予算', yen(budget)] : ['予算 ' + yen(budget * N.done_days), '（1日' + yen(budget) + '×' + N.done_days + '日）']]
+  ]));
+  note('出どころ：人数と予約はGA4、広告費は各広告の管理画面と同じ金額。' + missNote);
+
+  section('ニューイヤーフェア：媒体ごと', 'どの広告から何人来て、何件予約になったか（' + until + '）');
+  var sum = { spend: spend, clicks: 0, lp: 0, form: 0, done: 0 };
+  var rows = AD.map(function (x) {
+    var b = N.by[x[0]]; ['clicks', 'lp', 'form', 'done'].forEach(function (k) { sum[k] += b[k] || 0; });
+    return [[x[1], yen(b.spend), num(b.clicks, '回'), num(b.lp, '人'), yen(per(b.spend, b.lp)), num(b.form, '人'), num(b.done, '件')]];
+  });
+  rows.push([['広告の合計', yen(sum.spend), num(sum.clicks, '回'), num(sum.lp, '人'), miss.length ? '—' : yen(per(sum.spend, sum.lp)), num(sum.form, '人'), num(sum.done, '件')], 'total']);
+  rows.push([['広告以外', '—', '—', num(N.by.free.lp, '人'), '—', num(N.by.free.form, '人'), num(N.by.free.done, '件')], 'dim']);
+  add(table(['媒体', '広告費', 'クリック', ['LPの', 'ユーザー数'], ['1人', 'あたり'], ['予約フォーム', 'を開いた'], '予約完了'], rows));
+  note('1人あたり＝広告費÷LPのユーザー数。P-MAXは、地図など、LP以外に進むクリックも入ります。' + missNote);
+
+  section('ニューイヤーフェア：広告以外の来かた', 'HPを通った人は、HPの手前でどこを踏んできたかで分けています');
+  add(table(['来かた', 'LPのユーザー数'], Object.keys(N.free_kinds).sort(function (x, y) { return N.free_kinds[y] - N.free_kinds[x]; }).map(function (k) { return [[k, num(N.free_kinds[k], '人')]]; })));
+  note('同じ人が2つの来かたで来ると両方に入るため、足すと上の「広告以外」と合わないことがあります。');
+
+  section('ニューイヤーフェア：LPに来たあと');
+  add(table(['したこと', '人数', ['LPのユーザー', 'のうち'], ['28日間の', '試算']], [
+    [['予約フォームを開いた', num(T.form, '人'), pct(T.form, T.lp), num(P.form, '人')]],
+    [['　メニューを選んだ', num(N.steps[2], '人'), pct(N.steps[2], T.lp), '—']],
+    [['　日時を選んだ', num(N.steps[3], '人'), pct(N.steps[3], T.lp), '—']],
+    [['　予約完了', num(T.done, '件'), pct(T.done, T.lp), '約' + P.done + '件'], 'total'],
+    [['地図ボタンを押した', num(T.map, '人'), pct(T.map, T.lp), num(P.map, '人')]],
+    [['Web予約ボタンを押した', num(T.web, '人'), pct(T.web, T.lp), num(P.web, '人')]],
+    [['HPのお店のページに進んだ', num(T.shop, '人'), pct(T.shop, T.lp), num(P.shop, '人')]]
+  ]));
+  note('同じ人が2つ以上していることもあります。');
+
+  section('ニューイヤーフェア：日ごと');
+  add(table(['日付', '広告費'].concat(AD.map(function (x) { return x[1]; }), [['LPの', 'ユーザー数'], ['予約', 'フォーム'], '地図', '予約完了']), N.daily.map(function (r) {
+    var s = 0, ok = true; AD.forEach(function (x) { var v = r.ads[x[0]]; if (v == null) ok = false; else s += v; });
+    return [[md(r.date) + '（' + dow(r.date) + '）', yen(s) + (ok ? '' : '※')].concat(AD.map(function (x) { return yen(r.ads[x[0]]); }), [num(r.lp, '人'), num(r.form, '人'), num(r.map, '人'), num(r.done, '件')])];
+  })));
+  note('※は、まだ届いていない媒体をのぞいた金額。日ごとの人数は、別の日にまた来た人をその日も数えるため、足しても上の人数とは合いません。日ごとの予約フォームと予約完了は、LPを見たその日のうちに進んだ人だけです。');
+
+  section('下取り供養祭', 'メタ広告（1日' + yen(S.budget) + '・2/19まで）から、HPのお知らせに来た人');
+  add(tiles([
+    ['広告費', yen(S.spend), d.partial ? ['1日の予算', yen(S.budget)] : ['予算 ' + yen(S.budget * S.done_days), '（' + S.done_days + '日分）']],
+    ['広告からお知らせに来た人', num(S.ad.view, '人'), ['クリック ' + num(S.clicks, '回'), '1人あたり ' + yen(per(S.spend, S.ad.view))]],
+    ['お店のページに進んだ人', num(S.ad.shop, '人'), ['広告から来た人の', pct(S.ad.shop, S.ad.view)]],
+    ['予約完了', num(S.ad.done, '件'), ['予約フォームを開いた人', num(S.ad.form, '人')]]
+  ]));
+  note('広告から来た人の数字です。広告以外もふくめると、お知らせのユーザー数は' + num(S.all.view, '人') + '、予約完了は' + num(S.all.done, '件') + '。');
+  add(el('h3', 'sub', '日ごと'));
+  add(table(['日付', '広告費', 'クリック', ['広告から', '来た人'], ['お知らせの', 'ユーザー数（全部）']], S.daily.map(function (r) {
+    return [[md(r.date) + '（' + dow(r.date) + '）', yen(r.spend), num(r.clicks, '回'), num(r.ad, '人'), num(r.view, '人')]];
+  })));
+
+  section('店舗の売上（全店）', '割引のコードが入っている会計の合計。LPや広告を通っていないお客さんもふくみます');
+  var Q = d.sales;
+  if (!Q) { add(para(['12/28の売上は、12/29の朝にデータライザーから入る予定です。'])); }
+  else {
+    var line = function (name, x) { return [[name, yen(x.sales), num(x.slips, '枚'), yen(per(x.sales, x.slips)), num(x.new, '人'), num(x.new40, '人')]]; };
+    add(table(['使った割引', ['売上', '（税抜）'], '伝票', ['1枚', 'あたり'], '新規', ['うち', '40歳以上']], [line('抽選クーポン', Q.lottery), line('メガネ下取り値引き', Q.trade)]));
+    note(md(Q.through) + 'まで。出どころ：データライザー。抽選クーポンと下取りの両方を使った会計は、両方の行に入ります。');
+    if (Q.prizes.length) { add(el('h3', 'sub', '抽選クーポンの内訳')); add(table(['割引額', ['その場で購入', '（SBK）'], ['後日購入', '（GJK）']], Q.prizes.map(function (x) { return [[x[0], num(x[1], '枚'), num(x[2], '枚')]]; }))); }
+    if (Q.with.length) { add(el('h3', 'sub', '抽選クーポンといっしょに使われた割引')); add(table(['割引', '伝票'], Q.with.map(function (x) { return [[x[0], num(x[1], '枚')]]; }))); }
+  }
+}).catch(function (e) {
+  document.getElementById('app').textContent = '読みこめませんでした：' + e.message;
+});
+</script>
+</body>
+</html>

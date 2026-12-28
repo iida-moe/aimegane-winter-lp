@@ -1,0 +1,61 @@
+# ニューイヤーフェア・下取り供養祭 レポートの自動更新（ウィンターを止めても、これは止めない）
+# 毎朝11時（日本時間）に、前の日の数字をGA4から取ってレポート（report/newyear.enc）を作り直す。
+# GitHubの予約実行は混んでいると数分〜数十分おくれることがある。
+# 手で動かすとき：GitHubの「Actions」→「レポート自動更新」→「Run workflow」
+name: ニューイヤー レポート自動更新
+
+on:
+  schedule:
+    # ちょうど0分は混んで何時間もおくれる（12/15〜17は1時・22時・17時ごろに動いた）→ 半端な分にずらし、予備でもう1回
+    - cron: '33 2 * * *'  # UTC 2:33 ＝ 日本時間 11:33
+    - cron: '3 5 * * *'  # UTC 5:03 ＝ 日本時間 14:03（予備。同じ日に2回動いても数字は同じ）
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: report-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 部品を入れる
+        run: pip install --quiet cryptography google-analytics-data
+
+      - name: GA4から集めてレポートを更新（人数＋Google広告の費用）
+        env:
+          REPORT_PASSWORD: ${{ secrets.REPORT_PASSWORD }}
+          # GA4へのつなぎ方：いまはIさんの「GA4を見るだけ」の許可（GA4_CREDENTIALS）。
+          # 管理者がロボット用アカウントをGA4に足してくれたら、GA4_CREDENTIALS を消せば GA4_SA_KEY に切りかわる
+          GA4_CREDENTIALS: ${{ secrets.GA4_CREDENTIALS }}
+          GA4_SA_KEY: ${{ secrets.GA4_SA_KEY }}
+          # メタ広告の費用：システムユーザーのトークン（ads_read）。入っていなければメタは飛ばす
+          META_TOKEN: ${{ secrets.META_TOKEN }}
+          # Yahoo!検索広告の費用：client_id / client_secret / refresh_token / account_id（/ base_account_id）のJSON
+          YAHOO_CREDENTIALS: ${{ secrets.YAHOO_CREDENTIALS }}
+          # APIの鍵がないあいだは、Yahoo!広告スクリプトが毎朝書くスプレッドシートを、ロボット用アカウント（GA4_SA_KEY）で読む
+          YAHOO_SHEET_ID: ${{ secrets.YAHOO_SHEET_ID }}
+        run: |
+          printf '%s' "${GA4_CREDENTIALS:-$GA4_SA_KEY}" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          python tools/newyear_update.py
+          rm -f "$RUNNER_TEMP/sa.json"
+
+      - name: 変わっていたらGitHubに上げる
+        run: |
+          if [ -z "$(git status --porcelain report/newyear.enc)" ]; then echo "変更なし"; exit 0; fi
+          git config user.name "report-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add report/newyear.enc
+          git commit -m "ニューイヤー レポート自動更新 $(TZ=Asia/Tokyo date +%m/%d)"
+          git pull --rebase
+          git push
