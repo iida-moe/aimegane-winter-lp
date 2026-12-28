@@ -222,7 +222,7 @@ ReportGate('data.enc').then(function (text) {
   };
   app.appendChild(tilesOf([
     ['予約完了', num(T.done, '件'), ['広告から' + adDone + '件', '広告以外から' + (T.done - adDone) + '件']],
-    ['広告費', yen(T.spend), ['予算' + yen(d.budget_limit), 'の' + Math.round(T.spend / d.budget_limit * 100) + '%']],
+    ['広告費', yen(T.spend), ['予算' + yen(d.budget_limit), 'の' + (T.spend / d.budget_limit * 100).toFixed(1) + '%']],
     ['LPのユーザー数', num(T.lp, '人'), ['計画' + num(d.lp_pace, '人'), 'の' + lpRate + '%']],
     ['予約1件あたりの広告費', adDone ? yen(T.spend / adDone) : '—', ['広告費÷広告からの', '予約' + adDone + '件']]
   ]));
