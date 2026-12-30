@@ -23,6 +23,13 @@
   .answer p { margin: 0 0 6px; }
   .answer p:last-child { margin: 0; }
   em { font-style: normal; color: var(--blue); font-weight: 700; }
+  /* 予算のペース（いちばん上） */
+  .pace { border: 1px solid var(--line); border-left: 5px solid var(--blue); border-radius: 12px; padding: 16px 20px; margin: 24px 0 0; }
+  .pace p { margin: 0; font-size: 14px; }
+  .pace .st { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+  .pace .st span { color: var(--blue); }
+  .pace.ng { border-left-color: var(--red); }
+  .pace.ng .st span, .pace .bad { color: var(--red); }
   /* 数字 */
   .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
   @media (max-width: 760px) { .tiles { grid-template-columns: repeat(2, 1fr); } .tile b { font-size: 21px; } }
@@ -182,6 +189,33 @@ ReportGate('newyear.enc').then(function (text) {
   var spend = 0, miss = [], budget = 0;
   AD.forEach(function (a) { var v = N.by[a[0]].spend; budget += N.budget[a[0]]; if (v == null) miss.push(a[1]); else spend += v; });
   var missNote = miss.length ? miss.join('・') + 'の広告費はまだ入っていません（前の日の分が、毎日自動で届きます）。' : '';
+
+  // 予算のペース：使った合計÷（1日の予算×日数）。まだ届いていない媒体の日は、予定からもぬく。
+  // 予定は最初に決めた1日10,600円（BUDGET）のまま動かさない＝途中で広告の予算を変えても、くらべる基準は1つ
+  if (!d.partial && N.done_days) (function () {
+    var got = 0, plan = 0, wait = [], bad = [], last = N.daily[N.daily.length - 1];
+    N.daily.forEach(function (r) { AD.forEach(function (x) { var v = r.ads[x[0]]; if (v != null) { got += v; plan += N.budget[x[0]]; } else if (r === last) wait.push(x[1]); }); });
+    if (!plan) return;
+    AD.forEach(function (x) {
+      var v = last.ads[x[0]], b = N.budget[x[0]];
+      if (v === 0) bad.push(x[1] + 'が0円（止まっていないか確認）');
+      else if (v != null && v > b * 2) bad.push(x[1] + 'が' + yen(v) + '（1日の予算' + yen(b) + 'の2倍より多い）');
+    });
+    var p = Math.round(got / plan * 100), diff = Math.round(got - plan), left = N.days - N.done_days, all = budget * N.days;
+    var st = p > 120 ? '使いすぎ（予算を下げる）' : p > 110 ? '様子見（少し多め）' : p >= 90 ? '順調' : p >= 80 ? '様子見（少し少なめ）' : '使えていない（広告が出ているか確認）';
+    var box = el('div', 'pace' + (p > 120 || p < 80 || bad.length ? ' ng' : '')), h = el('p', 'st', '予算：');
+    h.appendChild(el('span', '', bad.length ? '広告の確認が必要（合計は' + st.replace(/（.*/, '') + '）' : st)); h.appendChild(document.createTextNode('　予定の' + p + '%')); box.appendChild(h);
+    box.appendChild(el('p', '', md(d.through) + 'までに' + yen(got) + '。予定の' + yen(plan) + (diff ? 'より' + yen(Math.abs(diff)) + (diff > 0 ? '多いです。' : '少ないです。') : 'と同じです。')));
+    if (left > 0 && !wait.length) {
+      var day = Math.floor((all - got) / left / 100) * 100;
+      box.appendChild(el('p', '', day > 0 ? '残り' + left + '日は、1日' + yen(day) + 'までなら、全体の予算' + yen(all) + 'に収まります。' : '全体の予算' + yen(all) + 'を使い切っています。'));
+    }
+    box.appendChild(el('p', bad.length ? 'bad' : '', md(last.date) + 'に0円や2倍超えの広告：' + (bad.length ? bad.join('、') : 'なし')));
+    if (wait.length) box.appendChild(el('p', 'note', wait.join('・') + 'の' + md(last.date) + '分はまだ届いていないので、その分は予定からもぬいています。'));
+    if (N.done_days < 7) box.appendChild(el('p', 'note', '始まって1週間は数字がぶれやすいので、判断は1/4以降がおすすめです。'));
+    box.appendChild(el('p', 'note', '目安：90〜110%＝順調／80〜90%・110〜120%＝様子見／それより外＝見直し。計算は、使った合計÷（1日' + yen(budget) + '×日数）。'));
+    add(box);
+  })();
 
   section('ニューイヤーフェア：いまの状況');
   var a = el('div', 'answer');
