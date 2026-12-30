@@ -31,6 +31,13 @@ BUDGET = {'meta': 2200, 'pmax': 4800, 'gsearch': 1200, 'ysearch': 2400}
 PLAN = {'lp': 3188, 'form': 76, 'done': 8.9, 'map': 200, 'web': 53, 'shop': 155,
         'lp_by': {'meta': 1067, 'pmax': 863, 'gsearch': 68, 'ysearch': 605, 'free': 585}}
 S_BUDGET = 2800
+# LPの人数と予約は、LINEを配信した12/27 18:30から数える（広告費と試算は12/28から）。それより前は公開前の確認なので入れない
+EVE = dt.date(2026, 12, 27)
+EVE_RX = r'20261227(18[3-5]\d|19\d\d|2[0-3]\d\d)|202612(28|29|3\d)\d{4}|2027\d{8}'
+# 12/27 18:30〜24:00 の確定した数字（BigQuery・LPのユーザー数だけGA4）。もう変わらない
+EVE_NIGHT = {'date': '2026-12-27', 'lp': 354, 'form': 15, 'done': 5}
+# 12/28からの人数に足す分。12/28〜29にも同じことをした人は、二重にならないように引いてある
+EVE_ADD = {'form': 14, 'menu': 11, 'date': 8, 'done': 5, 'web': 14, 'shop': 9, 'map': 0}
 ENC = os.path.join(rc.OUT, 'newyear.enc')
 
 
@@ -76,6 +83,11 @@ def report(dims, mets, d1, d2, flt=None):
 
 def all_of(*fs):
     return ga.FilterExpression(and_group=ga.FilterExpressionList(expressions=list(fs)))
+
+
+def from_eve(*fs):
+    return all_of(ga.FilterExpression(filter=ga.Filter(field_name='dateHourMinute', string_filter=ga.Filter.StringFilter(
+        match_type=ga.Filter.StringFilter.MatchType.FULL_REGEXP, value=EVE_RX))), *fs)
 
 
 def f_event(name):
@@ -139,7 +151,7 @@ def newyear(old, last, meta, yahoo):
     on_lp = ru._contains('pagePath', LP)
     kinds = {}
     for (sm, camp, land), (n,) in report(['sessionSourceMedium', 'sessionCampaignName', 'landingPage'],
-                                         ['activeUsers'], START, last, on_lp):
+                                         ['activeUsers'], EVE, last, from_eve(on_lp)):
         if bucket(camp, sm) == 'free' and n:
             k = free_kind(sm, camp, land)
             kinds[k] = kinds.get(k, 0) + int(n)
@@ -178,8 +190,10 @@ def newyear(old, last, meta, yahoo):
             v = [r[src][k] for r in rows.values() if r[src][k] is not None]
             by[k][x] = sum(v) if v else None
     n = len(rows)
+    whole = {k: v + EVE_ADD[k] for k, v in {**total, 'menu': steps[2][0], 'date': steps[3][0]}.items() if k in EVE_ADD}
+    whole['lp'] = int(sum(m[0] for _, m in report([], ['activeUsers'], EVE, last, from_eve(on_lp))))
     return {'start': START.isoformat(), 'end': END.isoformat(), 'days': (END - START).days + 1, 'done_days': n,
-            'budget': BUDGET, 'plan': PLAN, 'total': total, 'by': by, 'free_kinds': kinds,
+            'budget': BUDGET, 'plan': PLAN, 'total': total, 'all': whole, 'eve': EVE_NIGHT, 'by': by, 'free_kinds': kinds,
             'steps': [s[0] for s in steps], 'daily': list(rows.values())}
 
 

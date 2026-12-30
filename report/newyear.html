@@ -174,8 +174,8 @@ ReportGate('newyear.enc').then(function (text) {
   var until = d.partial ? md(d.through) + 'の途中・' + d.updated.slice(11) + '時点' : md(d.through) + 'まで';
   document.getElementById('meta').textContent = '広告の期間 ニューイヤー 12/28〜1/24　｜　下取り 12/28〜2/19　｜　' + until + 'の数字';
 
-  // 開始前（12/27の夜）にLINEからLPに来て予約した人。GA4で5件（19:16の1件は、ウィンターLPも見ていたのでウィンターの9件にも入っている）。自動更新では変わらない
-  var PRE = 5, ALL = T.done + PRE;
+  // A＝12/27 18:30（LINE配信）からの人数と予約。T＝12/28からの人数で、28日間の試算とくらべるときだけ使う
+  var A = N.all, E = N.eve, FROM = '12/27のLINE配信（18:30）から';
 
   // 試算とくらべる数＝28日間の試算÷28×経った日数。初日の途中はくらべない
   var pace = function (v) { return v / N.days * N.done_days; };
@@ -185,21 +185,21 @@ ReportGate('newyear.enc').then(function (text) {
 
   section('ニューイヤーフェア：いまの状況');
   var a = el('div', 'answer');
-  a.appendChild(para(['LPからの予約完了は', { hl: num(ALL, '件') }, 'です（うち開始前の12/27夜が' + num(PRE, '件') + '）。LPのユーザー数は', { hl: num(T.lp, '人') }, 'です（12/28から、' + until + '）。']));
+  a.appendChild(para(['LPからの予約完了は', { hl: num(A.done, '件') }, '、LPのユーザー数は', { hl: num(A.lp, '人') }, 'です（' + FROM + '、' + until + '）。']));
   if (d.partial) a.appendChild(para(['初日の途中の数字です。試算とのくらべは、1日分がそろう12/29から出ます。']));
-  else a.appendChild(para(['LPのユーザー数は、試算の' + num(pace(P.lp), '人') + '（' + N.done_days + '日分）に対して', { hl: Math.round(T.lp / pace(P.lp) * 100) + '%' }, 'です。']));
+  else a.appendChild(para(['広告が始まった12/28からで見ると、LPのユーザー数は' + num(T.lp, '人') + 'で、試算の' + num(pace(P.lp), '人') + '（' + N.done_days + '日分）に対して', { hl: Math.round(T.lp / pace(P.lp) * 100) + '%' }, 'です。']));
   add(a);
-  var vs = function (v, u, dec) { return d.partial ? ['28日間の試算', (dec ? '約' + v : num(v)) + u] : ['試算 ' + (dec ? f1(pace(v)) : num(pace(v))) + u, '（' + N.done_days + '日分）']; };
+  var vs = function (got, v, u, dec) { return d.partial ? ['28日間の試算', (dec ? '約' + v : num(v)) + u] : ['12/28から ' + num(got, u), '試算 ' + (dec ? f1(pace(v)) : num(pace(v))) + u + '（' + N.done_days + '日分）']; };
   add(tiles([
-    ['予約完了', num(ALL, '件'), ['12/28から' + num(T.done, '件') + '・開始前' + num(PRE, '件')].concat(vs(P.done, '件', 1).join('')) ],
-    ['LPのユーザー数', num(T.lp, '人'), vs(P.lp, '人')],
-    ['予約フォームを開いた人', num(T.form, '人'), vs(P.form, '人')],
+    ['予約完了', num(A.done, '件'), vs(T.done, P.done, '件', 1)],
+    ['LPのユーザー数', num(A.lp, '人'), vs(T.lp, P.lp, '人')],
+    ['予約フォームを開いた人', num(A.form, '人'), vs(T.form, P.form, '人')],
     ['広告費' + (miss.length ? '（' + miss.join('・') + 'をのぞく）' : ''), yen(spend), d.partial ? ['1日の予算', yen(budget)] : ['予算 ' + yen(budget * N.done_days), '（1日' + yen(budget) + '×' + N.done_days + '日）']]
   ]));
   note('出どころ：人数と予約はGA4、広告費は各広告の管理画面と同じ金額。' + missNote);
-  note('開始前の予約＝12/27の夜に、LINEからLPを見て予約した人。うち1件は、前にウィンターセールのLPも見ていたため、ウィンターのレポートにも入っています。人数・フォーム・広告費と試算は12/28からの数字です。');
+  note('大きい数字の人数と予約は' + FROM + '。広告費と試算は、広告が始まった12/28からです。12/27夜の予約のうち1件は、前にウィンターセールのLPも見ていたため、ウィンターのレポートにも入っています。');
 
-  section('ニューイヤーフェア：媒体ごと', 'どの広告から何人来て、何件予約になったか（' + until + '）');
+  section('ニューイヤーフェア：媒体ごと', 'どの広告から何人来て、何件予約になったか（広告が始まった12/28から、' + until + '）');
   var sum = { spend: spend, clicks: 0, lp: 0, form: 0, done: 0 };
   var rows = AD.map(function (x) {
     var b = N.by[x[0]]; ['clicks', 'lp', 'form', 'done'].forEach(function (k) { sum[k] += b[k] || 0; });
@@ -207,9 +207,9 @@ ReportGate('newyear.enc').then(function (text) {
   });
   rows.push([['広告の合計', yen(sum.spend), num(sum.clicks, '回'), num(sum.lp, '人'), miss.length ? '—' : yen(per(sum.spend, sum.lp)), num(sum.form, '人'), num(sum.done, '件')], 'total']);
   rows.push([['広告以外', '—', '—', num(N.by.free.lp, '人'), '—', num(N.by.free.form, '人'), num(N.by.free.done, '件')], 'dim']);
-  rows.push([['開始前（LINE）', '—', '—', '—', '—', '—', num(PRE, '件')], 'dim']);
+  rows.push([['12/27の夜（LINE配信のあと）', '—', '—', num(E.lp, '人'), '—', num(E.form, '人'), num(E.done, '件')], 'dim']);
   add(table(['媒体', '広告費', 'クリック', ['LPの', 'ユーザー数'], ['1人', 'あたり'], ['予約フォーム', 'を開いた'], '予約完了'], rows));
-  note('1人あたり＝広告費÷LPのユーザー数。P-MAXとGoogle検索のクリックには、地図・ルート案内・電話など、LPに来ないものも入ります。' + missNote);
+  note('1人あたり＝広告費÷LPのユーザー数。P-MAXとGoogle検索のクリックには、地図・ルート案内・電話など、LPに来ないものも入ります。12/27の夜と12/28からの両方に来た人は両方の行に入るため、足すと上のユーザー数とは合いません。' + missNote);
 
   if (d.routes) {
     var RT = d.routes.rows, own = RT.filter(function (r) { return r[4]; }), line = own.filter(function (r) { return r[1] === 'LINE'; });
@@ -220,28 +220,28 @@ ReportGate('newyear.enc').then(function (text) {
     note(d.routes.note);
   }
 
-  section('ニューイヤーフェア：広告以外の来かた', 'HPを通った人は、HPの手前でどこを踏んできたかで分けています');
+  section('ニューイヤーフェア：広告以外の来かた', FROM + '。HPを通った人は、HPの手前でどこを踏んできたかで分けています');
   add(table(['来かた', 'LPのユーザー数'], Object.keys(N.free_kinds).sort(function (x, y) { return N.free_kinds[y] - N.free_kinds[x]; }).map(function (k) { return [[k, num(N.free_kinds[k], '人')]]; })));
-  note('同じ人が2つの来かたで来ると両方に入るため、足すと上の「広告以外」と合わないことがあります。');
+  note('同じ人が2つの来かたで来ると両方に入ります。上の「広告以外」は12/28からなので、数が違います。');
 
-  section('ニューイヤーフェア：LPに来たあと');
+  section('ニューイヤーフェア：LPに来たあと', FROM);
   add(table(['したこと', '人数', ['LPのユーザー', 'のうち'], ['28日間の', '試算']], [
-    [['予約フォームを開いた', num(T.form, '人'), pct(T.form, T.lp), num(P.form, '人')]],
-    [['　メニューを選んだ', num(N.steps[2], '人'), pct(N.steps[2], T.lp), '—']],
-    [['　日時を選んだ', num(N.steps[3], '人'), pct(N.steps[3], T.lp), '—']],
-    [['　予約完了', num(T.done, '件'), pct(T.done, T.lp), '約' + P.done + '件'], 'total'],
-    [['地図ボタンを押した', T.map ? num(T.map, '人') : '—', T.map ? pct(T.map, T.lp) : '—', num(P.map, '人')]],
-    [['Web予約ボタンを押した', num(T.web, '人'), pct(T.web, T.lp), num(P.web, '人')]],
-    [['HPのお店のページに進んだ', num(T.shop, '人'), pct(T.shop, T.lp), num(P.shop, '人')]]
+    [['予約フォームを開いた', num(A.form, '人'), pct(A.form, A.lp), num(P.form, '人')]],
+    [['　メニューを選んだ', num(A.menu, '人'), pct(A.menu, A.lp), '—']],
+    [['　日時を選んだ', num(A.date, '人'), pct(A.date, A.lp), '—']],
+    [['　予約完了', num(A.done, '件'), pct(A.done, A.lp), '約' + P.done + '件'], 'total'],
+    [['地図ボタンを押した', A.map ? num(A.map, '人') : '—', A.map ? pct(A.map, A.lp) : '—', num(P.map, '人')]],
+    [['Web予約ボタンを押した', num(A.web, '人'), pct(A.web, A.lp), num(P.web, '人')]],
+    [['HPのお店のページに進んだ', num(A.shop, '人'), pct(A.shop, A.lp), num(P.shop, '人')]]
   ]));
-  note('12/28からの数字（開始前の予約' + num(PRE, '件') + 'は入っていません）。' + (T.map ? '' : 'このLPには地図ボタンがないので、地図は「—」です。') + '同じ人が2つ以上していることもあります。');
+  note('試算は12/28からの28日間です。地図ボタンは12/30にLPへ足したので、12/29までの数字はありません。同じ人が2つ以上していることもあります。');
 
   section('ニューイヤーフェア：日ごと');
-  add(table(['日付', '広告費'].concat(AD.map(function (x) { return x[1]; }), [['LPの', 'ユーザー数'], ['予約', 'フォーム'], '地図', '予約完了']), N.daily.map(function (r) {
+  add(table(['日付', '広告費'].concat(AD.map(function (x) { return x[1]; }), [['LPの', 'ユーザー数'], ['予約', 'フォーム'], '地図', '予約完了']), [[['12/27（日）夜', '—', '—', '—', '—', '—', num(E.lp, '人'), num(E.form, '人'), '—', num(E.done, '件')], 'dim']].concat(N.daily.map(function (r) {
     var s = 0, ok = true; AD.forEach(function (x) { var v = r.ads[x[0]]; if (v == null) ok = false; else s += v; });
     return [[md(r.date) + '（' + dow(r.date) + '）', yen(s) + (ok ? '' : '※')].concat(AD.map(function (x) { return yen(r.ads[x[0]]); }), [num(r.lp, '人'), num(r.form, '人'), r.map ? num(r.map, '人') : '—', num(r.done, '件')])];
-  })));
-  note('※は、まだ届いていない媒体をのぞいた金額。日ごとの人数は、別の日にまた来た人をその日も数えるため、足しても上の人数とは合いません。日ごとの予約フォームと予約完了は、LPを見たその日のうちに進んだ人だけです。');
+  }))));
+  note('12/27は18:30からの数字。※は、まだ届いていない媒体をのぞいた金額。日ごとの人数は、別の日にまた来た人をその日も数えるため、足しても上の人数とは合いません。日ごとの予約フォームと予約完了は、LPを見たその日のうちに進んだ人だけです。');
 
   section('下取り供養祭', 'メタ広告（1日' + yen(S.budget) + '・2/19まで）から、HPのお知らせに来た人');
   add(tiles([
