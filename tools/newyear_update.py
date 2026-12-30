@@ -125,12 +125,14 @@ def newyear(old, last, meta, yahoo):
     lpf = f_param('page_view', 'page_location', LP, 'CONTAINS')
     lists = {'main': [lpf] + [f_event(e) for e in ('qualification_view', 'booking_menu_selected',
                                                    'booking_date_selected', 'booking_complete')],
+             # 予約の数は、日ごとと同じ数え方（LP→フォーム→予約）。メニューや日時の記録がぬけた予約も数える
+             'fin': [lpf, f_event('qualification_view'), f_event('booking_complete')],
              'map': [lpf, f_param('lp_cta_click', 'cta_location', 'store_map')],
              'web': [lpf, f_param('lp_cta_click', 'cta_location', 'store_web')],
              'shop': [lpf, f_event('店舗ページ')]}
     res = together({k: (lambda v=v: funnel(v, last, bucket)) for k, v in lists.items()})
     steps = res['main']
-    got = {'lp': steps[0], 'form': steps[1], 'done': steps[4], **{k: res[k][1] for k in ('map', 'web', 'shop')}}
+    got = {'lp': steps[0], 'form': steps[1], 'done': res['fin'][2], **{k: res[k][1] for k in ('map', 'web', 'shop')}}
     total = {k: v[0] for k, v in got.items()}
     by = {k: {m: v[1].get(k, 0) for m, v in got.items()} for k in KEYS}
 

@@ -230,16 +230,16 @@ ReportGate('newyear.enc').then(function (text) {
     [['　メニューを選んだ', num(N.steps[2], '人'), pct(N.steps[2], T.lp), '—']],
     [['　日時を選んだ', num(N.steps[3], '人'), pct(N.steps[3], T.lp), '—']],
     [['　予約完了', num(T.done, '件'), pct(T.done, T.lp), '約' + P.done + '件'], 'total'],
-    [['地図ボタンを押した', num(T.map, '人'), pct(T.map, T.lp), num(P.map, '人')]],
+    [['地図ボタンを押した', T.map ? num(T.map, '人') : '—', T.map ? pct(T.map, T.lp) : '—', num(P.map, '人')]],
     [['Web予約ボタンを押した', num(T.web, '人'), pct(T.web, T.lp), num(P.web, '人')]],
     [['HPのお店のページに進んだ', num(T.shop, '人'), pct(T.shop, T.lp), num(P.shop, '人')]]
   ]));
-  note('12/28からの数字（開始前の予約' + num(PRE, '件') + 'は入っていません）。同じ人が2つ以上していることもあります。');
+  note('12/28からの数字（開始前の予約' + num(PRE, '件') + 'は入っていません）。' + (T.map ? '' : 'このLPには地図ボタンがないので、地図は「—」です。') + '同じ人が2つ以上していることもあります。');
 
   section('ニューイヤーフェア：日ごと');
   add(table(['日付', '広告費'].concat(AD.map(function (x) { return x[1]; }), [['LPの', 'ユーザー数'], ['予約', 'フォーム'], '地図', '予約完了']), N.daily.map(function (r) {
     var s = 0, ok = true; AD.forEach(function (x) { var v = r.ads[x[0]]; if (v == null) ok = false; else s += v; });
-    return [[md(r.date) + '（' + dow(r.date) + '）', yen(s) + (ok ? '' : '※')].concat(AD.map(function (x) { return yen(r.ads[x[0]]); }), [num(r.lp, '人'), num(r.form, '人'), num(r.map, '人'), num(r.done, '件')])];
+    return [[md(r.date) + '（' + dow(r.date) + '）', yen(s) + (ok ? '' : '※')].concat(AD.map(function (x) { return yen(r.ads[x[0]]); }), [num(r.lp, '人'), num(r.form, '人'), r.map ? num(r.map, '人') : '—', num(r.done, '件')])];
   })));
   note('※は、まだ届いていない媒体をのぞいた金額。日ごとの人数は、別の日にまた来た人をその日も数えるため、足しても上の人数とは合いません。日ごとの予約フォームと予約完了は、LPを見たその日のうちに進んだ人だけです。');
 
