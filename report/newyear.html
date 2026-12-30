@@ -209,7 +209,7 @@ ReportGate('newyear.enc').then(function (text) {
   rows.push([['広告以外', '—', '—', num(N.by.free.lp, '人'), '—', num(N.by.free.form, '人'), num(N.by.free.done, '件')], 'dim']);
   rows.push([['開始前（LINE）', '—', '—', '—', '—', '—', num(PRE, '件')], 'dim']);
   add(table(['媒体', '広告費', 'クリック', ['LPの', 'ユーザー数'], ['1人', 'あたり'], ['予約フォーム', 'を開いた'], '予約完了'], rows));
-  note('1人あたり＝広告費÷LPのユーザー数。P-MAXは、地図など、LP以外に進むクリックも入ります。' + missNote);
+  note('1人あたり＝広告費÷LPのユーザー数。P-MAXとGoogle検索のクリックには、地図・ルート案内・電話など、LPに来ないものも入ります。' + missNote);
 
   if (d.routes) {
     var RT = d.routes.rows, own = RT.filter(function (r) { return r[4]; }), line = own.filter(function (r) { return r[1] === 'LINE'; });
